@@ -1,5 +1,4 @@
-/.ignore
-*.txt
-*.asv
-*~
-*.mex*
+node_modules/
+dist/
+*.log
+.DS_Store

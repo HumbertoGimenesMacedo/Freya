@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Freya: séries de Fourier, um termo de cada vez. Veja a soma parcial se aproximar da função, termo a termo.">
+<title>Freya: séries de Fourier</title>
+<link rel="icon" href="data:,">
+<script type="module" src="./src/main.ts"></script>
+</head>
+<body>
+<div class="app">
+  <header class="topo">
+    <div class="marca"><h1>Freya</h1><p>Séries de Fourier, um termo de cada vez.</p></div>
+    <nav class="seg exemplos" id="exemplos" aria-label="Exemplos"></nav>
+  </header>
+
+  <main class="palco">
+    <section class="principal" aria-label="Gráfico da função e da soma parcial">
+      <div class="legenda">
+        <span class="item"><i class="am f"></i><tex>f(x)</tex></span>
+        <span class="item"><i class="am s"></i><tex>S_N(x)</tex></span>
+        <span class="item t" id="leg-termo" style="opacity:0"><i class="am t"></i><tex>a_N\cos(Nx)+b_N\sin(Nx)</tex></span>
+        <span class="item erro" title="Norma da diferença f(x) - S_N(x), a área azul clara"><i class="am e"></i><span id="erro-val"></span></span>
+      </div>
+      <div class="tela" id="tela1" role="img" aria-label="Gráfico de f(x) e da soma parcial"><canvas></canvas><svg class="rotulos" aria-hidden="true"></svg></div>
+    </section>
+
+    <div class="controle">
+      <button class="tocar" id="tocar" aria-label="Animar a soma, um termo de cada vez" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-tocar" d="M8.6 5.6v12.8c0 .7.8 1.1 1.4.7l9.7-6.4c.5-.3.5-1.1 0-1.4L10 4.9c-.6-.4-1.4 0-1.4.7z"/><g class="p-pausa"><rect x="6.6" y="5.2" width="3.9" height="13.6" rx="1.2"/><rect x="13.5" y="5.2" width="3.9" height="13.6" rx="1.2"/></g></svg></button>
+      <div class="faixa"><input id="n" type="range" min="0" max="60" step="1" value="7" aria-label="Número de termos N"><div class="marcas-n" id="marcas-n" aria-hidden="true"></div></div>
+      <output id="nval" for="n"></output>
+      <div class="seg per" id="periodos" role="group" aria-label="Períodos mostrados"><button data-per="1" aria-pressed="true">1 período</button><button data-per="3" aria-pressed="false">3 períodos</button></div>
+    </div>
+
+    <section class="espectro" aria-label="Amplitude de cada termo">
+      <div class="tela" id="tela2" role="img" aria-label="Amplitude de cada termo em escala logarítmica"><canvas></canvas><svg class="rotulos" aria-hidden="true"></svg></div>
+      <p class="dica">Toque ou arraste no espectro para escolher <tex>N</tex>. Os coeficientes nulos não aparecem.</p>
+    </section>
+  </main>
+
+  <aside class="notas" aria-label="Fórmulas">
+    <section>
+      <h2>Função</h2>
+      <div class="troca" data-troca="f"></div>
+      <p class="nota">Estendida a toda a reta com período <tex>2\pi</tex>.</p>
+    </section>
+    <section>
+      <h2>Soma parcial</h2>
+      <div class="eq"><texd>S_N(x)=\frac{a_0}{2}+\sum\limits_{n=1}^{N}\bigl(a_n\cos(nx)+b_n\sin(nx)\bigr)</texd></div>
+    </section>
+    <section>
+      <h2>Coeficientes</h2>
+      <div class="eq"><texd>\begin{aligned}a_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\cos(nx)\,dx\\ b_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\sin(nx)\,dx\end{aligned}</texd></div>
+      <p class="nota">Para esta <tex>f(x)</tex>:</p>
+      <div class="troca" data-troca="c"></div>
+      <p class="nota">O programa calcula as integrais por quadratura de Gauss. Para <tex>n\le 60</tex>, a maior diferença para estas fórmulas é <span id="dif"></span>.</p>
+    </section>
+    <section>
+      <h2>Erro</h2>
+      <div class="eq"><texd>\begin{aligned}\lVert f-S_N\rVert_{L^2(-\pi,\pi)}^2&=\lVert f\rVert_{L^2(-\pi,\pi)}^2\\&\quad-\pi\Bigl(\frac{a_0^2}{2}+\sum\limits_{n=1}^{N}\bigl(a_n^2+b_n^2\bigr)\Bigr)\end{aligned}</texd></div>
+      <p class="nota">A identidade vem da ortogonalidade das funções da base. No gráfico, a área azul clara é <tex>f(x)-S_N(x)</tex>, e a legenda mostra a sua norma.</p>
+    </section>
+  </aside>
+</div>
+<!--DEFS-->
+</body>
+</html>

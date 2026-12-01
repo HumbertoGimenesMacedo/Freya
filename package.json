@@ -1,0 +1,26 @@
+{
+  "name": "freya",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Freya: séries de Fourier, um termo de cada vez, no navegador",
+  "license": "MIT",
+  "author": "Humberto Gimenes Macedo",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "tipos": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "mathjax": "^4.1.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
