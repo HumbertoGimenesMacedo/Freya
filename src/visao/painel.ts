@@ -31,6 +31,12 @@ export class Painel {
   private readonly elDif = $<HTMLElement>("dif");
   private readonly tituloEspectro = $<HTMLElement>("titulo-espectro");
   private readonly giro = $<HTMLElement>("giro");
+  readonly botaoNotas = $<HTMLButtonElement>("botao-notas");
+  readonly fechaNotas = $<HTMLButtonElement>("fecha-notas");
+  readonly notas = $<HTMLElement>("notas");
+  readonly veu = $<HTMLElement>("veu");
+  private readonly app = $<HTMLElement>("app");
+  private readonly fundo = [$<HTMLElement>("topo"), $<HTMLElement>("palco")];
 
   constructor() {
     $("marcas-n").innerHTML = [0, 10, 20, 30, 40, 50, 60]
@@ -95,6 +101,23 @@ export class Painel {
   /** Ângulo pronto escolhido na vista 3D; null depois de girar à mão. */
   escreveAngulo(nome: string | null): void {
     marca(this.angulos, "angulo", nome ?? "");
+  }
+
+  /** Abre ou fecha o painel das fórmulas: ao lado dos gráficos ou, se gaveta, por cima da página, que fica inerte. */
+  escreveNotas(aberto: boolean, gaveta: boolean): void {
+    this.app.classList.toggle("com-notas", aberto);
+    this.botaoNotas.setAttribute("aria-expanded", String(aberto));
+    this.notas.inert = !aberto;
+    const modal = aberto && gaveta;
+    for (const el of this.fundo) el.inert = modal;
+    document.documentElement.classList.toggle("trava", modal);
+    if (gaveta) { this.notas.setAttribute("role", "dialog"); this.notas.setAttribute("aria-modal", "true"); }
+    else { this.notas.removeAttribute("role"); this.notas.removeAttribute("aria-modal"); }
+  }
+
+  /** Liga as transições da página depois do primeiro quadro, para que o estado inicial não seja animado. */
+  soltaAnimacoes(): void {
+    requestAnimationFrame(() => requestAnimationFrame(() => this.app.classList.remove("sem-animacao")));
   }
 
   tocando(sim: boolean): void {

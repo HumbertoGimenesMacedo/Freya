@@ -19,6 +19,17 @@ const [AZ0, EL0] = ANGULOS.cascata;
 const AZ_MAX = 1.45, EL_MAX = 1.25;
 const limita = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const poucoMovimento = matchMedia("(prefers-reduced-motion: reduce)");
+/** Na tela larga e deitada, as fórmulas ficam ao lado dos gráficos; nas outras, numa gaveta por cima da página. */
+const telaLarga = matchMedia("(min-width: 1000px) and (min-height: 600px) and (orientation: landscape)");
+const CHAVE_NOTAS = "freya:formulas";
+
+/** Se as fórmulas estavam abertas ao lado dos gráficos na última visita; sem armazenamento, fechadas. */
+function leNotasAbertas(): boolean {
+  try { return localStorage.getItem(CHAVE_NOTAS) === "abertas"; } catch { return false; }
+}
+function guardaNotasAbertas(sim: boolean): void {
+  try { localStorage.setItem(CHAVE_NOTAS, sim ? "abertas" : "fechadas"); } catch { /* sem armazenamento: fica só nesta visita */ }
+}
 
 interface Troca { t0: number; dur: number; p: number; fim: boolean }
 
@@ -31,6 +42,7 @@ export class Controlador {
   private modo: ModoEspectro = { lado: "uni", grandeza: "modulo", escala: "log" };
   private mostraErro = false;
   private vista: Vista = "2d";
+  private notasAbertas = telaLarga.matches && leNotasAbertas();
   private azAlvo = AZ0;
   private elAlvo = EL0;
   // o que está desenhado, que persegue o escolhido
@@ -65,6 +77,7 @@ export class Controlador {
     this.liga();
     this.painel.escreveModo(this.modo, this.familia.id);
     this.aplicaExemplo(location.hash.slice(1), true);
+    this.painel.soltaAnimacoes();
   }
 
   /* ---------- gestos ---------- */
@@ -80,6 +93,7 @@ export class Controlador {
     p.mostraErro.addEventListener("change", () => { this.mostraErro = p.mostraErro.checked; this.pede(); });
     p.vista.addEventListener("click", (ev) => { const v = botao(ev, "vista"); if (v === "2d" || v === "3d") this.aplicaVista(v); });
     this.ligaGiro();
+    this.ligaNotas();
     p.controlesEspectro.addEventListener("click", (ev) => {
       const lado = botao(ev, "lado"), grandeza = botao(ev, "grandeza"), escala = botao(ev, "escala");
       const m = { ...this.modo };
@@ -107,6 +121,33 @@ export class Controlador {
     obs.observe(this.principal.tela.el);
     obs.observe(el);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { this.cores = leCores(); this.redesenhaJa(); });
+  }
+
+  /** O botão das fórmulas abre e fecha o painel; na gaveta, o véu e o Esc também fecham, e o foco vai e volta. */
+  private ligaNotas(): void {
+    const p = this.painel;
+    const aplica = (foco: boolean) => {
+      const gaveta = !telaLarga.matches;
+      p.escreveNotas(this.notasAbertas, gaveta);
+      if (!gaveta) guardaNotasAbertas(this.notasAbertas); // a gaveta sempre começa fechada
+      if (foco && gaveta && this.notasAbertas) p.fechaNotas.focus({ preventScroll: true });
+    };
+    const fecha = () => {
+      if (!this.notasAbertas) return;
+      const dentro = p.notas.contains(document.activeElement);
+      this.notasAbertas = false;
+      aplica(false);
+      if (dentro) p.botaoNotas.focus({ preventScroll: true });
+    };
+    p.botaoNotas.addEventListener("click", () => { this.notasAbertas = !this.notasAbertas; aplica(true); });
+    p.fechaNotas.addEventListener("click", fecha);
+    p.veu.addEventListener("click", fecha);
+    addEventListener("keydown", (ev) => {
+      const perto = p.notas.contains(document.activeElement) || document.activeElement === p.botaoNotas;
+      if (ev.key === "Escape" && this.notasAbertas && (!telaLarga.matches || perto)) { ev.preventDefault(); fecha(); }
+    });
+    telaLarga.addEventListener("change", () => { this.notasAbertas = telaLarga.matches && leNotasAbertas(); aplica(false); }); // ao girar o tablet
+    aplica(false);
   }
 
   /** Na vista 3D, arrastar no gráfico gira a câmera; dois toques voltam ao ângulo inicial; as setas também giram. */

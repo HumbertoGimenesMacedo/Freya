@@ -25,21 +25,36 @@ html,body{margin:0;background:var(--papel);color:var(--tinta)}
 body{font:500 16px/1.5 var(--serif);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit}
 svg.tex,svg.texd{overflow:visible}
-.app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"topo" "palco" "notas";min-height:100vh;min-height:100dvh}
+.app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"topo" "palco";min-height:100vh;min-height:100dvh;--largura-notas:clamp(360px,30vw,440px)}
+.sem-animacao,.sem-animacao *{transition:none!important}
 
 /* topo */
-.topo{grid-area:topo;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"marca familias" "exemplos exemplos";align-items:center;gap:10px 28px;padding:12px clamp(14px,2.6vw,28px);border-bottom:1px solid var(--linha)}
+/* na tela larga: a marca e as séries em cima; os exemplos e o botão das fórmulas embaixo, este junto à borda
+   do lado em que o painel abre. Nas menores, o botão sobe para junto da marca */
+.topo{grid-area:topo;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"marca familias" "linha2 linha2";align-items:center;gap:10px 28px;padding:12px clamp(14px,2.6vw,28px);border-bottom:1px solid var(--linha)}
 .marca{grid-area:marca;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
 .familias{grid-area:familias}
+.linha2{grid-area:linha2;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.abre-notas{grid-area:botao;flex:none}
+.abre-notas .ic{width:20px;height:20px}
+.ic rect{fill:none;stroke:currentColor;stroke-width:1.6}
+.abre-notas .cheio{fill:currentColor;stroke:none;opacity:0;transition:opacity .2s}
+.seg button[aria-expanded=true]{background:var(--seg-ativo);color:var(--tinta);box-shadow:var(--sombra-ativo)}
+.seg button[aria-expanded=true] .cheio{opacity:.3}
 .exemplos{grid-area:exemplos;justify-self:start;max-width:100%;flex-wrap:wrap}
+@media (max-width:813px){ /* abaixo disso, os exemplos da série de Fourier e o botão não cabem numa linha */
+  .topo{grid-template-areas:"marca botao" "familias familias" "exemplos exemplos";gap:10px 16px}
+  .linha2{display:contents}
+  .familias{justify-self:start}
+}
 .marca h1{margin:0;font-size:28px;font-weight:700;line-height:1.1}
-.marca p{margin:0;font-style:italic;font-size:17px;color:var(--suave)}
+.marca p{margin:0;font-style:italic;font-size:17px;color:var(--suave);text-wrap:balance}
 .seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--borda-seg);border-radius:12px;background:var(--fundo-seg)}
 .seg button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:0;border-radius:9px;background:none;color:var(--suave);cursor:pointer;white-space:nowrap;font-size:16px;transition:background-color .2s,color .2s,box-shadow .2s}
 .seg button[aria-pressed=true]{background:var(--seg-ativo);color:var(--tinta);box-shadow:var(--sombra-ativo)}
 .seg button:disabled{cursor:default}
 .seg[data-inativo]{opacity:.4}
-.seg button:not([aria-pressed=true]):not(:disabled):hover{color:var(--tinta)}
+.seg button:not([aria-pressed=true]):not([aria-expanded=true]):not(:disabled):hover{color:var(--tinta)}
 .seg .ic{width:28px;height:16px;flex:none}
 .ic path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 :focus-visible{outline:2.5px solid var(--soma);outline-offset:2px}
@@ -97,11 +112,23 @@ input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;bac
 .seg.mini{border-radius:10px}
 .seg.mini button{min-height:32px;font-size:14.5px;padding:0 10px;border-radius:7px}
 
-/* notas: as fórmulas */
-.notas{grid-area:notas;padding:4px clamp(16px,2vw,28px) 28px}
+/* fórmulas: um painel que abre e fecha. Na tela larga e deitada, ele empurra os gráficos e fica ao lado;
+   nas outras, é uma gaveta que desliza da direita por cima da página, com um véu atrás */
+.notas{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--papel);border-left:1px solid var(--linha);box-shadow:-18px 0 44px rgb(16 24 40/.16);transform:translateX(100%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.7,.2,1),visibility 0s .32s}
+.com-notas .notas{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+.notas-dentro{--borda-notas:clamp(16px,2vw,28px);height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--borda-notas) 28px;scrollbar-width:thin}
+.cabeca-notas{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 calc(-1 * var(--borda-notas));padding:12px var(--borda-notas) 6px;background:var(--papel)}
+.cabeca-notas h2{margin:0;font-size:21px;font-weight:700}
+.fecha{display:grid;place-items:center;width:40px;height:40px;margin-right:-9px;border:0;border-radius:10px;background:none;color:var(--suave);cursor:pointer;transition:background-color .2s,color .2s}
+.fecha:hover{background:var(--fundo-seg);color:var(--tinta)}
+.fecha svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.veu{position:fixed;inset:0;z-index:29;background:rgb(10 14 20/.3);opacity:0;visibility:hidden;transition:opacity .32s,visibility 0s .32s}
+.com-notas .veu{opacity:1;visibility:visible;transition:opacity .32s}
+html.trava{overflow:hidden}
+@media (prefers-color-scheme:dark){.veu{background:rgb(0 0 0/.5)}.notas{box-shadow:-18px 0 44px rgb(0 0 0/.5)}}
 .notas section{padding:14px 0 16px;border-top:1px solid var(--linha)}
-.notas section:first-child{border-top:0}
-.notas h2{margin:0 0 2px;font-size:18px;font-weight:700}
+.cabeca-notas+section{border-top:0;padding-top:4px}
+.notas h3{margin:0 0 2px;font-size:18px;font-weight:700}
 .eq{font-size:18px;overflow-x:auto;overflow-y:hidden;padding:7px 0 6px;scrollbar-width:thin}
 .eq svg.texd{max-width:100%;height:auto}
 .nota{margin:4px 0 0;font-size:15.5px;line-height:1.5;color:var(--suave)}
@@ -112,21 +139,34 @@ input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;bac
 .troca>.eq.ativo{display:block;animation:surge .35s ease-out}
 @keyframes surge{from{opacity:0}to{opacity:1}}
 
-@media (min-width:700px) and (orientation:portrait){
-  .notas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px}
-  .notas section:nth-child(2){border-top:0}
-}
-@media (min-width:1000px) and (min-height:600px) and (orientation:landscape){
-  .app{height:100vh;height:100dvh;min-height:0;grid-template-columns:minmax(0,1fr) clamp(360px,33vw,440px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"topo topo" "palco notas"}
+/* tela grande (tablet, computador): o aplicativo ocupa a janela e o gráfico principal cresce até a borda */
+@media (min-width:700px) and (min-height:700px),(min-width:1000px) and (min-height:600px) and (orientation:landscape){
+  .app{height:100vh;height:100dvh;min-height:0;grid-template-rows:auto minmax(0,1fr)}
   .palco{min-height:0}
   .principal{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
   .principal .tela{flex:1 1 auto;height:auto;min-height:200px}
   .espectro .tela{height:clamp(140px,22dvh,200px)}
-  .notas{border-left:1px solid var(--linha);overflow-y:auto;padding-top:8px}
+}
+/* celular deitado: o gráfico cabe na altura da tela quando a página rola até ele */
+@media (orientation:landscape) and (max-height:599px){
+  .marca p{display:none}
+  .principal .tela{height:max(220px,calc(100dvh - 96px))}
+}
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape){
+  .app{grid-template-columns:minmax(0,1fr) 0px;grid-template-areas:"topo topo" "palco notas";transition:grid-template-columns .32s cubic-bezier(.2,.7,.2,1)}
+  .app.com-notas{grid-template-columns:minmax(0,1fr) var(--largura-notas)}
+  /* o painel ocupa a coluna da direita, que cresce de 0 até a sua largura; o conteúdo entra pela direita */
+  .notas{position:relative;z-index:auto;inset:auto;grid-area:notas;width:auto;min-height:0;display:flex;justify-content:flex-end;overflow:hidden;background:none;border-left:0;box-shadow:none;transform:none;transition:visibility 0s .32s}
+  .com-notas .notas{transition:none}
+  .notas-dentro{flex:none;width:var(--largura-notas);border-left:1px solid var(--linha)}
+  .veu{display:none}
 }
 @media (max-width:620px){
-  .topo{grid-template-columns:minmax(0,1fr);grid-template-areas:"marca" "familias" "exemplos";padding-bottom:12px}
-  .familias{display:flex}
+  .topo{grid-template-areas:"titulo botao" "lema lema" "familias familias" "exemplos exemplos";row-gap:10px;padding-bottom:12px}
+  .marca{display:contents}
+  .marca h1{grid-area:titulo}
+  .marca p{grid-area:lema;margin-top:-6px;font-size:clamp(14px,3.8vw,16px)}
+  .familias{display:flex;justify-self:stretch}
   .familias button{flex:1 1 auto;justify-content:center;padding:0 8px}
   .exemplos{justify-self:stretch;display:grid;grid-template-columns:1fr 1fr}
   .exemplos button{justify-content:flex-start}

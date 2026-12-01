@@ -9,18 +9,21 @@
 <script type="module" src="./src/main.ts"></script>
 </head>
 <body>
-<div class="app">
-  <header class="topo">
+<div class="app sem-animacao" id="app">
+  <header class="topo" id="topo">
     <div class="marca"><h1>Freya</h1><p>Séries de Fourier generalizadas, um termo de cada vez.</p></div>
     <nav class="seg familias" id="familias" aria-label="Série">
       <button data-fam="fourier" aria-pressed="true">Fourier</button>
       <button data-fam="legendre" aria-pressed="false" aria-label="Fourier–Legendre"><span><span class="pre">Fourier–</span>Legendre</span></button>
       <button data-fam="bessel" aria-pressed="false" aria-label="Fourier–Bessel"><span><span class="pre">Fourier–</span>Bessel</span></button>
     </nav>
+    <div class="linha2">
     <nav class="seg exemplos" id="exemplos" aria-label="Exemplos"></nav>
+    <div class="seg abre-notas"><button id="botao-notas" aria-expanded="false" aria-controls="notas"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path class="cheio" d="M12.25 3.75h2.5a2.5 2.5 0 0 1 2.5 2.5v7.5a2.5 2.5 0 0 1-2.5 2.5h-2.5z"/><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.5"/><path d="M12.25 3.75v12.5"/></svg><span>Fórmulas</span></button></div>
+    </div>
   </header>
 
-  <main class="palco">
+  <main class="palco" id="palco">
     <section class="principal" aria-label="Gráfico da função e da soma parcial">
       <div class="legenda">
         <span class="item"><i class="am f"></i><tex>f(x)</tex></span>
@@ -57,9 +60,14 @@
     </section>
   </main>
 
-  <aside class="notas" aria-label="Fórmulas">
+  <aside class="notas" id="notas" aria-labelledby="titulo-notas" inert>
+   <div class="notas-dentro">
+    <div class="cabeca-notas">
+      <h2 id="titulo-notas">Fórmulas</h2>
+      <button class="fecha" id="fecha-notas" aria-label="Fechar as fórmulas"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    </div>
     <section>
-      <h2>Função</h2>
+      <h3>Função</h3>
       <div class="troca" data-troca="f"></div>
       <p class="nota" data-familia="fourier">Estendida a toda a reta com período <tex>2\pi</tex>.</p>
       <p class="nota" data-familia="legendre" hidden>Definida só em <tex>(-1,1)</tex>, sem extensão periódica.</p>
@@ -68,7 +76,7 @@
     </section>
 
     <section>
-      <h2>Soma parcial</h2>
+      <h3>Soma parcial</h3>
       <div data-familia="fourier">
         <div class="eq"><texd>\begin{aligned}S_N(x)=\frac{a_0}{2}&+\sum\limits_{n=1}^{N}a_n\cos(nx)\\&+\sum\limits_{n=1}^{N}b_n\sin(nx)\end{aligned}</texd></div>
         <p class="nota">Na forma complexa,</p>
@@ -90,7 +98,7 @@
     </section>
 
     <section>
-      <h2>Coeficientes</h2>
+      <h3>Coeficientes</h3>
       <div class="eq" data-familia="fourier"><texd>\begin{aligned}a_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\cos(nx)\,dx\\ b_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\sin(nx)\,dx\\ c_n&=\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)\,e^{-inx}\,dx\end{aligned}</texd></div>
       <div class="eq" data-familia="legendre" hidden><texd>\begin{aligned}c_n&=\frac{\langle f,P_n\rangle_{L^2(-1,1)}}{\langle P_n,P_n\rangle_{L^2(-1,1)}}\\ &=\frac{2n+1}{2}\int_{-1}^{1}f(x)\,P_n(x)\,dx\end{aligned}</texd></div>
       <div class="eq" data-familia="bessel" hidden><texd>\begin{aligned}c_n&=\frac{\langle f,J_0(\alpha_n x)\rangle_{L^2_x(0,1)}}{\langle J_0(\alpha_n x),J_0(\alpha_n x)\rangle_{L^2_x(0,1)}}\\ &=\frac{2}{J_1(\alpha_n)^2}\int_0^1 x\,f(x)\,J_0(\alpha_n x)\,dx\end{aligned}</texd></div>
@@ -100,27 +108,29 @@
     </section>
 
     <section data-familia="fourier">
-      <h2>Espectro</h2>
+      <h3>Espectro</h3>
       <div class="eq"><texd>S_N(x)=\sum\limits_{n=0}^{N}A_n\cos(nx+\varphi_n)</texd></div>
       <div class="eq"><texd>\begin{aligned}A_0&=\frac{\lvert a_0\rvert}{2}\\ A_n&=\sqrt{a_n^2+b_n^2}=2\,\lvert c_n\rvert,\quad n\ge 1\\ \varphi_n&=\arg c_n,\quad n\ge 0\end{aligned}</texd></div>
       <p class="nota">O espectro unilateral mostra <tex>A_n</tex> e <tex>\varphi_n</tex> para <tex>n\ge 0</tex>; o bilateral mostra <tex>\lvert c_n\rvert</tex> e <tex>\arg c_n</tex> para <tex>-N\le n\le N</tex>, com <tex>c_{-n}=\overline{c_n}</tex>.</p>
     </section>
 
     <section>
-      <h2>Erro</h2>
+      <h3>Erro</h3>
       <div class="eq" data-familia="fourier"><texd>\begin{aligned}&\lVert f-S_N\rVert_{L^2(-\pi,\pi)}^2=\lVert f\rVert_{L^2(-\pi,\pi)}^2\\&\qquad-\pi\Bigl(\frac{a_0^2}{2}+\sum\limits_{n=1}^{N}\bigl(a_n^2+b_n^2\bigr)\Bigr)\end{aligned}</texd></div>
       <div class="eq" data-familia="legendre" hidden><texd>\begin{aligned}&\lVert f-S_N\rVert_{L^2(-1,1)}^2=\lVert f\rVert_{L^2(-1,1)}^2\\&\qquad-\sum\limits_{n=0}^{N}\frac{2\,c_n^2}{2n+1}\end{aligned}</texd></div>
       <div class="eq" data-familia="bessel" hidden><texd>\begin{aligned}&\lVert f-S_N\rVert_{L^2_x(0,1)}^2=\lVert f\rVert_{L^2_x(0,1)}^2\\&\qquad-\sum\limits_{n=1}^{N}\frac{J_1(\alpha_n)^2}{2}\,c_n^2\end{aligned}</texd></div>
-      <p class="nota">A identidade vem da ortogonalidade das funções da base. No gráfico, a área azul clara é <tex>f(x)-S_N(x)</tex>, e a legenda mostra a sua norma.</p>
+      <p class="nota">A identidade vem da ortogonalidade das funções da base. Na legenda do gráfico, a caixa mostra a curva laranja de <tex>f(x)-S_N(x)</tex>, e o número à direita é a sua norma.</p>
     </section>
 
     <section class="sobre">
-      <h2>Sobre</h2>
+      <h3>Sobre</h3>
       <p class="nota">O Freya nasceu como um programa em MATLAB, apresentado no artigo</p>
       <p class="ref">H. G. Macedo, V. K. de Oliveira, A. K. F. Gomes e F. C. R. Fernandes. <a href="https://doi.org/10.33448/rsd-v12i2.40312"><i>Freya: an educational MATLAB GUI-based tool for generalized Fourier series</i></a>. Research, Society and Development, v. 12, n. 2, e28712240312, 2023.</p>
       <p class="nota">Esta versão roda no navegador e tem código aberto, sob a licença MIT: <a href="https://github.com/HumbertoGimenesMacedo/Freya">github.com/HumbertoGimenesMacedo/Freya</a>.</p>
     </section>
+   </div>
   </aside>
+  <div class="veu" id="veu" aria-hidden="true"></div>
 </div>
 <!--DEFS-->
 </body>
