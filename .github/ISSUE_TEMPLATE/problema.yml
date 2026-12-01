@@ -1,5 +1,5 @@
 name: Relatar um problema
-description: Algo não funciona ou aparece errado no Freya.
+description: Algo não funciona ou aparece errado na Freya.
 labels: ["bug"]
 body:
   - type: markdown

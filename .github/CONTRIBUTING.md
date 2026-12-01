@@ -1,4 +1,4 @@
-# Como contribuir com o Freya
+# Como contribuir com a Freya
 
 Obrigado pelo interesse. Este guia mostra como relatar um problema, sugerir um exemplo e mexer no código.
 
