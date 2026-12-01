@@ -10,13 +10,13 @@ Fourier, Fourier–Legendre e Fourier–Bessel no navegador do computador, do ta
 [![Artigo: DOI 10.33448/rsd-v12i2.40312](https://img.shields.io/badge/artigo-10.33448%2Frsd--v12i2.40312-1f4fbf)](https://doi.org/10.33448/rsd-v12i2.40312)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-5b6271)](LICENSE)
 
-### [Abrir o Freya](https://humbertogimenesmacedo.github.io/Freya/)
+### [Abrir a Freya](https://humbertogimenesmacedo.github.io/Freya/)
 
 </div>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/imagens/freya-escuro.gif">
-  <img src=".github/imagens/freya-claro.gif" alt="O Freya somando a série de Fourier da onda quadrada, um termo de cada vez, de N = 0 a N = 24: a soma parcial em azul, o termo recém-somado em laranja, a área do erro sombreada e o espectro embaixo, com as fórmulas ao lado.">
+  <img src=".github/imagens/freya-claro.gif" alt="A Freya somando a série de Fourier da onda quadrada, um termo de cada vez, de N = 0 a N = 24: a soma parcial em azul se aproxima de f(x), a curva do erro em laranja encolhe, e na coluna da direita o espectro marca em azul os termos já somados.">
 </picture>
 
 <details>
@@ -24,7 +24,7 @@ Fourier, Fourier–Legendre e Fourier–Bessel no navegador do computador, do ta
 
 <br>
 
-Freya is an educational web app that shows the partial sums of generalized Fourier series converging to a function, one term at a time: the trigonometric Fourier series on $`(-\pi,\pi)`$, the Fourier–Legendre series on $`(-1,1)`$ and the Fourier–Bessel series on $`(0,1)`$ with weight $`x`$. It draws $`f(x)`$, the partial sum $`S_N(x)`$, the term just added and the error area with its $`L^2`$ norm. For the Fourier series it also shows the one-sided and two-sided spectra, in magnitude and phase. For the other two series it shows the coefficients. A 3D view lays every term out in its own plane, behind the partial sum, and can be rotated by dragging. All the mathematics on screen is LaTeX, rendered when the site is built. The interface is in Portuguese.
+Freya is an educational web app that shows the partial sums of generalized Fourier series converging to a function, one term at a time: the trigonometric Fourier series on $`(-\pi,\pi)`$, the Fourier–Legendre series on $`(-1,1)`$ and the Fourier–Bessel series on $`(0,1)`$ with weight $`x`$. It draws $`f(x)`$, the partial sum $`S_N(x)`$ and, at the click of a checkbox, the error $`f(x)-S_N(x)`$, with its $`L^2`$ norm. For the Fourier series it also shows the one-sided and two-sided spectra, in magnitude and phase. For the other two series it shows the coefficients. A 3D view lays every term out in its own plane, behind the partial sum, like a waterfall plot; it turns under the pointer, and seen from the side its stems are the spectrum. The formulas live in a panel that opens beside the plots on wide screens and slides over them on phones. All the mathematics on screen is LaTeX, rendered when the site is built. The interface is in Portuguese.
 
 Freya began as a MATLAB tool, described in *Freya: An educational MATLAB GUI-based tool for generalized Fourier series* (Research, Society and Development, 2023, [doi:10.33448/rsd-v12i2.40312](https://doi.org/10.33448/rsd-v12i2.40312)). This version runs in any modern browser and is released under the MIT licence. See [Como citar](#como-citar) for the reference.
 
@@ -32,15 +32,15 @@ Freya began as a MATLAB tool, described in *Freya: An educational MATLAB GUI-bas
 
 ## O que dá para fazer
 
-- Escolher a série e um dos quatro exemplos de cada uma, mover $`N`$ de 0 a 60 ou tocar a animação, que soma um termo de cada vez. O termo recém-somado aparece em laranja.
-- Ver a área entre $`f(x)`$ e $`S_N(x)`$ e, na legenda, a norma do erro no espaço da série. A caixa ao lado da norma mostra ou esconde a área.
-- Passar à vista 3D, em que cada termo da soma fica no seu plano, atrás de $`S_N(x)`$, com uma haste por termo na parede. Arrastar no gráfico gira a vista, e os botões **Em cascata** e **De lado** levam a dois ângulos prontos.
+- Escolher a série e um dos quatro exemplos de cada uma, mover $`N`$ de 0 a 60 ou tocar a animação, que soma um termo de cada vez.
+- Ligar, na caixa da legenda, a curva do erro $`f(x)-S_N(x)`$, em laranja. Ao lado, a legenda mostra a norma do erro no espaço da série.
+- Passar à vista 3D, em que cada termo da soma fica no seu plano, atrás de $`S_N(x)`$, com uma haste por termo na parede. Arrastar no gráfico gira a cena, e os botões **Em cascata** e **De lado** levam a dois ângulos prontos.
 - No espectro da série de Fourier, alternar entre o unilateral ($`A_n`$, $`\varphi_n`$) e o bilateral ($`\lvert c_n\rvert`$, $`\arg c_n`$), entre módulo e fase e entre as escalas linear e logarítmica. Nas outras duas séries, o gráfico de baixo mostra os coeficientes $`c_n`$.
 - Tocar ou arrastar no espectro para escolher $`N`$. No teclado, as setas <kbd>←</kbd> e <kbd>→</kbd> mudam $`N`$ quando o controle está em foco.
-- Ler as fórmulas da função, da soma parcial, dos coeficientes e do erro, com as expressões exatas dos coeficientes de cada exemplo.
+- Abrir, no botão **Fórmulas**, as fórmulas da função, da soma parcial, dos coeficientes e do erro, com as expressões exatas dos coeficientes de cada exemplo. Na tela larga, o painel abre ao lado dos gráficos e a escolha fica guardada; no celular e no tablet em pé, ele desliza por cima da página.
 - Enviar o endereço de um exemplo: cada um tem o seu, como [`#legendre-degrau`](https://humbertogimenesmacedo.github.io/Freya/#legendre-degrau) ou [`#bessel-degrau`](https://humbertogimenesmacedo.github.io/Freya/#bessel-degrau).
 
-O modo escuro acompanha o do aparelho, e todo o texto matemático, inclusive os números dos eixos, é LaTeX.
+Os gráficos ocupam a largura toda e se rearranjam com a tela: no notebook, em que falta altura, o espectro vai para uma coluna à direita. O modo escuro acompanha o do aparelho, e todo o texto matemático, inclusive os números dos eixos, é LaTeX.
 
 | Série | Intervalo | Base | Exemplos |
 | --- | --- | --- | --- |
@@ -78,10 +78,12 @@ O modo escuro acompanha o do aparelho, e todo o texto matemático, inclusive os 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/imagens/freya-3d-escuro.gif">
-  <img src=".github/imagens/freya-3d-claro.gif" alt="A vista 3D da onda quadrada com N = 9: o gráfico gira do plano para a cascata dos termos, com uma haste por termo na parede; depois a vista gira com o arraste, passa a ser vista de lado e volta ao plano.">
+  <img src=".github/imagens/freya-3d-claro.gif" alt="A vista 3D da onda quadrada com N = 9: o espectro se recolhe e o gráfico gira do plano para a cascata dos termos, com uma haste por termo na parede; depois a cena gira com o arraste, é vista de lado, quando sobram só as hastes do espectro, e volta ao plano.">
 </picture>
 
-Cada termo da soma fica no seu plano, enfileirado pelo índice $`n`$: $`A_n\cos(nx+\varphi_n)`$ na série de Fourier, $`c_n\,P_n(x)`$ na de Fourier–Legendre e $`c_n\,J_0(\alpha_n x)`$ na de Fourier–Bessel. Na frente fica a soma parcial $`S_N(x)`$. Os planos são opacos, como num gráfico em cascata, e a haste de cada termo, na parede, tem a sua amplitude; vistas de lado, as hastes formam o espectro. A passagem do plano para o 3D é uma rotação contínua: com a câmera de frente, o 3D coincide com o gráfico plano.
+Cada termo da soma fica no seu plano, enfileirado pelo índice $`n`$: $`A_n\cos(nx+\varphi_n)`$ na série de Fourier, $`c_n\,P_n(x)`$ na de Fourier–Legendre e $`c_n\,J_0(\alpha_n x)`$ na de Fourier–Bessel. Na frente fica a soma parcial $`S_N(x)`$. Como num gráfico em cascata, cada plano tem uma cortina até o chão, que esconde o que está atrás, e a haste de cada termo, na parede, tem a sua amplitude. De lado, a 90°, as curvas somem e ficam só as hastes: o espectro.
+
+A cena gira como se estivesse na mão: arrastar para a direita leva a frente para a direita, e arrastar para baixo traz o topo para a frente. Enquanto o dedo arrasta, a escala fica parada; ao soltar, o quadro se ajusta ao novo ângulo. As setas do teclado também giram a cena, e <kbd>Home</kbd> volta à cascata. A passagem do plano para o 3D é uma rotação contínua: com a câmera de frente, o 3D coincide com o gráfico plano. Com a tela deitada, o espectro se recolhe no 3D, e o gráfico ganha a altura.
 
 ## As três séries
 
@@ -149,9 +151,9 @@ Pela ortogonalidade da base, a norma do erro sai dos coeficientes:
 \end{aligned}
 ```
 
-É com essas identidades que o Freya mostra a norma do erro para cada $`N`$, sem integrar $`\bigl(f(x)-S_N(x)\bigr)^2`$ de novo.
+É com essas identidades que a Freya mostra a norma do erro para cada $`N`$, sem integrar $`\bigl(f(x)-S_N(x)\bigr)^2`$ de novo.
 
-## Como o Freya calcula
+## Como a Freya calcula
 
 - **Integrais.** Quadratura de Gauss–Legendre com 200 nós em cada trecho em que $`f`$ é dada por uma única expressão. Os nós são os zeros de $`P_{200}`$, obtidos pelo método de Newton, e os pesos são $`2/\bigl((1-t_i^2)\,P_{200}'(t_i)^2\bigr)`$.
 - **Polinômios de Legendre.** Pela recorrência acima, em cada nó da quadratura e em cada ponto do gráfico.
@@ -190,11 +192,11 @@ src/
   visao/             desenho, sem decidir nada
     cena.ts            o que o controlador entrega a cada quadro
     tela.ts            canvas para as curvas e SVG para os rótulos em LaTeX
-    grafico.ts         f(x), S_N(x), a área do erro e o termo recém-somado
-    grafico3d.ts       a vista 3D: um plano por termo e as hastes das amplitudes
+    grafico.ts         f(x), S_N(x) e a curva do erro
+    grafico3d.ts       a vista 3D: um plano por termo, com cortina, e as hastes das amplitudes
     espectro.ts        espectro e coeficientes, um traço por termo
     eixos.ts           marcas dos eixos
-    painel.ts          leituras, controles e fórmulas da página
+    painel.ts          leituras, controles e o painel das fórmulas
     tex.ts             rótulos em LaTeX e números compostos com os glifos do TeX
   controlador/       gestos, estado e animação
     controlador.ts
@@ -224,7 +226,7 @@ O fluxo [`.github/workflows/pages.yml`](.github/workflows/pages.yml) roda os tes
 
 ## Como citar
 
-O Freya nasceu como uma ferramenta em MATLAB, apresentada neste artigo:
+A Freya nasceu como uma ferramenta em MATLAB, apresentada neste artigo:
 
 > MACEDO, H. G.; OLIVEIRA, V. K. de; GOMES, A. K. F.; FERNANDES, F. C. R. Freya: an educational MATLAB GUI-based tool for generalized Fourier series. **Research, Society and Development**, v. 12, n. 2, e28712240312, 2023. DOI: [10.33448/rsd-v12i2.40312](https://doi.org/10.33448/rsd-v12i2.40312).
 
