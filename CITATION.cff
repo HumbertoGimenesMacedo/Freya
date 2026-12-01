@@ -1,0 +1,53 @@
+cff-version: 1.2.0
+message: "Se você usar o Freya, cite o artigo abaixo."
+type: software
+title: "Freya: séries de Fourier generalizadas, um termo de cada vez"
+abstract: >-
+  Aplicativo web educacional que mostra, termo a termo, as somas parciais das
+  séries de Fourier, Fourier–Legendre e Fourier–Bessel, com a norma do erro no
+  espaço de cada série e o espectro dos coeficientes. Esta versão, para o
+  navegador, sucede a ferramenta em MATLAB descrita no artigo indicado em
+  preferred-citation.
+authors:
+  - family-names: Macedo
+    given-names: Humberto Gimenes
+    orcid: "https://orcid.org/0000-0002-0858-6283"
+version: 2.0.0
+license: MIT
+repository-code: "https://github.com/HumbertoGimenesMacedo/Freya"
+url: "https://humbertogimenesmacedo.github.io/Freya/"
+keywords:
+  - generalized Fourier series
+  - Fourier series
+  - Fourier–Legendre series
+  - Fourier–Bessel series
+  - Legendre polynomials
+  - Bessel functions
+  - Sturm–Liouville problems
+  - mathematics education
+preferred-citation:
+  type: article
+  title: "Freya: An educational MATLAB GUI-based tool for generalized Fourier series"
+  authors:
+    - family-names: Macedo
+      given-names: Humberto Gimenes
+      orcid: "https://orcid.org/0000-0002-0858-6283"
+    - family-names: Oliveira
+      given-names: Virginia Klausner
+      name-particle: de
+      orcid: "https://orcid.org/0000-0003-0250-5574"
+    - family-names: Gomes
+      given-names: Anna Karina Fontes
+      orcid: "https://orcid.org/0000-0001-9016-150X"
+    - family-names: Fernandes
+      given-names: Francisco Carlos Rocha
+  journal: "Research, Society and Development"
+  volume: 12
+  issue: 2
+  start: e28712240312
+  year: 2023
+  month: 2
+  issn: "2525-3409"
+  doi: "10.33448/rsd-v12i2.40312"
+  url: "https://rsdjournal.org/index.php/rsd/article/view/40312"
+  license: CC-BY-4.0

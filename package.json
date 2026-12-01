@@ -2,9 +2,22 @@
   "name": "freya",
   "version": "2.0.0",
   "private": true,
-  "description": "Freya: séries de Fourier, um termo de cada vez, no navegador",
+  "description": "Freya: séries de Fourier generalizadas, um termo de cada vez, no navegador",
   "license": "MIT",
   "author": "Humberto Gimenes Macedo",
+  "homepage": "https://humbertogimenesmacedo.github.io/Freya/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HumbertoGimenesMacedo/Freya.git"
+  },
+  "keywords": [
+    "fourier",
+    "fourier-legendre",
+    "fourier-bessel",
+    "series",
+    "educacao-matematica",
+    "latex"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",

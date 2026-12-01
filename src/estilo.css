@@ -105,6 +105,9 @@ input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;bac
 .eq{font-size:18px;overflow-x:auto;overflow-y:hidden;padding:7px 0 6px;scrollbar-width:thin}
 .eq svg.texd{max-width:100%;height:auto}
 .nota{margin:4px 0 0;font-size:15.5px;line-height:1.5;color:var(--suave)}
+.ref{margin:8px 0 4px;font-size:15.5px;line-height:1.5}
+.notas a{color:inherit;text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--eixo);overflow-wrap:anywhere}
+.notas a:hover{text-decoration-color:currentColor}
 .troca>.eq{display:none}
 .troca>.eq.ativo{display:block;animation:surge .35s ease-out}
 @keyframes surge{from{opacity:0}to{opacity:1}}
