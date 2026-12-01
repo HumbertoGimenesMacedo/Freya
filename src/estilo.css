@@ -1,0 +1,106 @@
+/* Freya: estilo da página.
+   IDEIA: LaTeX que se move. Todo texto em Computer Modern (CMU Serif, recortada e renomeada "Freya Texto"
+   conforme a licença OFL; licença em public/fontes/OFL-CMU.txt) e toda matemática em TeX
+   (MathJax, pré-renderizado na compilação), sobre um aplicativo de tela inteira com movimento fluido.
+   COR COM SIGNIFICADO: azul = soma parcial S_N(x); laranja = termo recém-somado; grafite = f(x).
+   Os controles são neutros (tinta e papel). MOVIMENTO só para mostrar o que mudou. */
+@font-face{font-family:"Freya Texto";font-weight:500;font-style:normal;font-display:swap;src:url(./fontes/freya-texto-500.woff2) format("woff2")}
+@font-face{font-family:"Freya Texto";font-weight:500;font-style:italic;font-display:swap;src:url(./fontes/freya-texto-500-italico.woff2) format("woff2")}
+@font-face{font-family:"Freya Texto";font-weight:700;font-style:normal;font-display:swap;src:url(./fontes/freya-texto-700.woff2) format("woff2")}
+:root{
+  --papel:#ffffff;--tinta:#16181d;--suave:#5b6271;--linha:#d8dde5;--grade:#eceff3;--eixo:#bcc3ce;
+  --grafite:#2b2f36;--soma:#1f4fbf;--termo:#d9480f;--fora:#c6ccd6;--fundo-seg:#f3f5f8;--erro-fundo:rgba(31,79,191,.16);
+  --serif:"Freya Texto","Latin Modern Roman","Computer Modern Serif",Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --papel:#11151b;--tinta:#e8ebf0;--suave:#9aa3b2;--linha:#2a313c;--grade:#1b2129;--eixo:#3b4451;
+  --grafite:#d4d9e1;--soma:#8aaeff;--termo:#ff9a57;--fora:#39424f;--fundo-seg:#181d24;--erro-fundo:rgba(138,174,255,.16);color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--papel);color:var(--tinta)}
+body{font:500 16px/1.5 var(--serif);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+svg.tex,svg.texd{overflow:visible}
+.app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"topo" "palco" "notas";min-height:100vh;min-height:100dvh}
+
+/* topo */
+.topo{grid-area:topo;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px;padding:14px clamp(14px,2.6vw,28px);border-bottom:1px solid var(--linha)}
+.marca{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.marca h1{margin:0;font-size:28px;font-weight:700;line-height:1.1}
+.marca p{margin:0;font-style:italic;font-size:17px;color:var(--suave)}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--linha);border-radius:12px;background:var(--fundo-seg)}
+.seg button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:0;border-radius:9px;background:none;cursor:pointer;white-space:nowrap;font-size:16px;transition:background-color .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--tinta);color:var(--papel)}
+.seg button:not([aria-pressed=true]):hover{background:var(--linha)}
+.seg .ic{width:28px;height:16px;flex:none}
+.ic path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+:focus-visible{outline:2.5px solid var(--soma);outline-offset:2px}
+
+/* palco: gráfico, controle e espectro */
+.palco{grid-area:palco;display:flex;flex-direction:column;padding:10px clamp(10px,2vw,22px) 14px}
+.legenda{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;min-height:30px;padding:0 6px 0 58px;font-size:17px}
+.legenda .item{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.legenda .item.erro{margin-left:auto;line-height:0}
+.am{display:inline-block;width:24px;flex:none}
+.am.f{border-top:1.75px solid var(--grafite)}
+.am.s{border-top:3px solid var(--soma)}
+.am.e{height:12px;background:var(--erro-fundo);border-radius:2px}
+.am.t{border-top:2px solid var(--termo)}
+.item.t{color:var(--termo);transition:opacity .25s}
+.tela{position:relative}
+.tela canvas,.tela svg.rotulos{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tela svg.rotulos{pointer-events:none;overflow:visible}
+.principal .tela{height:clamp(270px,56vw,470px)}
+.espectro .tela{height:clamp(160px,21vw,210px);touch-action:pan-y;cursor:pointer}
+.controle{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:8px 6px 10px}
+.tocar{width:50px;height:50px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:var(--tinta);color:var(--papel);cursor:pointer;transition:transform .12s}
+.tocar:active{transform:scale(.94)}
+.tocar svg{width:24px;height:24px;fill:currentColor}
+.tocar .p-pausa,.tocar[aria-pressed=true] .p-tocar{display:none}
+.tocar[aria-pressed=true] .p-pausa{display:inline}
+.faixa{flex:1 1 240px;position:relative;padding-bottom:20px}
+input[type=range]{--f:.1167;-webkit-appearance:none;appearance:none;display:block;width:100%;height:34px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--soma) calc(13px + (100% - 26px) * var(--f)),var(--linha) 0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--papel);border:2.5px solid var(--soma);box-shadow:0 1px 4px rgb(0 0 0/.22)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--linha)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--soma)}
+input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:var(--papel);border:2.5px solid var(--soma);box-shadow:0 1px 4px rgb(0 0 0/.22)}
+.marcas-n{position:absolute;left:0;right:0;bottom:0;height:18px;color:var(--suave)}
+.marcas-n span{position:absolute;top:0;transform:translateX(-50%);line-height:0}
+#nval{flex:none;min-width:78px;line-height:0}
+.seg.per button{min-height:38px;font-size:15px;padding:0 12px}
+.dica{margin:2px 0 0;padding-left:58px;font-size:15px;color:var(--suave)}
+
+/* notas: as fórmulas */
+.notas{grid-area:notas;padding:4px clamp(16px,2.6vw,28px) 28px}
+.notas section{padding:14px 0 16px;border-top:1px solid var(--linha)}
+.notas section:first-child{border-top:0}
+.notas h2{margin:0 0 2px;font-size:18px;font-weight:700}
+.eq{font-size:18px;overflow-x:auto;overflow-y:hidden;padding:7px 0 6px;scrollbar-width:thin}
+.eq svg.texd{max-width:100%;height:auto}
+.nota{margin:4px 0 0;font-size:15.5px;line-height:1.5;color:var(--suave)}
+.troca>.eq{display:none}
+.troca>.eq.ativo{display:block;animation:surge .35s ease-out}
+@keyframes surge{from{opacity:0}to{opacity:1}}
+
+@media (min-width:700px) and (orientation:portrait){
+  .notas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px}
+  .notas section:nth-child(2){border-top:0}
+}
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape){
+  .app{height:100vh;height:100dvh;min-height:0;grid-template-columns:minmax(0,1fr) clamp(350px,33vw,440px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"topo topo" "palco notas"}
+  .palco{min-height:0}
+  .principal{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  .principal .tela{flex:1 1 auto;height:auto;min-height:200px}
+  .espectro .tela{height:clamp(140px,24dvh,205px)}
+  .notas{border-left:1px solid var(--linha);overflow-y:auto;padding-top:8px}
+}
+@media (max-width:620px){
+  .topo{padding-bottom:12px}
+  .exemplos{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .exemplos button{justify-content:flex-start}
+  .legenda{padding-left:46px;gap:2px 14px;font-size:16px}
+  .dica{padding-left:46px}
+  .seg.per{order:4}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
