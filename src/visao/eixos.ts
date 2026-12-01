@@ -29,7 +29,10 @@ export function marcasY(lo: number, hi: number, q: number): MarcaY[] {
   return out;
 }
 
-/** Marcas do eixo x em múltiplos de π: [posição, chave do rótulo]. */
+/** Marcas da fase, em múltiplos de π/2: [posição, chave do rótulo]. */
+export const MARCAS_FASE: readonly (readonly [number, string])[] = [[-PI, "xt:-pi"], [-PI / 2, "xt:-pi/2"], [0, "xt:0"], [PI / 2, "xt:pi/2"], [PI, "xt:pi"]];
+
+/** Marcas do eixo x da série de Fourier, em múltiplos de π: [posição, chave do rótulo]. */
 export const MARCAS_X: Readonly<Record<Periodos, readonly (readonly [number, string])[]>> = {
   1: [[-PI, "xt:-pi"], [-PI / 2, "xt:-pi/2"], [0, "xt:0"], [PI / 2, "xt:pi/2"], [PI, "xt:pi"]],
   3: [[-3 * PI, "xt:-3pi"], [-2 * PI, "xt:-2pi"], [-PI, "xt:-pi"], [0, "xt:0"], [PI, "xt:pi"], [2 * PI, "xt:2pi"], [3 * PI, "xt:3pi"]],
