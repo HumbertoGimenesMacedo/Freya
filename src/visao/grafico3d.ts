@@ -26,6 +26,7 @@ const PAREDE = 0.07; // distância da parede das hastes à borda dos planos, em 
 const MARGEM_N = 30; // px à direita, para os números do eixo n
 const TAU_AJUSTE = 0.14; // s; depois de soltar o arraste, o enquadramento alcança o novo aos poucos
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const poucoMovimento = matchMedia("(prefers-reduced-motion: reduce)");
 
 /** Escala e centro da cena na tela. */
 interface Enquadramento { readonly s: number; readonly cx: number; readonly cy: number }
@@ -291,7 +292,7 @@ export class Vista3D {
     const medida = `${g.W}x${g.H}`, agora = performance.now(), dt = Math.min(0.05, Math.max(0, (agora - this.t) / 1000));
     this.t = agora;
     const atual = this.ajuste;
-    if (p < 1 || !atual || medida !== this.medida) { this.ajuste = alvo; this.medida = medida; return false; }
+    if (p < 1 || !atual || medida !== this.medida || poucoMovimento.matches) { this.ajuste = alvo; this.medida = medida; return false; }
     if (congela) return false;
     const q = 1 - Math.exp(-dt / TAU_AJUSTE);
     const novo = { s: lerp(atual.s, alvo.s, q), cx: lerp(atual.cx, alvo.cx, q), cy: lerp(atual.cy, alvo.cy, q) };
