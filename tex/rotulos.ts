@@ -13,6 +13,7 @@ export const ROTULOS: Record<string, string> = {
   // norma do erro na legenda, uma por família
   "preErro:fourier": String.raw`\lVert f-S_N\rVert_{L^2(-\pi,\pi)} ={}`,
   "preErro:legendre": String.raw`\lVert f-S_N\rVert_{L^2(-1,1)} ={}`,
+  "preErro:bessel": String.raw`\lVert f-S_N\rVert_{L^2_x(0,1)} ={}`,
 };
 for (let k = -16; k <= 2; k++) ROTULOS["dec:" + k] = `10^{${k}}`;
 for (let k = -16; k <= -1; k++) ROTULOS["vezes:" + k] = String.raw`{}\times 10^{${k}}`;

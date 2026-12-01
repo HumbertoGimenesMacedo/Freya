@@ -35,4 +35,21 @@ export const TEX_EXEMPLOS: Readonly<Record<string, { readonly f: string; readonl
     f: String.raw`f(x)=\begin{cases}1, & \lvert x\rvert\lt 1/2\\ 0, & 1/2\lt \lvert x\rvert\lt 1\end{cases}`,
     c: String.raw`\begin{aligned}c_0&=\frac{1}{2}\\ c_{2m+1}&=0,\quad m\ge 0\\ c_{2m}&=P_{2m+1}(\tfrac{1}{2})-P_{2m-1}(\tfrac{1}{2}),\quad m\ge 1\end{aligned}`,
   },
+  // Fourier–Bessel, em (0, 1)
+  "bessel-constante": {
+    f: String.raw`f(x)=1,\quad 0\lt x\lt 1`,
+    c: String.raw`c_n=\frac{2}{\alpha_n\,J_1(\alpha_n)},\quad n\ge 1`,
+  },
+  "bessel-parabola": {
+    f: String.raw`f(x)=1-x^2,\quad 0\lt x\lt 1`,
+    c: String.raw`c_n=\frac{8}{\alpha_n^3\,J_1(\alpha_n)},\quad n\ge 1`,
+  },
+  "bessel-degrau": {
+    f: String.raw`f(x)=\begin{cases}1, & 0\lt x\lt 1/2\\ 0, & 1/2\lt x\lt 1\end{cases}`,
+    c: String.raw`c_n=\frac{J_1(\alpha_n/2)}{\alpha_n\,J_1(\alpha_n)^2},\quad n\ge 1`,
+  },
+  "bessel-quadratica": {
+    f: String.raw`f(x)=x^2,\quad 0\lt x\lt 1`,
+    c: String.raw`c_n=\frac{2\,(\alpha_n^2-4)}{\alpha_n^3\,J_1(\alpha_n)},\quad n\ge 1`,
+  },
 };

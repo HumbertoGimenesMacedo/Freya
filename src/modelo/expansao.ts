@@ -1,10 +1,10 @@
-// O que as famílias têm em comum: f é aproximada por somas parciais S_N de uma série
+// O que as três famílias têm em comum: f é aproximada por somas parciais S_N de uma série
 // numa base ortogonal, e o erro ‖f − S_N‖ sai da identidade de Parseval de cada família.
 
 /** Maior N oferecido pelo programa. */
 export const NMAX = 60;
 
-export type IdFamilia = "fourier" | "legendre";
+export type IdFamilia = "fourier" | "legendre" | "bessel";
 
 export interface Familia {
   readonly id: IdFamilia;
@@ -21,6 +21,7 @@ export interface Familia {
 export const FAMILIAS: Readonly<Record<IdFamilia, Familia>> = {
   fourier: { id: "fourier", nome: "Fourier", a: -Math.PI, b: Math.PI, periodica: true, primeiro: 0 },
   legendre: { id: "legendre", nome: "Fourier–Legendre", a: -1, b: 1, periodica: false, primeiro: 0 },
+  bessel: { id: "bessel", nome: "Fourier–Bessel", a: 0, b: 1, periodica: false, primeiro: 1 },
 };
 
 interface Comum {
@@ -47,7 +48,14 @@ export interface ExpansaoLegendre extends Comum {
   /** c_n, n = 0, ..., nMax. */
   readonly c: Float64Array;
 }
-export type Expansao = ExpansaoFourier | ExpansaoLegendre;
+export interface ExpansaoBessel extends Comum {
+  readonly familia: "bessel";
+  /** c_n, n = 1, ..., nMax (c_0 = 0, sem termo). */
+  readonly c: Float64Array;
+  /** α_n, o n-ésimo zero positivo de J_0 (α_0 = 0, sem uso). */
+  readonly alfa: Float64Array;
+}
+export type Expansao = ExpansaoFourier | ExpansaoLegendre | ExpansaoBessel;
 
 /** Erro de cada soma parcial pela identidade de Parseval: ‖f − S_N‖² = ‖f‖² − Σ_{n≤N} (energia do termo n). */
 // A soma é compensada (Kahan): quando o erro fica pequeno, ‖f‖² e a soma quase se cancelam,

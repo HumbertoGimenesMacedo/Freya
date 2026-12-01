@@ -1,6 +1,6 @@
 // Espectro e coeficientes: um traço por termo da série.
 //   Fourier: unilateral (A_n, φ_n) para n = 0..60 ou bilateral (|c_n|, arg c_n) para n = −60..60.
-//   Legendre: c_n (escala linear, com sinal) ou |c_n| (escala logarítmica).
+//   Legendre e Bessel: c_n (escala linear, com sinal) ou |c_n| (escala logarítmica).
 // Em azul os termos que estão em S_N(x); a linha tracejada marca o corte em N.
 import { bilateral, unilateral } from "../modelo/espectro";
 import { FAMILIAS, NMAX, type Expansao } from "../modelo/expansao";

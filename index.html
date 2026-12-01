@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Freya: séries de Fourier generalizadas, um termo de cada vez. Fourier e Fourier–Legendre, com espectros e erro.">
+<meta name="description" content="Freya: séries de Fourier generalizadas, um termo de cada vez. Fourier, Fourier–Legendre e Fourier–Bessel, com espectros e erro.">
 <title>Freya: séries de Fourier</title>
 <link rel="icon" href="data:,">
 <script type="module" src="./src/main.ts"></script>
@@ -15,6 +15,7 @@
     <nav class="seg familias" id="familias" aria-label="Série">
       <button data-fam="fourier" aria-pressed="true">Fourier</button>
       <button data-fam="legendre" aria-pressed="false" aria-label="Fourier–Legendre"><span><span class="pre">Fourier–</span>Legendre</span></button>
+      <button data-fam="bessel" aria-pressed="false" aria-label="Fourier–Bessel"><span><span class="pre">Fourier–</span>Bessel</span></button>
     </nav>
     <nav class="seg exemplos" id="exemplos" aria-label="Exemplos"></nav>
   </header>
@@ -26,6 +27,7 @@
         <span class="item"><i class="am s"></i><tex>S_N(x)</tex></span>
         <span class="item t" data-familia="fourier" style="opacity:0"><i class="am t"></i><tex>a_N\cos(Nx)+b_N\sin(Nx)</tex></span>
         <span class="item t" data-familia="legendre" hidden style="opacity:0"><i class="am t"></i><tex>c_N\,P_N(x)</tex></span>
+        <span class="item t" data-familia="bessel" hidden style="opacity:0"><i class="am t"></i><tex>c_N\,J_0(\alpha_N x)</tex></span>
         <label class="item erro" title="Mostrar ou esconder a área entre f(x) e S_N(x)"><input type="checkbox" id="mostra-erro" checked aria-label="Mostrar a área do erro"><i class="caixa" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.6 8.3l2.9 2.9 5.9-6.4"/></svg></i><span id="erro-val"></span></label>
       </div>
       <div class="tela" id="tela1" role="img" aria-label="Gráfico de f(x) e da soma parcial"><canvas></canvas><svg class="rotulos" aria-hidden="true"></svg></div>
@@ -63,6 +65,8 @@
       <div class="troca" data-troca="f"></div>
       <p class="nota" data-familia="fourier">Estendida a toda a reta com período <tex>2\pi</tex>.</p>
       <p class="nota" data-familia="legendre" hidden>Definida só em <tex>(-1,1)</tex>, sem extensão periódica.</p>
+      <p class="nota" data-familia="bessel" hidden>Definida em <tex>(0,1)</tex>, com o produto interno de peso <tex>x</tex>:</p>
+      <div class="eq" data-familia="bessel" hidden><texd>\langle g,h\rangle_{L^2_x(0,1)}=\int_0^1 x\,g(x)\,h(x)\,dx</texd></div>
     </section>
 
     <section>
@@ -79,6 +83,11 @@
         <p class="nota">e são ortogonais em <tex>L^2(-1,1)</tex>:</p>
         <div class="eq"><texd>\begin{aligned}\langle P_m,P_n\rangle_{L^2(-1,1)}&=\int_{-1}^{1}P_m(x)\,P_n(x)\,dx\\ &=\begin{cases}\dfrac{2}{2n+1}, & m=n\\ 0, & m\ne n\end{cases}\end{aligned}</texd></div>
       </div>
+      <div data-familia="bessel" hidden>
+        <div class="eq"><texd>S_N(x)=\sum\limits_{n=1}^{N}c_n\,J_0(\alpha_n x)</texd></div>
+        <p class="nota">em que <tex>\alpha_n</tex> é o <tex>n</tex>-ésimo zero positivo de <tex>J_0</tex>: <tex>\alpha_1\approx 2{,}4048</tex>, <tex>\alpha_2\approx 5{,}5201</tex>, <tex>\alpha_3\approx 8{,}6537</tex>. As funções da base são ortogonais em <tex>L^2_x(0,1)</tex>:</p>
+        <div class="eq"><texd>\begin{aligned}&\langle J_0(\alpha_m x),J_0(\alpha_n x)\rangle_{L^2_x(0,1)}\\ &\quad=\int_0^1 x\,J_0(\alpha_m x)\,J_0(\alpha_n x)\,dx\\ &\quad=\begin{cases}\dfrac{J_1(\alpha_n)^2}{2}, & m=n\\ 0, & m\ne n\end{cases}\end{aligned}</texd></div>
+      </div>
       <p class="nota">Na vista 3D, cada termo da soma fica no seu plano, atrás de <tex>S_N(x)</tex>, e as hastes da parede têm o tamanho de cada termo. Vistas de lado, as hastes formam o espectro.</p>
     </section>
 
@@ -86,6 +95,7 @@
       <h2>Coeficientes</h2>
       <div class="eq" data-familia="fourier"><texd>\begin{aligned}a_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\cos(nx)\,dx\\ b_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\sin(nx)\,dx\\ c_n&=\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)\,e^{-inx}\,dx\end{aligned}</texd></div>
       <div class="eq" data-familia="legendre" hidden><texd>\begin{aligned}c_n&=\frac{\langle f,P_n\rangle_{L^2(-1,1)}}{\langle P_n,P_n\rangle_{L^2(-1,1)}}\\ &=\frac{2n+1}{2}\int_{-1}^{1}f(x)\,P_n(x)\,dx\end{aligned}</texd></div>
+      <div class="eq" data-familia="bessel" hidden><texd>\begin{aligned}c_n&=\frac{\langle f,J_0(\alpha_n x)\rangle_{L^2_x(0,1)}}{\langle J_0(\alpha_n x),J_0(\alpha_n x)\rangle_{L^2_x(0,1)}}\\ &=\frac{2}{J_1(\alpha_n)^2}\int_0^1 x\,f(x)\,J_0(\alpha_n x)\,dx\end{aligned}</texd></div>
       <p class="nota">Para esta <tex>f(x)</tex>:</p>
       <div class="troca" data-troca="c"></div>
       <p class="nota">O programa calcula as integrais por quadratura de Gauss. Para <tex>n\le 60</tex>, a maior diferença para estas fórmulas é <span id="dif"></span>.</p>
@@ -102,6 +112,7 @@
       <h2>Erro</h2>
       <div class="eq" data-familia="fourier"><texd>\begin{aligned}&\lVert f-S_N\rVert_{L^2(-\pi,\pi)}^2=\lVert f\rVert_{L^2(-\pi,\pi)}^2\\&\qquad-\pi\Bigl(\frac{a_0^2}{2}+\sum\limits_{n=1}^{N}\bigl(a_n^2+b_n^2\bigr)\Bigr)\end{aligned}</texd></div>
       <div class="eq" data-familia="legendre" hidden><texd>\begin{aligned}&\lVert f-S_N\rVert_{L^2(-1,1)}^2=\lVert f\rVert_{L^2(-1,1)}^2\\&\qquad-\sum\limits_{n=0}^{N}\frac{2\,c_n^2}{2n+1}\end{aligned}</texd></div>
+      <div class="eq" data-familia="bessel" hidden><texd>\begin{aligned}&\lVert f-S_N\rVert_{L^2_x(0,1)}^2=\lVert f\rVert_{L^2_x(0,1)}^2\\&\qquad-\sum\limits_{n=1}^{N}\frac{J_1(\alpha_n)^2}{2}\,c_n^2\end{aligned}</texd></div>
       <p class="nota">A identidade vem da ortogonalidade das funções da base. No gráfico, a área azul clara é <tex>f(x)-S_N(x)</tex>, e a legenda mostra a sua norma.</p>
     </section>
   </aside>

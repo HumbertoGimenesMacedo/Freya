@@ -1,6 +1,7 @@
 // Os exemplos de cada família: funções por trechos no intervalo da família.
-// Os coeficientes exatos foram conferidos com o SymPy;
+// Os coeficientes exatos foram conferidos com o SymPy (Fourier, Legendre) e com o mpmath (Bessel);
 // servem para os testes e para a nota do painel.
+import { j1, serieBessel } from "./bessel";
 import type { Expansao, IdFamilia } from "./expansao";
 import { serieFourier } from "./fourier";
 import { legendreP, serieLegendre } from "./legendre";
@@ -24,7 +25,12 @@ export interface ExemploLegendre extends Comum {
   /** c_n em função de n. */
   readonly exato: (n: number) => number;
 }
-export type Exemplo = ExemploFourier | ExemploLegendre;
+export interface ExemploBessel extends Comum {
+  readonly familia: "bessel";
+  /** c_n em função de α_n. */
+  readonly exato: (alfa: number) => number;
+}
+export type Exemplo = ExemploFourier | ExemploLegendre | ExemploBessel;
 
 /** binom(2m, m) / 4^m, sem passar por números enormes. */
 function meioBinomial(m: number): number {
@@ -78,6 +84,28 @@ export const EXEMPLOS: Readonly<Record<IdFamilia, readonly Exemplo[]>> = {
       exato: (n) => (n === 0 ? 1 / 2 : n % 2 ? 0 : legendreP(n + 1, 0.5) - legendreP(n - 1, 0.5)),
     },
   ],
+  bessel: [
+    {
+      familia: "bessel", id: "bessel-constante", nome: "Constante", icone: "M2 6h24",
+      trechos: [{ u: 0, v: 1, f: () => 1 }],
+      exato: (a) => 2 / (a * j1(a)),
+    },
+    {
+      familia: "bessel", id: "bessel-parabola", nome: "Parábola", icone: "M2 4Q14 4 26 13",
+      trechos: [{ u: 0, v: 1, f: (x) => 1 - x * x }],
+      exato: (a) => 8 / (a ** 3 * j1(a)),
+    },
+    {
+      familia: "bessel", id: "bessel-degrau", nome: "Degrau", icone: "M2 4h12v9h12",
+      trechos: [{ u: 0, v: 0.5, f: () => 1 }, { u: 0.5, v: 1, f: () => 0 }],
+      exato: (a) => j1(a / 2) / (a * j1(a) ** 2),
+    },
+    {
+      familia: "bessel", id: "bessel-quadratica", nome: "Quadrática", icone: "M2 13Q14 13 26 4",
+      trechos: [{ u: 0, v: 1, f: (x) => x * x }],
+      exato: (a) => (2 * (a * a - 4)) / (a ** 3 * j1(a)),
+    },
+  ],
 };
 
 const TODOS = Object.values(EXEMPLOS).flat();
@@ -90,6 +118,7 @@ export function expansaoDe(ex: Exemplo): Expansao {
   switch (ex.familia) {
     case "fourier": return serieFourier(ex.trechos);
     case "legendre": return serieLegendre(ex.trechos);
+    case "bessel": return serieBessel(ex.trechos);
   }
 }
 
@@ -101,6 +130,8 @@ export function maiorDiferenca(exp: Expansao, ex: Exemplo): number {
     for (let n = 1; n <= exp.nMax; n++) d = Math.max(d, Math.abs(exp.a[n] - ex.exato.an(n)), Math.abs(exp.b[n] - ex.exato.bn(n)));
   } else if (exp.familia === "legendre" && ex.familia === "legendre") {
     for (let n = 0; n <= exp.nMax; n++) d = Math.max(d, Math.abs(exp.c[n] - ex.exato(n)));
+  } else if (exp.familia === "bessel" && ex.familia === "bessel") {
+    for (let n = 1; n <= exp.nMax; n++) d = Math.max(d, Math.abs(exp.c[n] - ex.exato(exp.alfa[n])));
   } else throw new Error("Família da expansão diferente da do exemplo");
   return d;
 }
