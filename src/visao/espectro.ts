@@ -1,8 +1,9 @@
 // Espectro e coeficientes: um traço por termo da série.
 //   Fourier: unilateral (A_n, φ_n) para n = 0..60 ou bilateral (|c_n|, arg c_n) para n = −60..60.
+//   Legendre: c_n (escala linear, com sinal) ou |c_n| (escala logarítmica).
 // Em azul os termos que estão em S_N(x); a linha tracejada marca o corte em N.
 import { bilateral, unilateral } from "../modelo/espectro";
-import { NMAX, type Expansao } from "../modelo/expansao";
+import { FAMILIAS, NMAX, type Expansao } from "../modelo/expansao";
 import type { Cena, ModoEspectro } from "./cena";
 import { MARCAS_FASE, marcasY } from "./eixos";
 import { poe, rotulo, texNum, type RotuloTex } from "./tex";
@@ -22,22 +23,28 @@ const cacheDados = new WeakMap<Expansao, Map<string, Dados>>();
 const cacheEscala = new WeakMap<Dados, EscalaY>();
 
 function dados(e: Expansao, m: ModoEspectro): Dados {
-  const chave = `${m.lado}|${m.grandeza}|${m.grandeza === "fase" ? "" : m.escala}`;
+  const chave = e.familia === "fourier" ? `${m.lado}|${m.grandeza}|${m.grandeza === "fase" ? "" : m.escala}` : m.escala;
   let porModo = cacheDados.get(e);
   if (!porModo) { porModo = new Map(); cacheDados.set(e, porModo); }
   let d = porModo.get(chave);
   if (d) return d;
   const tol = 1e-12 * e.ampMax, N = e.nMax, limpa = (x: number) => (Math.abs(x) < tol ? NaN : x);
-  if (m.lado === "uni") {
-    const { A, fase } = unilateral(e);
-    d = m.grandeza === "fase"
-      ? { n0: 0, n1: N, v: fase, eixo: "fase", rotuloY: "esp:fase", bilateral: false }
-      : { n0: 0, n1: N, v: A.map(limpa), eixo: m.escala, rotuloY: "esp:A", bilateral: false };
+  if (e.familia === "fourier") {
+    if (m.lado === "uni") {
+      const { A, fase } = unilateral(e);
+      d = m.grandeza === "fase"
+        ? { n0: 0, n1: N, v: fase, eixo: "fase", rotuloY: "esp:fase", bilateral: false }
+        : { n0: 0, n1: N, v: A.map(limpa), eixo: m.escala, rotuloY: "esp:A", bilateral: false };
+    } else {
+      const b = bilateral(e);
+      d = m.grandeza === "fase"
+        ? { n0: -N, n1: N, v: b.arg, eixo: "fase", rotuloY: "esp:argc", bilateral: true }
+        : { n0: -N, n1: N, v: b.modulo.map(limpa), eixo: m.escala, rotuloY: "esp:modc", bilateral: true };
+    }
   } else {
-    const b = bilateral(e);
-    d = m.grandeza === "fase"
-      ? { n0: -N, n1: N, v: b.arg, eixo: "fase", rotuloY: "esp:argc", bilateral: true }
-      : { n0: -N, n1: N, v: b.modulo.map(limpa), eixo: m.escala, rotuloY: "esp:modc", bilateral: true };
+    const n0 = FAMILIAS[e.familia].primeiro, v = new Float64Array(N - n0 + 1);
+    for (let n = n0; n <= N; n++) v[n - n0] = limpa(m.escala === "log" ? Math.abs(e.c[n]) : e.c[n]);
+    d = { n0, n1: N, v, eixo: m.escala, rotuloY: m.escala === "log" ? "esp:modc" : "esp:c", bilateral: false };
   }
   porModo.set(chave, d);
   return d;

@@ -4,7 +4,7 @@
 /** Maior N oferecido pelo programa. */
 export const NMAX = 60;
 
-export type IdFamilia = "fourier";
+export type IdFamilia = "fourier" | "legendre";
 
 export interface Familia {
   readonly id: IdFamilia;
@@ -20,6 +20,7 @@ export interface Familia {
 
 export const FAMILIAS: Readonly<Record<IdFamilia, Familia>> = {
   fourier: { id: "fourier", nome: "Fourier", a: -Math.PI, b: Math.PI, periodica: true, primeiro: 0 },
+  legendre: { id: "legendre", nome: "Fourier–Legendre", a: -1, b: 1, periodica: false, primeiro: 0 },
 };
 
 interface Comum {
@@ -41,7 +42,12 @@ export interface ExpansaoFourier extends Comum {
   readonly a: Float64Array;
   readonly b: Float64Array;
 }
-export type Expansao = ExpansaoFourier;
+export interface ExpansaoLegendre extends Comum {
+  readonly familia: "legendre";
+  /** c_n, n = 0, ..., nMax. */
+  readonly c: Float64Array;
+}
+export type Expansao = ExpansaoFourier | ExpansaoLegendre;
 
 /** Erro de cada soma parcial pela identidade de Parseval: ‖f − S_N‖² = ‖f‖² − Σ_{n≤N} (energia do termo n). */
 // A soma é compensada (Kahan): quando o erro fica pequeno, ‖f‖² e a soma quase se cancelam,

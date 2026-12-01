@@ -18,4 +18,21 @@ export const TEX_EXEMPLOS: Readonly<Record<string, { readonly f: string; readonl
     f: String.raw`f(x)=\begin{cases}1, & \lvert x\rvert\lt \pi/4\\ 0, & \pi/4\lt \lvert x\rvert\lt \pi\end{cases}`,
     c: String.raw`\begin{aligned}a_0&=\frac{1}{2}\\ a_n&=\frac{2\sin(n\pi/4)}{n\pi},\quad n\ge 1\\ b_n&=0,\quad n\ge 1\end{aligned}`,
   },
+  // Fourier–Legendre, em (-1, 1)
+  "legendre-degrau": {
+    f: String.raw`f(x)=\begin{cases}-1, & -1\lt x\lt 0\\ \phantom{-}1, & 0\lt x\lt 1\end{cases}`,
+    c: String.raw`\begin{aligned}c_{2m}&=0,\quad m\ge 0\\ c_{2m+1}&=\frac{(-1)^m\,(4m+3)\binom{2m}{m}}{(2m+2)\,4^m},\quad m\ge 0\end{aligned}`,
+  },
+  "legendre-reta": {
+    f: String.raw`f(x)=x,\quad -1\lt x\lt 1`,
+    c: String.raw`\begin{aligned}c_1&=1\\ c_n&=0,\quad n\ne 1\end{aligned}`,
+  },
+  "legendre-modulo": {
+    f: String.raw`f(x)=\lvert x\rvert,\quad -1\lt x\lt 1`,
+    c: String.raw`\begin{aligned}c_0&=\frac{1}{2}\\ c_{2m+1}&=0,\quad m\ge 0\\ c_{2m}&=\frac{(-1)^{m+1}\,(4m+1)\binom{2m}{m}}{(2m-1)(2m+2)\,4^m},\quad m\ge 1\end{aligned}`,
+  },
+  "legendre-pulso": {
+    f: String.raw`f(x)=\begin{cases}1, & \lvert x\rvert\lt 1/2\\ 0, & 1/2\lt \lvert x\rvert\lt 1\end{cases}`,
+    c: String.raw`\begin{aligned}c_0&=\frac{1}{2}\\ c_{2m+1}&=0,\quad m\ge 0\\ c_{2m}&=P_{2m+1}(\tfrac{1}{2})-P_{2m-1}(\tfrac{1}{2}),\quad m\ge 1\end{aligned}`,
+  },
 };

@@ -4,14 +4,15 @@
 export const ROTULOS: Record<string, string> = {
   "x": "x",
   "n": "n",
-  // eixo vertical do espectro
-  "esp:A": "A_n", "esp:fase": String.raw`\varphi_n`, "esp:modc": String.raw`\lvert c_n\rvert`, "esp:argc": String.raw`\arg c_n`,
+  // eixo vertical do espectro e dos coeficientes
+  "esp:A": "A_n", "esp:fase": String.raw`\varphi_n`, "esp:modc": String.raw`\lvert c_n\rvert`, "esp:argc": String.raw`\arg c_n`, "esp:c": "c_n",
   "xt:-pi": String.raw`-\pi`, "xt:-pi/2": String.raw`-\pi/2`, "xt:0": "0", "xt:pi/2": String.raw`\pi/2`, "xt:pi": String.raw`\pi`,
   "xt:-3pi": String.raw`-3\pi`, "xt:-2pi": String.raw`-2\pi`, "xt:2pi": String.raw`2\pi`, "xt:3pi": String.raw`3\pi`,
   "preN": "N ={}",
   "sn": "S_N", // plano da frente, na vista 3D
   // norma do erro na legenda, uma por família
   "preErro:fourier": String.raw`\lVert f-S_N\rVert_{L^2(-\pi,\pi)} ={}`,
+  "preErro:legendre": String.raw`\lVert f-S_N\rVert_{L^2(-1,1)} ={}`,
 };
 for (let k = -16; k <= 2; k++) ROTULOS["dec:" + k] = `10^{${k}}`;
 for (let k = -16; k <= -1; k++) ROTULOS["vezes:" + k] = String.raw`{}\times 10^{${k}}`;

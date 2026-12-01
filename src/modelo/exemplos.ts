@@ -3,6 +3,7 @@
 // servem para os testes e para a nota do painel.
 import type { Expansao, IdFamilia } from "./expansao";
 import { serieFourier } from "./fourier";
+import { legendreP, serieLegendre } from "./legendre";
 import type { Trecho } from "./quadratura";
 
 const PI = Math.PI;
@@ -18,7 +19,19 @@ export interface ExemploFourier extends Comum {
   readonly familia: "fourier";
   readonly exato: { readonly a0: number; readonly an: (n: number) => number; readonly bn: (n: number) => number };
 }
-export type Exemplo = ExemploFourier;
+export interface ExemploLegendre extends Comum {
+  readonly familia: "legendre";
+  /** c_n em função de n. */
+  readonly exato: (n: number) => number;
+}
+export type Exemplo = ExemploFourier | ExemploLegendre;
+
+/** binom(2m, m) / 4^m, sem passar por números enormes. */
+function meioBinomial(m: number): number {
+  let r = 1;
+  for (let i = 1; i <= m; i++) r *= (2 * i - 1) / (2 * i);
+  return r;
+}
 
 export const EXEMPLOS: Readonly<Record<IdFamilia, readonly Exemplo[]>> = {
   fourier: [
@@ -43,6 +56,28 @@ export const EXEMPLOS: Readonly<Record<IdFamilia, readonly Exemplo[]>> = {
       exato: { a0: 1 / 2, an: (n) => (2 * Math.sin((n * PI) / 4)) / (n * PI), bn: () => 0 },
     },
   ],
+  legendre: [
+    {
+      familia: "legendre", id: "legendre-degrau", nome: "Degrau", icone: "M2 12h12V4h12",
+      trechos: [{ u: -1, v: 0, f: () => -1 }, { u: 0, v: 1, f: () => 1 }],
+      exato: (n) => { if (n % 2 === 0) return 0; const m = (n - 1) / 2; return ((-1) ** m * (4 * m + 3)) / (2 * m + 2) * meioBinomial(m); },
+    },
+    {
+      familia: "legendre", id: "legendre-reta", nome: "Reta", icone: "M2 13L26 3",
+      trechos: [{ u: -1, v: 1, f: (x) => x }],
+      exato: (n) => (n === 1 ? 1 : 0),
+    },
+    {
+      familia: "legendre", id: "legendre-modulo", nome: "Valor absoluto", icone: "M2 3l12 10 12-10",
+      trechos: [{ u: -1, v: 0, f: (x) => -x }, { u: 0, v: 1, f: (x) => x }],
+      exato: (n) => { if (n === 0) return 1 / 2; if (n % 2) return 0; const m = n / 2; return ((-1) ** (m + 1) * (4 * m + 1)) / ((2 * m - 1) * (2 * m + 2)) * meioBinomial(m); },
+    },
+    {
+      familia: "legendre", id: "legendre-pulso", nome: "Pulso", icone: "M2 12h9V4h6v8h9",
+      trechos: [{ u: -1, v: -0.5, f: () => 0 }, { u: -0.5, v: 0.5, f: () => 1 }, { u: 0.5, v: 1, f: () => 0 }],
+      exato: (n) => (n === 0 ? 1 / 2 : n % 2 ? 0 : legendreP(n + 1, 0.5) - legendreP(n - 1, 0.5)),
+    },
+  ],
 };
 
 const TODOS = Object.values(EXEMPLOS).flat();
@@ -54,6 +89,7 @@ export const exemploPorId = (id: string): Exemplo => TODOS.find((e) => e.id === 
 export function expansaoDe(ex: Exemplo): Expansao {
   switch (ex.familia) {
     case "fourier": return serieFourier(ex.trechos);
+    case "legendre": return serieLegendre(ex.trechos);
   }
 }
 
@@ -63,6 +99,8 @@ export function maiorDiferenca(exp: Expansao, ex: Exemplo): number {
   if (exp.familia === "fourier" && ex.familia === "fourier") {
     d = Math.abs(exp.a[0] - ex.exato.a0);
     for (let n = 1; n <= exp.nMax; n++) d = Math.max(d, Math.abs(exp.a[n] - ex.exato.an(n)), Math.abs(exp.b[n] - ex.exato.bn(n)));
+  } else if (exp.familia === "legendre" && ex.familia === "legendre") {
+    for (let n = 0; n <= exp.nMax; n++) d = Math.max(d, Math.abs(exp.c[n] - ex.exato(n)));
   } else throw new Error("Família da expansão diferente da do exemplo");
   return d;
 }
