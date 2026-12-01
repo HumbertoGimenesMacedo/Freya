@@ -138,10 +138,11 @@ export class Controlador {
     };
     const fecha = () => {
       if (!this.notasAbertas) return;
-      const dentro = p.notas.contains(document.activeElement);
+      // a gaveta devolve o foco ao botão que a abriu; o painel ao lado, só se o foco estava nele
+      const volta = !telaLarga.matches || p.notas.contains(document.activeElement);
       this.notasAbertas = false;
       aplica(false);
-      if (dentro) p.botaoNotas.focus({ preventScroll: true });
+      if (volta) p.botaoNotas.focus({ preventScroll: true });
     };
     p.botaoNotas.addEventListener("click", () => { this.notasAbertas = !this.notasAbertas; aplica(true); });
     p.fechaNotas.addEventListener("click", fecha);

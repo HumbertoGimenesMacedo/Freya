@@ -253,7 +253,9 @@ export class Vista3D {
     for (const [ms, op] of my) for (const m of ms) if (dentroY(m.v)) o.push(poe(m.r, px, tx(-A, Df) - 9, ty(-A, Df, Zd(m.v)), "dm", cor, op));
     const largura = (tx(A, Df) - tx(-A, Df)) / g.pw, opX = Math.max(0, Math.min(1, (largura - 0.18) / 0.14)); // de lado, a frente fica estreita
     for (const [ms, op] of mx) for (const m of ms) if (dentroX(m.v)) { const X = Xd(m.v); o.push(poe(m.r, px, tx(X, Df), ty(X, Df, -B) + 21, "cb", cor, op * opX)); }
-    o.push(poe(rotulo("x"), px + 2, tx(0, Df), ty(0, Df, -B) + 41, "cb", "var(--tinta)", opX));
+    // o x vai abaixo do meio da borda da frente, afastado dela na perpendicular: com a borda inclinada, não encosta nos números
+    const bx = tx(A, Df) - tx(-A, Df), by = ty(A, Df, -B) - ty(-A, Df, -B), bl = Math.hypot(bx, by) || 1;
+    o.push(poe(rotulo("x"), px + 2, tx(0, Df) - (41 * by) / bl, ty(0, Df, -B) + (41 * bx) / bl, "cb", "var(--tinta)", opX));
     if (p > 0.02) {
       // passo entre os números: o menor de 1, 2, 5, 10, 20 que os deixa a pelo menos 20 px um do outro
       const dist = (D1: number, D2: number) => Math.hypot(tx(Xp, D2) - tx(Xp, D1), ty(Xp, D2, Z0) - ty(Xp, D1, Z0));
