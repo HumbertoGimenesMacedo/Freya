@@ -31,6 +31,7 @@ export class Painel {
   private readonly elDif = $<HTMLElement>("dif");
   private readonly tituloEspectro = $<HTMLElement>("titulo-espectro");
   private readonly giro = $<HTMLElement>("giro");
+  private readonly espectro = $<HTMLElement>("espectro");
   readonly botaoNotas = $<HTMLButtonElement>("botao-notas");
   readonly fechaNotas = $<HTMLButtonElement>("fecha-notas");
   readonly notas = $<HTMLElement>("notas");
@@ -77,12 +78,17 @@ export class Painel {
     marca(this.periodos, "per", String(p));
   }
 
-  /** 2D ou 3D: no 3D o gráfico gira com o arraste e, com o foco, com as setas do teclado. */
-  escreveVista(v: Vista): void {
+  /**
+   * 2D ou 3D: no 3D o gráfico gira com o arraste e, com o foco, com as setas do teclado. Com a tela deitada, o
+   * espectro se recolhe no 3D (recolhe), porque a parede das hastes o mostra e o gráfico principal precisa da altura.
+   */
+  escreveVista(v: Vista, recolhe: boolean): void {
     marca(this.vista, "vista", v);
     const tresD = v === "3d";
     this.giro.classList.toggle("aberto", tresD);
     this.giro.inert = !tresD;
+    this.espectro.classList.toggle("recolhido", recolhe);
+    this.espectro.inert = recolhe;
     this.tela1.classList.toggle("giratoria", tresD);
     if (tresD) this.tela1.tabIndex = 0;
     else this.tela1.removeAttribute("tabindex");

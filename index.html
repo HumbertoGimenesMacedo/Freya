@@ -34,7 +34,7 @@
       <div class="tela" id="tela1" role="img" aria-label="Gráfico de f(x) e da soma parcial"><canvas></canvas><svg class="rotulos" aria-hidden="true"></svg></div>
       <div class="giro" id="giro" inert><div class="giro-dentro"><div class="giro-linha">
         <div class="seg mini" id="angulos" role="group" aria-label="Ângulo da vista 3D"><button data-angulo="cascata" aria-pressed="true">Em cascata</button><button data-angulo="lado" aria-pressed="false">De lado</button></div>
-        <p class="dica">Arraste no gráfico para girar a vista.</p>
+        <p class="dica">Arraste no gráfico para girar a cena. As hastes da parede são o espectro.</p>
       </div></div></div>
     </section>
 
@@ -46,7 +46,7 @@
       <div class="seg per" id="vista" role="group" aria-label="Vista do gráfico"><button data-vista="2d" aria-pressed="true">2D</button><button data-vista="3d" aria-pressed="false">3D</button></div>
     </div>
 
-    <section class="espectro" aria-label="Espectro e coeficientes">
+    <section class="espectro" id="espectro" aria-label="Espectro e coeficientes"><div class="espectro-dentro">
       <div class="cabeca-espectro">
         <h2 id="titulo-espectro">Espectro</h2>
         <div class="controles-espectro" id="controles-espectro">
@@ -57,7 +57,7 @@
       </div>
       <div class="tela" id="tela2" role="img" aria-label="Espectro: um traço por termo da série"><canvas></canvas><svg class="rotulos" aria-hidden="true"></svg></div>
       <p class="dica">Toque ou arraste no gráfico para escolher <tex>N</tex>. Os coeficientes nulos não aparecem.</p>
-    </section>
+    </div></section>
   </main>
 
   <aside class="notas" id="notas" aria-labelledby="titulo-notas" inert>

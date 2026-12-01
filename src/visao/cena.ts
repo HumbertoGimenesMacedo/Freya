@@ -29,8 +29,8 @@ export interface Cena {
   /** Opacidade da curva do erro f(x) − S_N(x): 1 com a caixa da legenda marcada, 0 sem ela. */
   readonly alfaErro: number;
   readonly modo: ModoEspectro;
-  /** Vista 3D: p vai de 0 (gráfico plano) a 1 (3D); azimute e elevação da câmera, em radianos. */
-  readonly tresD: { readonly p: number; readonly azimute: number; readonly elevacao: number };
+  /** Vista 3D: p vai de 0 (gráfico plano) a 1 (3D); azimute e elevação da câmera, em radianos; congela enquanto o usuário arrasta. */
+  readonly tresD: { readonly p: number; readonly azimute: number; readonly elevacao: number; readonly congela: boolean };
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;

@@ -43,13 +43,13 @@ export class GraficoPrincipal {
     return c.periodosAntes ? transicao(comoMarca(MARCAS_X[c.periodosAntes.periodos]), nova, c.periodosAntes.p) : [[nova, 1]];
   }
 
-  desenha(c: Cena, cores: Cores, refazRotulos: boolean): void {
+  /** Desenha o gráfico; devolve true se precisa de mais quadros (a vista 3D ainda se enquadrando). */
+  desenha(c: Cena, cores: Cores, refazRotulos: boolean): boolean {
     const T = this.tela, ctx = T.ctx, g = this.geometria();
-    if (!T.W || !T.H) return;
+    if (!T.W || !T.H) return false;
     if (c.tresD.p > 0.002) { // vista 3D, ou a rotação entre as duas vistas
-      this.vista3d.desenha(c, cores, g, this.marcasX(c, g), this.marcasY(c, g));
       this.rotulosDo3D = true;
-      return;
+      return this.vista3d.desenha(c, cores, g, this.marcasX(c, g), this.marcasY(c, g));
     }
     if (this.rotulosDo3D) { refazRotulos = true; this.rotulosDo3D = false; }
     const am = c.amostra, de = c.anterior, pE = de ? de.p : 1;
@@ -147,5 +147,6 @@ export class GraficoPrincipal {
       o.push(poe(rotulo("x"), px + 2, g.x0 + g.pw / 2, g.y0 + g.ph + 41, "cb", "var(--tinta)"));
       T.ov.innerHTML = o.join("");
     }
+    return false;
   }
 }
