@@ -25,10 +25,8 @@
       <div class="legenda">
         <span class="item"><i class="am f"></i><tex>f(x)</tex></span>
         <span class="item"><i class="am s"></i><tex>S_N(x)</tex></span>
-        <span class="item t" data-familia="fourier" style="opacity:0"><i class="am t"></i><tex>a_N\cos(Nx)+b_N\sin(Nx)</tex></span>
-        <span class="item t" data-familia="legendre" hidden style="opacity:0"><i class="am t"></i><tex>c_N\,P_N(x)</tex></span>
-        <span class="item t" data-familia="bessel" hidden style="opacity:0"><i class="am t"></i><tex>c_N\,J_0(\alpha_N x)</tex></span>
-        <label class="item erro" title="Mostrar ou esconder a área entre f(x) e S_N(x)"><input type="checkbox" id="mostra-erro" checked aria-label="Mostrar a área do erro"><i class="caixa" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.6 8.3l2.9 2.9 5.9-6.4"/></svg></i><span id="erro-val"></span></label>
+        <label class="item erro" title="Mostrar ou esconder a curva do erro"><input type="checkbox" id="mostra-erro" aria-label="Mostrar a curva do erro f(x) − S_N(x)"><i class="caixa" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.6 8.3l2.9 2.9 5.9-6.4"/></svg></i><i class="am e"></i><tex>f(x)-S_N(x)</tex></label>
+        <span class="item norma" id="erro-val"></span>
       </div>
       <div class="tela" id="tela1" role="img" aria-label="Gráfico de f(x) e da soma parcial"><canvas></canvas><svg class="rotulos" aria-hidden="true"></svg></div>
       <div class="giro" id="giro" inert><div class="giro-dentro"><div class="giro-linha">

@@ -101,9 +101,4 @@ export class Painel {
     this.botaoTocar.setAttribute("aria-pressed", String(sim));
     this.botaoTocar.setAttribute("aria-label", sim ? "Pausar" : "Animar a soma, um termo de cada vez");
   }
-
-  opacidadeDoTermo(a: number): void {
-    const op = a.toFixed(2);
-    for (const el of document.querySelectorAll<HTMLElement>(".item.t")) if (el.style.opacity !== op) el.style.opacity = op;
-  }
 }

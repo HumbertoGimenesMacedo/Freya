@@ -4,7 +4,7 @@ export type RGB = readonly [number, number, number];
 
 export interface Cores {
   readonly papel: string; readonly tinta: string; readonly suave: string; readonly linha: string; readonly grade: string;
-  readonly eixo: string; readonly grafite: string; readonly soma: string; readonly termo: string; readonly fora: string;
+  readonly eixo: string; readonly grafite: string; readonly soma: string; readonly erro: string; readonly fora: string;
   readonly soma3: RGB; readonly fora3: RGB;
 }
 
@@ -21,7 +21,7 @@ export function leCores(): Cores {
   const cs = getComputedStyle(document.documentElement), v = (k: string) => cs.getPropertyValue("--" + k).trim();
   return {
     papel: v("papel"), tinta: v("tinta"), suave: v("suave"), linha: v("linha"), grade: v("grade"), eixo: v("eixo"),
-    grafite: v("grafite"), soma: v("soma"), termo: v("termo"), fora: v("fora"), soma3: rgb(v("soma")), fora3: rgb(v("fora")),
+    grafite: v("grafite"), soma: v("soma"), erro: v("erro"), fora: v("fora"), soma3: rgb(v("soma")), fora3: rgb(v("fora")),
   };
 }
 

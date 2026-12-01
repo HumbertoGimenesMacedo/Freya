@@ -25,6 +25,9 @@ export interface Amostra {
   /** Faixa vertical que cabe f e todas as somas parciais no intervalo da família, com folga. */
   readonly ylo: number;
   readonly yhi: number;
+  /** A mesma faixa, crescida para caber também o erro f(x) − S_N(x), para todo N. */
+  readonly yloErro: number;
+  readonly yhiErro: number;
 }
 
 export function amostrar(trechos: readonly Trecho[], exp: Expansao, fam: Familia, P: number): Amostra {
@@ -37,6 +40,7 @@ export function amostrar(trechos: readonly Trecho[], exp: Expansao, fam: Familia
   const i0 = Math.round((fam.a - x0) / h), i1 = Math.round((fam.b - x0) / h);
   let lo = Infinity, hi = -Infinity;
   for (const s of S) for (let i = i0; i <= i1; i++) { const y = s[i]; if (y < lo) lo = y; if (y > hi) hi = y; }
+  let elo = Infinity, ehi = -Infinity;
   const ts: TrechoAmostrado[] = [];
   for (const k of copias) {
     for (const { u, v, f } of trechos) {
@@ -47,12 +51,13 @@ export function amostrar(trechos: readonly Trecho[], exp: Expansao, fam: Familia
         fy[i - iu] = y;
         if (y < lo) lo = y;
         if (y > hi) hi = y;
+        for (const s of S) { const e = y - s[i]; if (e < elo) elo = e; if (e > ehi) ehi = e; }
       }
       ts.push({ iu, iv, fy });
     }
   }
-  const folga = 0.09 * (hi - lo || 1);
-  return { P, M, xs, x0, h, S, trechos: ts, ylo: lo - folga, yhi: hi + folga };
+  const folga = 0.09 * (hi - lo || 1), lo2 = Math.min(lo, elo), hi2 = Math.max(hi, ehi), folga2 = 0.09 * (hi2 - lo2 || 1);
+  return { P, M, xs, x0, h, S, trechos: ts, ylo: lo - folga, yhi: hi + folga, yloErro: lo2 - folga2, yhiErro: hi2 + folga2 };
 }
 
 /** S_ν(x) para ν fracionário: S_k + (ν − k)(S_{k+1} − S_k), com k = ⌊ν⌋; o termo seguinte entra aos poucos. */

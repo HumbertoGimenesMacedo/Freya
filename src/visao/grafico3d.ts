@@ -4,7 +4,7 @@
 // Projeção ortográfica, com a câmera girada pelo azimute (em torno do eixo vertical) e pela elevação. Com os
 // dois ângulos nulos, o plano da frente coincide com o gráfico em 2D, e a troca de vista vira uma rotação.
 import { somaEm, type Amostra } from "../modelo/amostragem";
-import type { Cena } from "./cena";
+import { faixaDaCena, type Cena } from "./cena";
 import { poe, rotulo, texNum, type RotuloTex } from "./tex";
 import { rgba, type Cores, type Geometria, type Tela } from "./tela";
 
@@ -43,7 +43,7 @@ export class Vista3D {
     const { p, azimute, elevacao } = c.tresD, az = azimute * p, el = elevacao * p;
     const lado = azimute >= 0 ? 1 : -1, parede = lado * (1 + 0.12 * p); // hastes do lado da câmera
     const P = projecao(g, az, el, p, parede);
-    const ylo2 = de ? lerp(de.amostra.ylo, am.ylo, pE) : am.ylo, yhi2 = de ? lerp(de.amostra.yhi, am.yhi, pE) : am.yhi;
+    const [ylo2, yhi2] = faixaDaCena(c);
     // no 3D, a faixa vertical cresce até caberem o zero e todos os termos: |termo n| ≤ amplitude n nas três séries
     const folga = 1.06 * c.expansao.ampMax, ylo = lerp(ylo2, Math.min(ylo2, -folga), p), yhi = lerp(yhi2, Math.max(yhi2, folga), p);
     const { xlo, xhi } = c, xs = am.xs;
@@ -110,12 +110,6 @@ export class Vista3D {
           ctx.strokeStyle = cores.soma;
           ctx.lineWidth = 1.5;
           ctx.stroke(curva);
-          if (n === c.termo && c.alfaTermo > 0.01 && !de) {
-            ctx.globalAlpha = p * c.alfaTermo;
-            ctx.strokeStyle = cores.termo;
-            ctx.lineWidth = 2;
-            ctx.stroke(curva);
-          }
         }
       }
     }
@@ -131,7 +125,7 @@ export class Vista3D {
       const D = Dn(n), peso = n <= k ? 1 : fr, A = amp[n] * peso, Za = Zw(A);
       if (amp[n] < 1e-12 * c.expansao.ampMax || A <= 1e-9 * (yhi - ylo)) continue;
       ctx.globalAlpha = 0.65 * p * peso;
-      ctx.strokeStyle = n === c.termo && c.alfaTermo > 0.5 && !de ? cores.termo : cores.soma;
+      ctx.strokeStyle = cores.soma;
       ctx.fillStyle = ctx.strokeStyle;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -177,45 +171,28 @@ export class Vista3D {
     ctx.globalAlpha = 1;
     // plano da frente: eixo, área do erro, f(x) e S_N(x)
     if (temZero) { ctx.strokeStyle = cores.eixo; ctx.lineWidth = 1; ctx.beginPath(); segmento(-1, 0, Z0, 1, 0, Z0); ctx.stroke(); }
-    if (c.alfaErro > 0.01) {
-      ctx.fillStyle = rgba(cores.soma3, 0.14 * pE * c.alfaErro);
-      for (const tr of am.trechos) {
-        if (!visivel(tr)) continue;
-        const u = Math.max(tr.iu, i0), v = Math.min(tr.iv, i1);
-        ctx.beginPath();
-        for (let i = u; i <= v; i++) { const X = Xw(xs[i]), Z = Zw(S[i]); if (i === u) ctx.moveTo(sx(X, 0), sy(X, 0, Z)); else ctx.lineTo(sx(X, 0), sy(X, 0, Z)); }
-        for (let i = v; i >= u; i--) { const X = Xw(xs[i]); ctx.lineTo(sx(X, 0), sy(X, 0, Zw(tr.fy[i - tr.iu]))); }
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-    const tracaF = (a: Amostra, op: number) => {
+    // f(x) e o erro f(x) − S_N(x), sem ligar os saltos de f
+    const tracaTrechos = (a: Amostra, op: number, cor: string, largura: number, erro: boolean) => {
       if (op <= 0.01) return;
       ctx.globalAlpha = op;
-      ctx.strokeStyle = cores.grafite;
-      ctx.lineWidth = 1.75;
+      ctx.strokeStyle = cor;
+      ctx.lineWidth = largura;
       for (const tr of a.trechos) {
         if (!visivel(tr)) continue;
         const u = Math.max(tr.iu, i0), v = Math.min(tr.iv, i1);
         ctx.beginPath();
-        for (let i = u; i <= v; i++) { const X = Xw(xs[i]), Z = Zw(tr.fy[i - tr.iu]); if (i === u) ctx.moveTo(sx(X, 0), sy(X, 0, Z)); else ctx.lineTo(sx(X, 0), sy(X, 0, Z)); }
+        for (let i = u; i <= v; i++) {
+          const X = Xw(xs[i]), Z = Zw(tr.fy[i - tr.iu] - (erro ? S[i] : 0));
+          if (i === u) ctx.moveTo(sx(X, 0), sy(X, 0, Z)); else ctx.lineTo(sx(X, 0), sy(X, 0, Z));
+        }
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
     };
-    if (de) tracaF(de.amostra, 1 - pE);
-    tracaF(am, pE);
-    // termo recém-somado também no plano da frente, como no 2D, enquanto a vista gira
-    if (c.alfaTermo > 0.01 && c.termo >= 1 && !de && p < 1) {
-      const A = am.S[c.termo], B = am.S[c.termo - 1];
-      ctx.globalAlpha = c.alfaTermo * (1 - p);
-      ctx.strokeStyle = cores.termo;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let i = i0; i <= i1; i++) { const X = Xw(xs[i]), Z = Zw(A[i] - B[i]); if (i === i0) ctx.moveTo(sx(X, 0), sy(X, 0, Z)); else ctx.lineTo(sx(X, 0), sy(X, 0, Z)); }
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
+    if (de) tracaTrechos(de.amostra, 1 - pE, cores.grafite, 1.75, false);
+    tracaTrechos(am, pE, cores.grafite, 1.75, false);
+    if (de) tracaTrechos(de.amostra, (1 - pE) * c.alfaErro, cores.erro, 2, true);
+    tracaTrechos(am, pE * c.alfaErro, cores.erro, 2, true);
     ctx.strokeStyle = cores.soma;
     ctx.lineWidth = 3;
     ctx.beginPath();

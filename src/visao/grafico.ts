@@ -1,12 +1,10 @@
-// Gráfico principal: f(x) em grafite, S_N(x) em azul, a área de f(x) − S_N(x) e o termo recém-somado em laranja.
+// Gráfico principal: f(x) em grafite, S_N(x) em azul e, se a caixa da legenda estiver marcada, o erro f(x) − S_N(x) em laranja.
 import { somaEm, type Amostra } from "../modelo/amostragem";
-import type { Cena } from "./cena";
+import { faixaDaCena, type Cena } from "./cena";
 import { MARCAS_X, marcasY } from "./eixos";
 import { Vista3D, type Conjunto, type Marca } from "./grafico3d";
 import { poe, rotulo } from "./tex";
-import { geometria, rgba, Tela, type Cores, type Geometria } from "./tela";
-
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+import { geometria, Tela, type Cores, type Geometria } from "./tela";
 
 /** Junta dois conjuntos de marcas numa transição: as comuns ficam, as outras somem ou aparecem. */
 function transicao(velha: readonly Marca[], nova: readonly Marca[], p: number): Conjunto {
@@ -31,8 +29,11 @@ export class GraficoPrincipal {
   }
 
   private marcasY(c: Cena, g: Geometria): Conjunto {
-    const q = g.ph < 240 ? 4 : 6, nova = marcasY(c.amostra.ylo, c.amostra.yhi, q);
-    return c.anterior ? transicao(marcasY(c.anterior.amostra.ylo, c.anterior.amostra.yhi, q), nova, c.anterior.p) : [[nova, 1]];
+    const q = g.ph < 240 ? 4 : 6, e = c.alfaErro;
+    const de = (a: Amostra, comErro: boolean) => (comErro ? marcasY(a.yloErro, a.yhiErro, q) : marcasY(a.ylo, a.yhi, q));
+    if (c.anterior) return transicao(de(c.anterior.amostra, e >= 0.5), de(c.amostra, e >= 0.5), c.anterior.p);
+    if (e > 0 && e < 1) return transicao(de(c.amostra, false), de(c.amostra, true), e); // a faixa cresce para caber o erro
+    return [[de(c.amostra, e >= 0.5), 1]];
   }
 
   private marcasX(c: Cena, g: Geometria): Conjunto {
@@ -52,7 +53,7 @@ export class GraficoPrincipal {
     }
     if (this.rotulosDo3D) { refazRotulos = true; this.rotulosDo3D = false; }
     const am = c.amostra, de = c.anterior, pE = de ? de.p : 1;
-    const ylo = de ? lerp(de.amostra.ylo, am.ylo, pE) : am.ylo, yhi = de ? lerp(de.amostra.yhi, am.yhi, pE) : am.yhi;
+    const [ylo, yhi] = faixaDaCena(c);
     const { xlo, xhi } = c, sx = g.pw / (xhi - xlo), sy = g.ph / (yhi - ylo), xs = am.xs;
     const X = (x: number) => g.x0 + (x - xlo) * sx, Y = (y: number) => g.y0 + g.ph - (y - ylo) * sy;
     const dentroY = (v: number) => v >= ylo - 1e-9 && v <= yhi + 1e-9, dentroX = (x: number) => x >= xlo - 1e-9 && x <= xhi + 1e-9;
@@ -92,16 +93,6 @@ export class GraficoPrincipal {
     ctx.rect(g.x0, g.y0, g.pw, g.ph);
     ctx.clip();
 
-    // f(x) − S_N(x): a área entre as duas curvas, se a caixa da legenda estiver marcada
-    ctx.fillStyle = rgba(cores.soma3, 0.14 * pE * c.alfaErro);
-    for (const t of am.trechos) {
-      if (!visivel(t) || c.alfaErro < 0.01) continue;
-      ctx.beginPath();
-      for (let i = t.iu; i <= t.iv; i++) { const x = X(xs[i]), y = Y(S[i]); if (i === t.iu) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-      for (let i = t.iv; i >= t.iu; i--) ctx.lineTo(X(xs[i]), Y(t.fy[i - t.iu]));
-      ctx.closePath();
-      ctx.fill();
-    }
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
@@ -122,17 +113,23 @@ export class GraficoPrincipal {
     if (de) tracaF(de.amostra, 1 - pE);
     tracaF(am, pE);
 
-    // termo recém-somado: S_k(x) − S_{k−1}(x)
-    if (c.alfaTermo > 0.01 && c.termo >= 1 && !de) {
-      const A = am.S[c.termo], B = am.S[c.termo - 1];
-      ctx.globalAlpha = c.alfaTermo;
-      ctx.strokeStyle = cores.termo;
+    // f(x) − S_N(x), também sem ligar os saltos de f
+    const tracaErro = (a: Amostra, op: number) => {
+      if (op <= 0.01) return;
+      ctx.globalAlpha = op;
+      ctx.strokeStyle = cores.erro;
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let i = i0; i <= i1; i++) { const x = X(xs[i]), y = Y(A[i] - B[i]); if (i === i0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-      ctx.stroke();
+      for (const t of a.trechos) {
+        if (!visivel(t)) continue;
+        const u = Math.max(t.iu, i0), v = Math.min(t.iv, i1);
+        ctx.beginPath();
+        for (let i = u; i <= v; i++) { const x = X(xs[i]), y = Y(t.fy[i - t.iu] - S[i]); if (i === u) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.stroke();
+      }
       ctx.globalAlpha = 1;
-    }
+    };
+    if (de) tracaErro(de.amostra, (1 - pE) * c.alfaErro);
+    tracaErro(am, pE * c.alfaErro);
 
     // S_N(x)
     ctx.strokeStyle = cores.soma;

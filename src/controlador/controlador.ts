@@ -7,11 +7,10 @@ import type { Espectro } from "../visao/espectro";
 import type { GraficoPrincipal } from "../visao/grafico";
 import type { Painel } from "../visao/painel";
 import { leCores, type Cores } from "../visao/tela";
-import { aproxima, duracaoDoTermo, ritmo, suave, termoAtual } from "./animacao";
+import { aproxima, duracaoDoTermo, ritmo, suave } from "./animacao";
 
 const PI = Math.PI;
 const DURACAO_TROCA = 520; // ms, troca de exemplo ou de períodos
-const DESTAQUE = 1500; // ms que o termo recém-somado fica em laranja depois de uma mudança
 const DURACAO_VISTA = 750; // ms da rotação entre o gráfico plano e o 3D
 /** Ângulos prontos da vista 3D (azimute e elevação, em radianos): em cascata, cerca de 26° e 32°; de lado, 80° e 6°. */
 type Angulo = "cascata" | "lado";
@@ -30,7 +29,7 @@ export class Controlador {
   private periodos: Periodos = 1;
   private tocando = false;
   private modo: ModoEspectro = { lado: "uni", grandeza: "modulo", escala: "log" };
-  private mostraErro = true;
+  private mostraErro = false;
   private vista: Vista = "2d";
   private azAlvo = AZ0;
   private elAlvo = EL0;
@@ -38,8 +37,7 @@ export class Controlador {
   private nu = 7;
   private xlo = -PI;
   private xhi = PI;
-  private alfaTermo = 0;
-  private alfaErro = 1;
+  private alfaErro = 0;
   private p3 = 0;
   private az = AZ0;
   private el = EL0;
@@ -55,7 +53,6 @@ export class Controlador {
   private readonly expansoes = new Map<string, Expansao>();
   // laço de desenho
   private cores: Cores = leCores();
-  private ultimaMudanca = -Infinity;
   private tAnterior = 0;
   private pedido = 0;
   private sujo = true;
@@ -177,7 +174,6 @@ export class Controlador {
     n = Math.max(0, Math.min(NMAX, Math.round(n)));
     if (n === this.N) return;
     this.N = n;
-    this.ultimaMudanca = performance.now();
     this.escreveN();
     this.pede();
   }
@@ -202,7 +198,6 @@ export class Controlador {
     this.tocando = false;
     this.toque = null;
     this.painel.tocando(false);
-    this.ultimaMudanca = performance.now();
     this.pede();
   }
 
@@ -299,7 +294,7 @@ export class Controlador {
       familia: this.familia, amostra: this.amostra, expansao: this.expansao,
       anterior: this.trocaEx ? { amostra: this.trocaEx.amostra, expansao: this.trocaEx.expansao, p: this.trocaEx.p } : null,
       periodos: this.periodos, periodosAntes: this.trocaPer ? { periodos: this.trocaPer.deP, p: this.trocaPer.p } : null,
-      xlo: this.xlo, xhi: this.xhi, nu: this.nu, termo: termoAtual(this.nu), alfaTermo: this.alfaTermo, alfaErro: this.alfaErro, modo: this.modo,
+      xlo: this.xlo, xhi: this.xhi, nu: this.nu, alfaErro: this.alfaErro, modo: this.modo,
       tresD: { p: this.p3, azimute: this.az, elevacao: this.el },
     };
   }
@@ -309,7 +304,6 @@ export class Controlador {
     const c = this.cena();
     this.principal.desenha(c, this.cores, this.refaz);
     this.espectro.desenha(c, this.cores, this.refaz);
-    this.painel.opacidadeDoTermo(this.trocaEx ? 0 : this.alfaTermo);
     this.refaz = this.sujo = false;
   }
 
@@ -363,19 +357,11 @@ export class Controlador {
     }
     if (this.trocaEx?.fim) { this.trocaEx = null; this.refaz = true; }
     if (this.trocaPer?.fim) { [this.xlo, this.xhi] = this.trocaPer.para; this.trocaPer = null; this.refaz = true; }
-    // o termo em laranja aparece enquanto N muda e some pouco depois
-    const recente = t - this.ultimaMudanca < DESTAQUE, tocandoJa = this.tocando && !!this.toque && t >= this.toque.t0;
-    const mostra = termoAtual(this.nu) >= 1 && (tocandoJa || (!this.tocando && Math.abs(this.N - this.nu) < 1 && (this.nu !== this.N || recente)));
-    const alvo = mostra ? 1 : 0;
-    if (this.alfaTermo !== alvo) {
-      this.alfaTermo = aproxima(this.alfaTermo, alvo, dt, reduz ? 0 : 0.16, 0.01);
-      this.sujo = vivo = true;
-    } else if (mostra && recente) vivo = true;
-    // a área do erro aparece e some aos poucos com a caixa da legenda
+    // a curva do erro aparece e some aos poucos com a caixa da legenda
     const alvoErro = this.mostraErro ? 1 : 0;
     if (this.alfaErro !== alvoErro) {
-      this.alfaErro = aproxima(this.alfaErro, alvoErro, dt, reduz ? 0 : 0.08, 0.01);
-      this.sujo = vivo = true;
+      this.alfaErro = aproxima(this.alfaErro, alvoErro, dt, reduz ? 0 : 0.1, 0.01);
+      this.refaz = this.sujo = vivo = true; // a faixa vertical muda, e os números do eixo com ela
     }
     if (this.sujo) this.desenha();
     if (vivo) this.pede();

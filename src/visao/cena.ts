@@ -26,12 +26,24 @@ export interface Cena {
   readonly xhi: number;
   /** N desenhado; fracionário enquanto um termo entra ou sai. */
   readonly nu: number;
-  /** Termo destacado em laranja e a sua opacidade. */
-  readonly termo: number;
-  readonly alfaTermo: number;
-  /** Opacidade da área entre f(x) e S_N(x): 1 com a caixa marcada, 0 sem ela. */
+  /** Opacidade da curva do erro f(x) − S_N(x): 1 com a caixa da legenda marcada, 0 sem ela. */
   readonly alfaErro: number;
   readonly modo: ModoEspectro;
   /** Vista 3D: p vai de 0 (gráfico plano) a 1 (3D); azimute e elevação da câmera, em radianos. */
   readonly tresD: { readonly p: number; readonly azimute: number; readonly elevacao: number };
+}
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** Faixa vertical da amostra; com e = 1, a que cabe também a curva do erro. */
+export function faixaY(a: Amostra, e: number): readonly [number, number] {
+  return [lerp(a.ylo, a.yloErro, e), lerp(a.yhi, a.yhiErro, e)];
+}
+
+/** Faixa vertical da cena: a da amostra, a caminho da do erro, e entre dois exemplos na troca. */
+export function faixaDaCena(c: Cena): readonly [number, number] {
+  const [lo, hi] = faixaY(c.amostra, c.alfaErro);
+  if (!c.anterior) return [lo, hi];
+  const [lo0, hi0] = faixaY(c.anterior.amostra, c.alfaErro);
+  return [lerp(lo0, lo, c.anterior.p), lerp(hi0, hi, c.anterior.p)];
 }
