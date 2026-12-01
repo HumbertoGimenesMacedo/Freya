@@ -3,20 +3,24 @@
    conforme a licença OFL; licença em public/fontes/OFL-CMU.txt) e toda matemática em TeX
    (MathJax, pré-renderizado na compilação), sobre um aplicativo de tela inteira com movimento fluido.
    COR COM SIGNIFICADO: azul = soma parcial S_N(x); laranja = termo recém-somado; grafite = f(x).
-   Os controles são neutros (tinta e papel). MOVIMENTO só para mostrar o que mudou. */
+   CONTROLES neutros e leves: o escolhido é uma pastilha clara sobre um trilho cinza; só o botão de tocar
+   tem cor, a da soma, porque anima N. MOVIMENTO só para mostrar o que mudou. */
 @font-face{font-family:"Freya Texto";font-weight:500;font-style:normal;font-display:swap;src:url(./fontes/freya-texto-500.woff2) format("woff2")}
 @font-face{font-family:"Freya Texto";font-weight:500;font-style:italic;font-display:swap;src:url(./fontes/freya-texto-500-italico.woff2) format("woff2")}
 @font-face{font-family:"Freya Texto";font-weight:700;font-style:normal;font-display:swap;src:url(./fontes/freya-texto-700.woff2) format("woff2")}
 :root{
   --papel:#ffffff;--tinta:#16181d;--suave:#5b6271;--linha:#d8dde5;--grade:#eceff3;--eixo:#bcc3ce;
-  --grafite:#2b2f36;--soma:#1f4fbf;--termo:#d9480f;--fora:#c6ccd6;--fundo-seg:#f3f5f8;--erro-fundo:rgba(31,79,191,.16);
+  --grafite:#2b2f36;--soma:#1f4fbf;--termo:#d9480f;--fora:#c6ccd6;--erro-fundo:rgba(31,79,191,.16);
+  --fundo-seg:#f1f3f6;--borda-seg:#e2e6ec;--seg-ativo:#ffffff;--sombra-ativo:0 1px 2px rgb(16 24 40/.12),0 0 0 .5px rgb(16 24 40/.08);
   --serif:"Freya Texto","Latin Modern Roman","Computer Modern Serif",Georgia,serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
   --papel:#11151b;--tinta:#e8ebf0;--suave:#9aa3b2;--linha:#2a313c;--grade:#1b2129;--eixo:#3b4451;
-  --grafite:#d4d9e1;--soma:#8aaeff;--termo:#ff9a57;--fora:#39424f;--fundo-seg:#181d24;--erro-fundo:rgba(138,174,255,.16);color-scheme:dark}}
+  --grafite:#d4d9e1;--soma:#8aaeff;--termo:#ff9a57;--fora:#39424f;--erro-fundo:rgba(138,174,255,.16);
+  --fundo-seg:#181d24;--borda-seg:#232a34;--seg-ativo:#2c3441;--sombra-ativo:0 1px 2px rgb(0 0 0/.45),0 0 0 .5px rgb(255 255 255/.07);color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--papel);color:var(--tinta)}
 body{font:500 16px/1.5 var(--serif);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit}
@@ -24,14 +28,18 @@ svg.tex,svg.texd{overflow:visible}
 .app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"topo" "palco" "notas";min-height:100vh;min-height:100dvh}
 
 /* topo */
-.topo{grid-area:topo;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px;padding:14px clamp(14px,2.6vw,28px);border-bottom:1px solid var(--linha)}
-.marca{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.topo{grid-area:topo;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"marca familias" "exemplos exemplos";align-items:center;gap:10px 28px;padding:12px clamp(14px,2.6vw,28px);border-bottom:1px solid var(--linha)}
+.marca{grid-area:marca;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.familias{grid-area:familias}
+.exemplos{grid-area:exemplos;justify-self:start;max-width:100%;flex-wrap:wrap}
 .marca h1{margin:0;font-size:28px;font-weight:700;line-height:1.1}
 .marca p{margin:0;font-style:italic;font-size:17px;color:var(--suave)}
-.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--linha);border-radius:12px;background:var(--fundo-seg)}
-.seg button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:0;border-radius:9px;background:none;cursor:pointer;white-space:nowrap;font-size:16px;transition:background-color .2s,color .2s}
-.seg button[aria-pressed=true]{background:var(--tinta);color:var(--papel)}
-.seg button:not([aria-pressed=true]):hover{background:var(--linha)}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--borda-seg);border-radius:12px;background:var(--fundo-seg)}
+.seg button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:0;border-radius:9px;background:none;color:var(--suave);cursor:pointer;white-space:nowrap;font-size:16px;transition:background-color .2s,color .2s,box-shadow .2s}
+.seg button[aria-pressed=true]{background:var(--seg-ativo);color:var(--tinta);box-shadow:var(--sombra-ativo)}
+.seg button:disabled{cursor:default}
+.seg[data-inativo]{opacity:.4}
+.seg button:not([aria-pressed=true]):not(:disabled):hover{color:var(--tinta)}
 .seg .ic{width:28px;height:16px;flex:none}
 .ic path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 :focus-visible{outline:2.5px solid var(--soma);outline-offset:2px}
@@ -39,12 +47,17 @@ svg.tex,svg.texd{overflow:visible}
 /* palco: gráfico, controle e espectro */
 .palco{grid-area:palco;display:flex;flex-direction:column;padding:10px clamp(10px,2vw,22px) 14px}
 .legenda{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;min-height:30px;padding:0 6px 0 58px;font-size:17px}
-.legenda .item{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.legenda .item.erro{margin-left:auto;line-height:0}
+.legenda .item{display:inline-flex;align-items:center;gap:8px;min-height:28px;white-space:nowrap}
+.legenda .item.erro{margin-left:auto;line-height:0;position:relative;cursor:pointer;-webkit-user-select:none;user-select:none}
+.item.erro input{position:absolute;left:0;top:50%;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.caixa{display:grid;place-items:center;width:20px;height:20px;flex:none;border:1.5px solid var(--eixo);border-radius:5px;transition:background-color .15s,border-color .15s}
+.caixa svg{width:14px;height:14px;fill:none;stroke:var(--soma);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s}
+.item.erro input:checked+.caixa{background:var(--erro-fundo);border-color:var(--soma)}
+.item.erro input:checked+.caixa svg{opacity:1}
+.item.erro input:focus-visible+.caixa{outline:2.5px solid var(--soma);outline-offset:2px}
 .am{display:inline-block;width:24px;flex:none}
 .am.f{border-top:1.75px solid var(--grafite)}
 .am.s{border-top:3px solid var(--soma)}
-.am.e{height:12px;background:var(--erro-fundo);border-radius:2px}
 .am.t{border-top:2px solid var(--termo)}
 .item.t{color:var(--termo);transition:opacity .25s}
 .tela{position:relative}
@@ -53,7 +66,7 @@ svg.tex,svg.texd{overflow:visible}
 .principal .tela{height:clamp(270px,56vw,470px)}
 .espectro .tela{height:clamp(160px,21vw,210px);touch-action:pan-y;cursor:pointer}
 .controle{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:8px 6px 10px}
-.tocar{width:50px;height:50px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:var(--tinta);color:var(--papel);cursor:pointer;transition:transform .12s}
+.tocar{width:50px;height:50px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:var(--soma);color:var(--papel);box-shadow:0 1px 3px rgb(16 24 40/.2);cursor:pointer;transition:transform .12s}
 .tocar:active{transform:scale(.94)}
 .tocar svg{width:24px;height:24px;fill:currentColor}
 .tocar .p-pausa,.tocar[aria-pressed=true] .p-tocar{display:none}
@@ -69,10 +82,23 @@ input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;bac
 .marcas-n span{position:absolute;top:0;transform:translateX(-50%);line-height:0}
 #nval{flex:none;min-width:78px;line-height:0}
 .seg.per button{min-height:38px;font-size:15px;padding:0 12px}
-.dica{margin:2px 0 0;padding-left:58px;font-size:15px;color:var(--suave)}
+.dica{margin:2px 0 0;padding-left:58px;font-size:14.5px;color:var(--suave)}
+/* a linha dos ângulos da vista 3D abre e fecha aos poucos, sem empurrar o gráfico de uma vez */
+.giro{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .35s ease,opacity .35s ease}
+.giro.aberto{grid-template-rows:1fr;opacity:1}
+.giro-dentro{min-height:0;overflow:hidden}
+.giro-linha{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:4px 6px 2px 58px}
+.giro .dica{margin:0;padding:0}
+.principal .tela.giratoria{cursor:grab;touch-action:none}
+.principal .tela.giratoria:active{cursor:grabbing}
+.cabeca-espectro{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:2px 6px 4px 58px}
+.cabeca-espectro h2{margin:0 auto 0 0;font-size:17px;font-weight:700}
+.controles-espectro{display:flex;flex-wrap:wrap;gap:6px 8px}
+.seg.mini{border-radius:10px}
+.seg.mini button{min-height:32px;font-size:14.5px;padding:0 10px;border-radius:7px}
 
 /* notas: as fórmulas */
-.notas{grid-area:notas;padding:4px clamp(16px,2.6vw,28px) 28px}
+.notas{grid-area:notas;padding:4px clamp(16px,2vw,28px) 28px}
 .notas section{padding:14px 0 16px;border-top:1px solid var(--linha)}
 .notas section:first-child{border-top:0}
 .notas h2{margin:0 0 2px;font-size:18px;font-weight:700}
@@ -88,19 +114,25 @@ input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;bac
   .notas section:nth-child(2){border-top:0}
 }
 @media (min-width:1000px) and (min-height:600px) and (orientation:landscape){
-  .app{height:100vh;height:100dvh;min-height:0;grid-template-columns:minmax(0,1fr) clamp(350px,33vw,440px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"topo topo" "palco notas"}
+  .app{height:100vh;height:100dvh;min-height:0;grid-template-columns:minmax(0,1fr) clamp(360px,33vw,440px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"topo topo" "palco notas"}
   .palco{min-height:0}
   .principal{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
   .principal .tela{flex:1 1 auto;height:auto;min-height:200px}
-  .espectro .tela{height:clamp(140px,24dvh,205px)}
+  .espectro .tela{height:clamp(140px,22dvh,200px)}
   .notas{border-left:1px solid var(--linha);overflow-y:auto;padding-top:8px}
 }
 @media (max-width:620px){
-  .topo{padding-bottom:12px}
-  .exemplos{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .topo{grid-template-columns:minmax(0,1fr);grid-template-areas:"marca" "familias" "exemplos";padding-bottom:12px}
+  .familias{display:flex}
+  .familias button{flex:1 1 auto;justify-content:center;padding:0 8px}
+  .exemplos{justify-self:stretch;display:grid;grid-template-columns:1fr 1fr}
   .exemplos button{justify-content:flex-start}
   .legenda{padding-left:46px;gap:2px 14px;font-size:16px}
   .dica{padding-left:46px}
+  .giro-linha{padding-left:46px}
+  .cabeca-espectro{padding-left:6px}
+  .cabeca-espectro h2{flex:1 0 100%}
   .seg.per{order:4}
 }
+@media (max-width:410px){.familias .pre{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

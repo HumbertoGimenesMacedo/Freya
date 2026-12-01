@@ -1,8 +1,7 @@
-// Valores de f(x) e de S_N(x), para todo N, nos pontos de uma malha uniforme de [-3π, 3π].
+// Valores de f(x) e de S_N(x), para todo N, nos pontos de uma malha uniforme.
+// Na série de Fourier a malha cobre três períodos; nas outras, só o intervalo da família.
+import type { Expansao, Familia } from "./expansao";
 import type { Trecho } from "./quadratura";
-import type { SerieFourier } from "./fourier";
-
-const PI = Math.PI, DPI = 2 * Math.PI;
 
 /** Pedaço contínuo de f na malha: índices iu..iv e os valores de f nesses pontos. */
 export interface TrechoAmostrado {
@@ -12,43 +11,38 @@ export interface TrechoAmostrado {
 }
 
 export interface Amostra {
-  /** Pontos por período; múltiplo de 8, para que ±π/4, ±π/2, 0 e ±π sejam pontos da malha. */
+  /** Pontos por comprimento b − a; múltiplo de 8, para que os pontos de quebra dos exemplos caiam na malha. */
   readonly P: number;
-  /** Número de pontos: M = 3P + 1, com x_i = -3π + 2πi/P. */
   readonly M: number;
+  /** x_i = x0 + i h. */
   readonly xs: Float64Array;
+  readonly x0: number;
+  readonly h: number;
   /** S[N][i] = S_N(x_i). */
   readonly S: readonly Float32Array[];
-  /** f nos três períodos mostrados, um pedaço por trecho. */
+  /** f nos pedaços mostrados (três períodos na de Fourier). */
   readonly trechos: readonly TrechoAmostrado[];
-  /** Faixa vertical que cabe f e todas as somas parciais, com folga. */
+  /** Faixa vertical que cabe f e todas as somas parciais no intervalo da família, com folga. */
   readonly ylo: number;
   readonly yhi: number;
 }
 
-/** Amostra S_N(x) para N = 0, ..., nMax por somas acumuladas: S_N = S_{N-1} + a_N cos(Nx) + b_N sin(Nx). */
-export function amostrar(trechos: readonly Trecho[], serie: SerieFourier, P: number): Amostra {
+export function amostrar(trechos: readonly Trecho[], exp: Expansao, fam: Familia, P: number): Amostra {
   if (P % 8 !== 0) throw new Error("P deve ser múltiplo de 8");
-  const M = 3 * P + 1, nMax = serie.a.length - 1, xs = new Float64Array(M), S: Float32Array[] = [];
-  for (let i = 0; i < M; i++) xs[i] = -3 * PI + (DPI * i) / P;
-  let atual = new Float32Array(M).fill(serie.a[0] / 2);
-  S.push(atual);
-  for (let n = 1; n <= nMax; n++) {
-    const an = serie.a[n], bn = serie.b[n], prox = new Float32Array(M);
-    if (Math.abs(an) + Math.abs(bn) < 1e-13 * serie.ampMax) prox.set(atual); // termo nulo
-    else for (let i = 0; i < M; i++) prox[i] = atual[i] + an * Math.cos(n * xs[i]) + bn * Math.sin(n * xs[i]);
-    S.push(prox);
-    atual = prox;
-  }
+  const L = fam.b - fam.a, copias = fam.periodica ? [-1, 0, 1] : [0];
+  const x0 = fam.periodica ? fam.a - L : fam.a, M = copias.length * P + 1, h = L / P;
+  const xs = new Float64Array(M);
+  for (let i = 0; i < M; i++) xs[i] = x0 + h * i;
+  const S = exp.somas(xs);
+  const i0 = Math.round((fam.a - x0) / h), i1 = Math.round((fam.b - x0) / h);
   let lo = Infinity, hi = -Infinity;
-  for (const s of S) for (let i = P; i <= 2 * P; i++) { const y = s[i]; if (y < lo) lo = y; if (y > hi) hi = y; }
+  for (const s of S) for (let i = i0; i <= i1; i++) { const y = s[i]; if (y < lo) lo = y; if (y > hi) hi = y; }
   const ts: TrechoAmostrado[] = [];
-  for (let k = -1; k <= 1; k++) {
+  for (const k of copias) {
     for (const { u, v, f } of trechos) {
-      const iu = Math.round(((u + DPI * k + 3 * PI) / DPI) * P), iv = Math.round(((v + DPI * k + 3 * PI) / DPI) * P);
-      const fy = new Float32Array(iv - iu + 1);
+      const iu = Math.round((u + L * k - x0) / h), iv = Math.round((v + L * k - x0) / h), fy = new Float32Array(iv - iu + 1);
       for (let i = iu; i <= iv; i++) {
-        const x = i === iu ? u : i === iv ? v : xs[i] - DPI * k; // nas pontas, o limite de dentro do trecho
+        const x = i === iu ? u : i === iv ? v : xs[i] - L * k; // nas pontas, o limite de dentro do trecho
         const y = f(x);
         fy[i - iu] = y;
         if (y < lo) lo = y;
@@ -58,7 +52,7 @@ export function amostrar(trechos: readonly Trecho[], serie: SerieFourier, P: num
     }
   }
   const folga = 0.09 * (hi - lo || 1);
-  return { P, M, xs, S, trechos: ts, ylo: lo - folga, yhi: hi + folga };
+  return { P, M, xs, x0, h, S, trechos: ts, ylo: lo - folga, yhi: hi + folga };
 }
 
 /** S_ν(x) para ν fracionário: S_k + (ν − k)(S_{k+1} − S_k), com k = ⌊ν⌋; o termo seguinte entra aos poucos. */
