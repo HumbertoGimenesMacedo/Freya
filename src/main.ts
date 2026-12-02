@@ -20,4 +20,5 @@ const painel = new Painel(), painelA = new PainelAmostragem();
 const series = new ControladorSeries(new GraficoPrincipal(painel.tela1), new Espectro(painel.tela2), painel);
 const amostragem = new ControladorAmostragem(new GraficoAmostras(painelA.tela1), new EspectroAmostrado(painelA.tela2), painelA);
 new ControladorAbas(pagina, series, amostragem, new ControladorNotas(pagina));
+pagina.revela();
 pagina.soltaAnimacoes();

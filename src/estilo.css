@@ -77,6 +77,10 @@ svg.tex,svg.texd{overflow:visible}
 .legenda .item{display:inline-flex;align-items:center;gap:8px;min-height:28px;white-space:nowrap}
 .legenda .item.erro{position:relative;cursor:pointer;-webkit-user-select:none;user-select:none}
 .legenda .item.norma{margin-left:auto;line-height:0}
+/* A norma do erro e o N só chegam quando o programa roda. Até lá (.carregando), os mínimos reservam as larguras que
+   eles têm no começo (onda quadrada, N = 7), para a legenda e a linha dos controles se dobrarem como depois e a página
+   não pular; o programa tira a classe no mesmo instante em que os escreve. */
+.carregando #erro-val{min-width:233px;justify-content:flex-end}
 .item.erro input{position:absolute;left:0;top:50%;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
 .caixa{display:grid;place-items:center;width:20px;height:20px;flex:none;border:1.5px solid var(--eixo);border-radius:5px;transition:background-color .15s,border-color .15s}
 .caixa svg{width:14px;height:14px;fill:none;stroke:var(--erro);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s}
@@ -186,6 +190,10 @@ input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;bac
 .veu{position:fixed;inset:0;z-index:29;background:rgb(10 14 20/.3);opacity:0;visibility:hidden;transition:opacity .32s,visibility 0s .32s}
 .com-notas .veu{opacity:1;visibility:visible;transition:opacity .32s}
 html.trava{overflow:hidden}
+/* Num endereço de outra família ou da amostragem, o que muda com eles fica escondido até o programa montar a página
+   (index.html); se o programa não rodar, aparece sozinho em 3 s */
+.abrindo .palco,.abrindo .exemplos,.abrindo .notas-dentro{visibility:hidden;animation:aparece 0s 3s forwards}
+@keyframes aparece{to{visibility:visible}}
 @media (prefers-color-scheme:dark){.veu{background:rgb(0 0 0/.5)}.notas{box-shadow:-18px 0 44px rgb(0 0 0/.5)}}
 /* cada seção leva a cor do que ela descreve no gráfico (--cor): grafite para a função e o sinal, azul para a
    soma, os coeficientes e as amostras, laranja para o erro e o aliasing */
@@ -277,6 +285,7 @@ html.trava{overflow:hidden}
   .controle{gap:10px}
   .faixa{flex-basis:calc(100% - 60px)}
   .leitura{min-width:0;margin-right:auto}
+  .carregando #nval{min-width:62px} /* a largura de N = 7, até o programa escrevê-lo (veja #erro-val) */
   .seg.per{order:4}
   .seg.per button{padding:0 10px}
 }

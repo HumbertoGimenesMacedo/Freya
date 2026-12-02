@@ -11,7 +11,11 @@
 <script type="module" src="./src/main.ts"></script>
 </head>
 <body>
-<div class="app sem-animacao" id="app">
+<div class="app sem-animacao carregando" id="app">
+<!-- antes da primeira pintura, o que o programa faria ao começar, para a página não pular quando ele rodar: as fórmulas
+     lembradas abertas ao lado dos gráficos (a mesma tela larga de src/controlador/notas.ts) e, num endereço de outra
+     família ou da amostragem, o palco escondido até o programa montá-lo -->
+<script>try{var a=document.getElementById("app");if(localStorage.getItem("freya:formulas")==="abertas"&&matchMedia("(min-width: 1000px) and (min-height: 600px) and (orientation: landscape)").matches)a.classList.add("com-notas");if(/^#(legendre-|bessel-|amostragem$)/.test(location.hash))a.classList.add("abrindo")}catch(e){}</script>
   <header class="topo" id="topo">
     <div class="marca"><h1>Freya</h1><p><span lang="pt">Séries de Fourier generalizadas, um termo de cada vez.</span><span lang="en">Generalized Fourier series, one term at a time.</span></p></div>
     <nav class="seg familias" id="familias" aria-label="Assunto" data-aria-pt="Assunto" data-aria-en="Topic">
@@ -29,7 +33,7 @@
     </nav>
     <div class="acoes">
       <div class="seg idioma" id="idioma" role="group" aria-label="Idioma" data-aria-pt="Idioma" data-aria-en="Language">
-        <button data-idioma="pt" aria-pressed="true" aria-label="Português">PT</button><button data-idioma="en" aria-pressed="false" aria-label="English">EN</button>
+        <button data-idioma="pt" aria-pressed="true" aria-label="PT, Português">PT</button><button data-idioma="en" aria-pressed="false" aria-label="EN, English">EN</button>
       </div>
       <div class="seg abre-notas"><button id="botao-notas" aria-expanded="false" aria-controls="notas"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path class="cheio" d="M12.25 3.75h2.5a2.5 2.5 0 0 1 2.5 2.5v7.5a2.5 2.5 0 0 1-2.5 2.5h-2.5z"/><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.5"/><path d="M12.25 3.75v12.5"/></svg><span lang="pt">Fórmulas</span><span lang="en">Formulas</span></button></div>
     </div>
@@ -44,7 +48,7 @@
         <span class="item"><i class="am f"></i><tex>f(x)</tex></span>
         <span class="item"><i class="am s"></i><tex>S_N(x)</tex></span>
         <label class="item erro" title="Mostrar ou esconder a curva do erro" data-title-pt="Mostrar ou esconder a curva do erro" data-title-en="Show or hide the error curve"><input type="checkbox" id="mostra-erro" aria-label="Mostrar a curva do erro f(x) − S_N(x)" data-aria-pt="Mostrar a curva do erro f(x) − S_N(x)" data-aria-en="Show the error curve f(x) − S_N(x)"><i class="caixa" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.6 8.3l2.9 2.9 5.9-6.4"/></svg></i><i class="am e"></i><tex>f(x)-S_N(x)</tex></label>
-        <span class="item norma" id="erro-val"></span>
+        <span class="item norma" id="erro-val" role="img"></span>
       </div>
       <div class="tela" id="tela1" role="img" aria-label="Gráfico de f(x) e da soma parcial"><canvas></canvas><svg class="rotulos" aria-hidden="true"></svg><div class="aviso" id="aviso-zoom" aria-hidden="true"><span lang="pt">Use Ctrl + rolagem para ampliar a cena</span><span lang="en">Use Ctrl + scroll to zoom the scene</span></div></div>
       <div class="giro" id="giro" inert><div class="giro-dentro"><div class="giro-linha">
@@ -120,7 +124,7 @@
     </div>
   </main>
 
-  <aside class="notas" id="notas" aria-labelledby="titulo-notas" inert>
+  <div class="notas" id="notas" role="complementary" aria-labelledby="titulo-notas" inert>
    <div class="notas-dentro" id="notas-dentro">
     <div class="cabeca-notas" id="cabeca-notas">
       <div class="titulo-notas">
@@ -256,7 +260,7 @@
       <p class="nota"><span lang="pt">Esta versão roda no navegador e tem código aberto, sob a licença MIT: <a href="https://github.com/HumbertoGimenesMacedo/Freya">github.com/HumbertoGimenesMacedo/Freya</a>.</span><span lang="en">This version runs in the browser and is open source, under the MIT license: <a href="https://github.com/HumbertoGimenesMacedo/Freya">github.com/HumbertoGimenesMacedo/Freya</a>.</span></p>
     </section>
    </div>
-  </aside>
+  </div>
   <div class="veu" id="veu" aria-hidden="true"></div>
 </div>
 <!--DEFS-->

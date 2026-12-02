@@ -4,12 +4,16 @@
 // - No index.html, <tex>…</tex> (em linha) e <texd>…</texd> (em destaque) viram <svg>.
 // - Os blocos <div class="troca" data-troca="f|c"></div> recebem as fórmulas de cada exemplo.
 // - <!--DEFS--> vira um <svg> oculto com cada glifo definido uma única vez; os demais o reutilizam com <use>.
+// - O <nav id="exemplos"> recebe os botões dos exemplos da família inicial, com os nomes nas duas línguas: o topo
+//   sai com a altura final, e a página não pula quando o programa refaz os botões ao começar.
 // - Em português o seno se escreve sen: a fórmula com \sin sai duas vezes, com sen em <span lang="pt"> e com sin
 //   em <span lang="en">, e a página mostra a da sua língua.
 // - O módulo virtual "virtual:freya-tex" entrega ao programa os rótulos dos gráficos e os glifos avulsos.
 import { createRequire } from "node:module";
 import type { Plugin } from "vite";
+import { EXEMPLOS } from "../src/modelo/exemplos.ts";
 import { TEX_EXEMPLOS } from "../src/modelo/exemplos-tex.ts";
+import { botoesExemplos } from "../src/visao/botoes-exemplos.ts";
 import { GLIFOS, ROTULOS } from "./rotulos.ts";
 
 const require = createRequire(import.meta.url);
@@ -96,9 +100,14 @@ export function latexPreRenderizado(): Plugin {
       order: "pre",
       async handler(html) {
         await jsonRotulos(); // os glifos dos rótulos entram primeiro, para as definições saírem completas
+        const iniciais = EXEMPLOS.fourier, navExemplos = /(<nav\b[^>]*\bid="exemplos"[^>]*>)(<\/nav>)/;
+        if (!navExemplos.test(html)) throw new Error('Falta o <nav id="exemplos"></nav> vazio no index.html');
+        const nomes = (e: { nome: string; nomeEn: string }) => `<span lang="pt">${escapa(e.nome)}</span><span lang="en">${escapa(e.nomeEn)}</span>`;
+        html = html.replace(navExemplos, (_, abre: string, fecha: string) => abre + botoesExemplos(iniciais, nomes, iniciais[0].id) + fecha);
         for (const qual of ["f", "c"] as const) {
           let blocos = "";
-          for (const [id, e] of Object.entries(TEX_EXEMPLOS)) blocos += `<div class="eq" data-ex="${id}">${await nasDuasLinguas(e[qual], true)}</div>`;
+          // o exemplo inicial já sai à vista, como o programa o deixa ao começar
+          for (const [id, e] of Object.entries(TEX_EXEMPLOS)) blocos += `<div class="eq${id === iniciais[0].id ? " ativo" : ""}" data-ex="${id}">${await nasDuasLinguas(e[qual], true)}</div>`;
           html = html.replace(`<div class="troca" data-troca="${qual}"></div>`, () => `<div class="troca" data-troca="${qual}">${blocos}</div>`);
         }
         let saida = "", pos = 0;

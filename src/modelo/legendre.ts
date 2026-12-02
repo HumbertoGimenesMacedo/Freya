@@ -1,8 +1,8 @@
 // Série de Fourier–Legendre em (-1, 1):
 //   S_N(x) = Σ_{n=0}^{N} c_n P_n(x),   c_n = (2n+1)/2 ∫_{-1}^{1} f(x) P_n(x) dx,
 // pois ⟨P_m, P_n⟩ = ∫_{-1}^{1} P_m(x) P_n(x) dx = 2/(2n+1) se m = n, e 0 se m ≠ n.
-import { errosDeParseval, NMAX, type ExpansaoLegendre } from "./expansao";
-import { GL200, type Trecho } from "./quadratura";
+import { errosDeParseval, NMAX, type ExpansaoLegendre } from "./expansao.ts";
+import { GL200, type Trecho } from "./quadratura.ts";
 
 /** P_0(x), ..., P_nMax(x) pela recorrência de Bonnet: (n+1) P_{n+1} = (2n+1) x P_n − n P_{n−1}. */
 export function legendres(x: number, nMax: number, saida = new Float64Array(nMax + 1)): Float64Array {

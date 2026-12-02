@@ -1,8 +1,8 @@
 // Série trigonométrica de Fourier em (-π, π):
 //   S_N(x) = a_0/2 + Σ_{n=1}^{N} (a_n cos(nx) + b_n sin(nx)),
 //   a_n = (1/π) ∫ f(x) cos(nx) dx,   b_n = (1/π) ∫ f(x) sin(nx) dx.
-import { errosDeParseval, NMAX, type ExpansaoFourier } from "./expansao";
-import { integralPorTrechos, type Trecho } from "./quadratura";
+import { errosDeParseval, NMAX, type ExpansaoFourier } from "./expansao.ts";
+import { integralPorTrechos, type Trecho } from "./quadratura.ts";
 
 export { NMAX };
 

@@ -254,6 +254,7 @@ src/
     espectro-amostrado.ts  the impulses of T_s G_δ(f) and the band |f| < f_s/2
     eixos.ts             axis ticks
     painel.ts            readouts and controls of the series tab
+    botoes-exemplos.ts   the example buttons, also written into the page at build time
     painel-amostragem.ts readouts and controls of the sampling tab
     pagina.ts            the tabs, the formulas panel and its contents
     idioma.ts            Portuguese or English: accessible labels and program text
@@ -267,7 +268,7 @@ src/
     gestos3d.ts          3D gestures: turn, zoom and pan
     zoom.ts              the zoom arithmetic, tested on its own
     animacao.ts          timing functions, tested on its own
-tex/                   Vite plugin that renders the LaTeX at build time
+tex/                   Vite plugin that renders the LaTeX and the starting example at build time
 test/                  tests (Vitest)
 ```
 
