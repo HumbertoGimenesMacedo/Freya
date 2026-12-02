@@ -15,16 +15,24 @@ const TINTAS = { light: "#1f2328", dark: "#e6edf3" };
 
 export const FORMULAS = {
   "sampled-spectrum": String.raw`G_\delta(f)=f_s\sum_{n=-\infty}^{\infty}G(f-nf_s).`,
-  interpolation: String.raw`g(t)=\sum_{n=-\infty}^{\infty}g(nT_s)\operatorname{sinc}\Bigl(\frac{t}{T_s}-n\Bigr),\qquad \operatorname{sinc}(\theta)=\frac{\sin(\pi\theta)}{\pi\theta}.`,
-  fourier: String.raw`\begin{aligned}
-S_N(x)&=\frac{a_0}{2}+\sum_{n=1}^{N}\bigl(a_n\cos(nx)+b_n\sin(nx)\bigr)=\sum_{n=-N}^{N}c_n\,e^{inx},\\[8pt]
-a_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\cos(nx)\,dx,\qquad b_n=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\sin(nx)\,dx,\\[8pt]
+  interpolation: String.raw`\begin{aligned}
+g(t)&=\sum_{n=-\infty}^{\infty}g(nT_s)\operatorname{sinc}\Bigl(\frac{t}{T_s}-n\Bigr),\\[8pt]
+\operatorname{sinc}(\theta)&=\frac{\sin(\pi\theta)}{\pi\theta}.
+\end{aligned}`,
+  "fourier-sum": String.raw`\begin{aligned}
+S_N(x)&=\frac{a_0}{2}+\sum_{n=1}^{N}\bigl(a_n\cos(nx)+b_n\sin(nx)\bigr)\\[6pt]
+&=\sum_{n=-N}^{N}c_n\,e^{inx},
+\end{aligned}`,
+  "fourier-coefficients": String.raw`\begin{aligned}
+a_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\cos(nx)\,dx,\\[6pt]
+b_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\sin(nx)\,dx,\\[6pt]
 c_n&=\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)\,e^{-inx}\,dx,\\[8pt]
 c_0&=\frac{a_0}{2},\qquad c_{\pm n}=\frac{a_n\mp i\,b_n}{2}\quad(n\geq 1).
 \end{aligned}`,
   "one-sided-spectrum": String.raw`\begin{aligned}
 S_N(x)&=\sum_{n=0}^{N}A_n\cos(nx+\varphi_n),\\[8pt]
-A_0&=\frac{\lvert a_0\rvert}{2},\qquad A_n=\sqrt{a_n^2+b_n^2}=2\,\lvert c_n\rvert\quad(n\geq 1),\\[8pt]
+A_0&=\frac{\lvert a_0\rvert}{2},\\[6pt]
+A_n&=\sqrt{a_n^2+b_n^2}=2\,\lvert c_n\rvert\quad(n\geq 1),\\[6pt]
 \varphi_n&=\arg c_n,
 \end{aligned}`,
   legendre: String.raw`\begin{aligned}

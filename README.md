@@ -108,7 +108,7 @@ When $`f_s>2W`$, the Nyquist rate, the copies don't overlap. The copy $`n=0`$ is
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/interpolation-dark.svg">
-    <img src=".github/formulas/interpolation-light.svg" alt="g(t) = Σ_{n=−∞}^{∞} g(nT_s) sinc(t/T_s − n), with sinc(θ) = sin(πθ)/(πθ).">
+    <img src=".github/formulas/interpolation-light.svg" alt="g(t) = Σ_{n=−∞}^{∞} g(nT_s) sinc(t/T_s − n), where sinc(θ) = sin(πθ)/(πθ).">
   </picture>
 </p>
 
@@ -130,8 +130,17 @@ In $`L^2({-\pi},\pi)`$, with the trigonometric basis $`1,\ \cos(nx),\ \sin(nx)`$
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/fourier-dark.svg">
-    <img src=".github/formulas/fourier-light.svg" alt="S_N(x) = a_0/2 + Σ_{n=1}^{N} (a_n cos(nx) + b_n sin(nx)) = Σ_{n=−N}^{N} c_n e^{inx}, with a_n = (1/π) ∫_{−π}^{π} f(x) cos(nx) dx, b_n = (1/π) ∫_{−π}^{π} f(x) sin(nx) dx and c_n = (1/(2π)) ∫_{−π}^{π} f(x) e^{−inx} dx, so that c_0 = a_0/2 and c_{±n} = (a_n ∓ i b_n)/2 for n ≥ 1.">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/fourier-sum-dark.svg">
+    <img src=".github/formulas/fourier-sum-light.svg" alt="S_N(x) = a_0/2 + Σ_{n=1}^{N} (a_n cos(nx) + b_n sin(nx)) = Σ_{n=−N}^{N} c_n e^{inx},">
+  </picture>
+</p>
+
+with the coefficients
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/fourier-coefficients-dark.svg">
+    <img src=".github/formulas/fourier-coefficients-light.svg" alt="a_n = (1/π) ∫_{−π}^{π} f(x) cos(nx) dx, b_n = (1/π) ∫_{−π}^{π} f(x) sin(nx) dx, c_n = (1/(2π)) ∫_{−π}^{π} f(x) e^{−inx} dx, so that c_0 = a_0/2 and c_{±n} = (a_n ∓ i b_n)/2 for n ≥ 1.">
   </picture>
 </p>
 
