@@ -2,7 +2,8 @@
    IDEIA: LaTeX que se move. Todo texto em Computer Modern (CMU Serif, recortada e renomeada "Freya Texto"
    conforme a licença OFL; licença em public/fontes/OFL-CMU.txt) e toda matemática em TeX
    (MathJax, pré-renderizado na compilação), sobre um aplicativo de tela inteira com movimento fluido.
-   COR COM SIGNIFICADO: azul = soma parcial S_N(x); laranja = erro f(x) − S_N(x); grafite = f(x).
+   COR COM SIGNIFICADO: azul = soma parcial S_N(x); laranja = erro f(x) − S_N(x); grafite = f(x). Na amostragem,
+   grafite = o sinal g(t), azul = as amostras e a soma que as interpola, laranja = o aliasing.
    CONTROLES neutros e leves: o escolhido é uma pastilha clara sobre um trilho cinza; só o botão de tocar
    tem cor, a da soma, porque anima N. MOVIMENTO só para mostrar o que mudou. */
 @font-face{font-family:"Freya Texto";font-weight:500;font-style:normal;font-display:swap;src:url(./fontes/freya-texto-500.woff2) format("woff2")}
@@ -12,15 +13,21 @@
   --papel:#ffffff;--tinta:#16181d;--suave:#5b6271;--linha:#d8dde5;--grade:#eceff3;--eixo:#bcc3ce;
   --grafite:#2b2f36;--soma:#1f4fbf;--erro:#d9480f;--fora:#c6ccd6;--erro-fundo:rgba(217,72,15,.12);
   --fundo-seg:#f1f3f6;--borda-seg:#e2e6ec;--seg-ativo:#ffffff;--sombra-ativo:0 1px 2px rgb(16 24 40/.12),0 0 0 .5px rgb(16 24 40/.08);
+  --fundo-bloco:#f6f7fa;--fundo-bloco-forte:#edf0f5;--banda:rgba(31,79,191,.07);
   --serif:"Freya Texto","Latin Modern Roman","Computer Modern Serif",Georgia,serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
   --papel:#11151b;--tinta:#e8ebf0;--suave:#9aa3b2;--linha:#2a313c;--grade:#1b2129;--eixo:#3b4451;
   --grafite:#d4d9e1;--soma:#8aaeff;--erro:#ff9a57;--fora:#39424f;--erro-fundo:rgba(255,154,87,.14);
-  --fundo-seg:#181d24;--borda-seg:#232a34;--seg-ativo:#2c3441;--sombra-ativo:0 1px 2px rgb(0 0 0/.45),0 0 0 .5px rgb(255 255 255/.07);color-scheme:dark}}
+  --fundo-seg:#181d24;--borda-seg:#232a34;--seg-ativo:#2c3441;--sombra-ativo:0 1px 2px rgb(0 0 0/.45),0 0 0 .5px rgb(255 255 255/.07);
+  --fundo-bloco:#161b22;--fundo-bloco-forte:#1d232c;--banda:rgba(138,174,255,.10);color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+/* idioma: o texto fixo vem nas duas línguas (atributo lang), e só aparece o da página */
+html:not([lang|=en]) [lang=en],html[lang|=en] [lang|=pt]:not(html){display:none!important}
+/* as duas abas dividem o mesmo palco: o conteúdo de cada uma entra direto na grade do palco */
+.aba{display:contents}
 html,body{margin:0;background:var(--papel);color:var(--tinta)}
 body{font:500 16px/1.5 var(--serif);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit}
@@ -35,13 +42,18 @@ svg.tex,svg.texd{overflow:visible}
 .marca{grid-area:marca;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
 .familias{grid-area:familias}
 .linha2{grid-area:linha2;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.abre-notas{grid-area:botao;flex:none}
+.acoes{grid-area:botao;flex:none;display:flex;align-items:center;gap:8px}
+.idioma button{padding:0 11px;font-size:15px;letter-spacing:.04em}
 .abre-notas .ic{width:20px;height:20px}
 .ic rect{fill:none;stroke:currentColor;stroke-width:1.6}
 .abre-notas .cheio{fill:currentColor;stroke:none;opacity:0;transition:opacity .2s}
 .seg button[aria-expanded=true]{background:var(--seg-ativo);color:var(--tinta);box-shadow:var(--sombra-ativo)}
 .seg button[aria-expanded=true] .cheio{opacity:.3}
 .exemplos{grid-area:exemplos;justify-self:start;max-width:100%;flex-wrap:wrap}
+/* a aba da amostragem fica na mesma fileira das séries, depois de um filete */
+.aba-amostragem{position:relative;margin-left:7px}
+.aba-amostragem::before{content:"";position:absolute;left:-5.5px;top:10px;bottom:10px;width:1px;background:var(--borda-seg)}
+.taxas button{min-width:0}
 @media (max-width:813px){ /* abaixo disso, os exemplos da série de Fourier e o botão não cabem numa linha */
   .topo{grid-template-areas:"marca botao" "familias familias" "exemplos exemplos";gap:10px 16px}
   .linha2{display:contents}
@@ -75,11 +87,18 @@ svg.tex,svg.texd{overflow:visible}
 .am.f{border-top:1.75px solid var(--grafite)}
 .am.s{border-top:3px solid var(--soma)}
 .am.e{border-top:2px solid var(--erro)}
+.am.ponto{width:24px;height:10px;background:radial-gradient(circle at 50% 50%,var(--soma) 3.6px,transparent 4.2px)}
+.am.r{border-top:2.5px solid var(--soma);transition:border-color .3s}
+.com-alias .am.r{border-top-color:var(--erro)}
+.relacao [data-regime]{transition:color .3s}
+.relacao [data-regime=acima]{color:var(--soma)}
+.relacao [data-regime=abaixo]{color:var(--erro)}
 .tela{position:relative}
 .tela canvas,.tela svg.rotulos{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tela svg.rotulos{pointer-events:none;overflow:visible}
 .principal .tela{height:clamp(270px,56vw,470px)}
 .espectro .tela{height:clamp(160px,21vw,210px);touch-action:pan-y;cursor:pointer}
+.espectro .tela.fixa{cursor:default}
 .controle{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:8px 6px 10px}
 .tocar{width:50px;height:50px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:var(--soma);color:var(--papel);box-shadow:0 1px 3px rgb(16 24 40/.2);cursor:pointer;transition:transform .12s}
 .tocar:active{transform:scale(.94)}
@@ -95,7 +114,8 @@ input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:v
 input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:var(--papel);border:2.5px solid var(--soma);box-shadow:0 1px 4px rgb(0 0 0/.22)}
 .marcas-n{position:absolute;left:0;right:0;bottom:0;height:18px;color:var(--suave)}
 .marcas-n span{position:absolute;top:0;transform:translateX(-50%);line-height:0}
-#nval{flex:none;min-width:78px;line-height:0}
+.leitura{flex:none;min-width:78px;line-height:0}
+.leitura.largo{min-width:150px}
 .seg.per button{min-height:38px;font-size:15px;padding:0 12px}
 .dica{margin:2px 0 0;padding-left:58px;font-size:14.5px;color:var(--suave)}
 /* a linha dos ângulos da vista 3D abre e fecha aos poucos, sem empurrar o gráfico de uma vez */
@@ -104,8 +124,29 @@ input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;bac
 .giro-dentro{min-height:0;overflow:hidden}
 .giro-linha{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:4px 6px 2px 58px}
 .giro .dica{margin:0;padding:0}
-.principal .tela.giratoria{cursor:grab;touch-action:none}
+.principal .tela.giratoria{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .principal .tela.giratoria:active{cursor:grabbing}
+.principal .tela.giratoria.movendo{cursor:move}
+/* com a cena ampliada, os rótulos param na borda da tela, como as curvas */
+.tela.ampliada svg.rotulos{overflow:hidden}
+.zoom button{padding:0 7px}
+.zoom svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.zoom button:disabled{opacity:.35}
+/* caixa de liga e desliga, como a do erro na legenda, para as linhas do zero dos planos */
+.alterna{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 4px;font-size:14.5px;color:var(--suave);cursor:pointer;-webkit-user-select:none;user-select:none;transition:color .2s}
+.alterna:hover{color:var(--tinta)}
+.alterna input{position:absolute;left:0;top:50%;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.alterna .caixa svg{stroke:var(--tinta)}
+.alterna input:checked+.caixa{border-color:var(--suave)}
+.alterna input:checked+.caixa svg{opacity:1}
+.alterna input:focus-visible+.caixa{outline:2.5px solid var(--soma);outline-offset:2px}
+/* a dica fala do mouse ou dos dedos, conforme o aparelho */
+@media (pointer:coarse){.so-fino{display:none}}
+@media (pointer:fine){.so-toque{display:none}}
+/* numa página que rola, a roda sozinha rola a página: o aviso lembra do Ctrl */
+.aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:9px 16px;border-radius:10px;background:rgb(16 24 40/.82);color:#fff;font-size:15.5px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
+.aviso.visivel{opacity:1}
+@media (prefers-color-scheme:dark){.aviso{background:rgb(232 235 240/.92);color:#11151b}}
 /* com a tela deitada, no 3D o espectro se recolhe aos poucos, e o gráfico principal ganha a altura */
 .espectro{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s ease,opacity .3s ease}
 .espectro.recolhido{grid-template-rows:0fr;opacity:0}
@@ -113,6 +154,13 @@ input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;bac
 .cabeca-espectro{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:2px 6px 4px 58px}
 .cabeca-espectro h2{margin:0 auto 0 0;font-size:17px;font-weight:700}
 .controles-espectro{display:flex;flex-wrap:wrap;gap:6px 8px}
+.legenda-espectro{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;font-size:15.5px}
+.legenda-espectro .item{display:inline-flex;align-items:center;gap:7px;min-height:28px;white-space:nowrap}
+.seta{display:inline-block;width:10px;height:16px;flex:none;background:linear-gradient(currentColor,currentColor) 50% 100%/1.75px 12px no-repeat;position:relative}
+.seta::before{content:"";position:absolute;left:1px;top:0;border:4px solid transparent;border-bottom:5px solid currentColor;border-top:0}
+.seta.original{color:var(--grafite)}
+.seta.copia{color:var(--soma)}
+.banda{display:inline-block;width:22px;height:14px;flex:none;border-radius:3px;background:var(--banda);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--soma) 45%,transparent)}
 .seg.mini{border-radius:10px}
 .seg.mini button{min-height:32px;font-size:14.5px;padding:0 10px;border-radius:7px}
 
@@ -121,8 +169,17 @@ input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;bac
 .notas{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--papel);border-left:1px solid var(--linha);box-shadow:-18px 0 44px rgb(16 24 40/.16);transform:translateX(100%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.7,.2,1),visibility 0s .32s}
 .com-notas .notas{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
 .notas-dentro{--borda-notas:clamp(16px,2vw,28px);height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--borda-notas) 28px;scrollbar-width:thin}
-.cabeca-notas{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 calc(-1 * var(--borda-notas));padding:12px var(--borda-notas) 6px;background:var(--papel)}
+.cabeca-notas{position:sticky;top:0;z-index:2;margin:0 calc(-1 * var(--borda-notas));padding:12px var(--borda-notas) 10px;background:var(--papel);border-bottom:1px solid transparent;transition:border-color .2s}
+.cabeca-notas.rolou{border-bottom-color:var(--linha)}
+.titulo-notas{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .cabeca-notas h2{margin:0;font-size:21px;font-weight:700}
+/* sumário: as seções numa fileira de pastilhas que rola de lado; a da seção à vista fica marcada */
+.sumario{display:flex;gap:6px;margin:6px calc(-1 * var(--borda-notas)) 0;padding:2px var(--borda-notas);overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 28px),transparent)}
+.sumario::-webkit-scrollbar{display:none}
+.sumario>div{display:contents}
+.sumario button{flex:none;display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border:1px solid var(--borda-seg);border-radius:999px;background:none;color:var(--suave);font-size:14.5px;white-space:nowrap;cursor:pointer;transition:background-color .18s,color .18s,border-color .18s}
+.sumario button:hover{background:var(--fundo-seg);color:var(--tinta)}
+.sumario button[aria-current=true]{background:var(--seg-ativo);color:var(--tinta);border-color:var(--eixo);box-shadow:var(--sombra-ativo)}
 .fecha{display:grid;place-items:center;width:40px;height:40px;margin-right:-9px;border:0;border-radius:10px;background:none;color:var(--suave);cursor:pointer;transition:background-color .2s,color .2s}
 .fecha:hover{background:var(--fundo-seg);color:var(--tinta)}
 .fecha svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
@@ -130,13 +187,37 @@ input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;bac
 .com-notas .veu{opacity:1;visibility:visible;transition:opacity .32s}
 html.trava{overflow:hidden}
 @media (prefers-color-scheme:dark){.veu{background:rgb(0 0 0/.5)}.notas{box-shadow:-18px 0 44px rgb(0 0 0/.5)}}
-.notas section{padding:14px 0 16px;border-top:1px solid var(--linha)}
-.cabeca-notas+section{border-top:0;padding-top:4px}
-.notas h3{margin:0 0 2px;font-size:18px;font-weight:700}
+/* cada seção leva a cor do que ela descreve no gráfico (--cor): grafite para a função e o sinal, azul para a
+   soma, os coeficientes e as amostras, laranja para o erro e o aliasing */
+.secao{padding:16px 0 14px;border-top:1px solid var(--linha);scroll-margin-top:var(--altura-cabeca,96px)}
+.cabeca-notas+[data-aba]>.secao:first-child{border-top:0;padding-top:8px}
+.secao h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:18px;font-weight:700}
+.marcador{flex:none;display:inline-block;width:22px;height:14px;color:var(--cor)}
+.marcador.linha-fina{background:linear-gradient(currentColor,currentColor) 0 50%/100% 1.75px no-repeat}
+.marcador.linha-grossa{background:linear-gradient(currentColor,currentColor) 0 50%/100% 3px no-repeat}
+.marcador.linha-erro{background:linear-gradient(currentColor,currentColor) 0 50%/100% 2px no-repeat}
+.marcador.hastes,.marcador.setas{background:linear-gradient(currentColor,currentColor) 3px 100%/2px 100% no-repeat,linear-gradient(currentColor,currentColor) 10px 100%/2px 62% no-repeat,linear-gradient(currentColor,currentColor) 17px 100%/2px 34% no-repeat}
+.marcador.pontos{background:radial-gradient(circle,currentColor 2.6px,transparent 3.1px) 0 50%/7.4px 14px repeat-x}
+.marcador.livro{background:linear-gradient(currentColor,currentColor) 0 30%/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) 0 70%/70% 1.5px no-repeat}
+/* blocos de fórmula: um fundo leve; com o mouse em cima (ou um toque), um filete acende na cor da seção e, no
+   gráfico, o que a fórmula descreve se destaca */
+.bloco{position:relative;margin:8px 0;padding:9px 14px 9px 16px;border-radius:11px;background:var(--fundo-bloco);font-size:18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;transition:background-color .2s,box-shadow .2s}
+.bloco::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--cor);opacity:0;transform:scaleY(.35);transition:opacity .2s,transform .25s cubic-bezier(.2,.7,.2,1)}
+.bloco.destacado{background:var(--fundo-bloco-forte);box-shadow:0 0 0 1px var(--borda-seg)}
+.bloco.destacado::before{opacity:1;transform:none}
+@media (hover:hover){
+  .bloco:hover{background:var(--fundo-bloco-forte);box-shadow:0 0 0 1px var(--borda-seg)}
+  .bloco:hover::before{opacity:1;transform:none}
+}
+.bloco svg.texd{max-width:100%;height:auto}
+.bloco .eq{padding:0;font-size:inherit}
+.bloco.numerada{display:flex;align-items:center;gap:12px}
+.bloco .num{margin-left:auto;flex:none;font-size:15px;color:var(--suave)}
 .eq{font-size:18px;overflow-x:auto;overflow-y:hidden;padding:7px 0 6px;scrollbar-width:thin}
 .eq svg.texd{max-width:100%;height:auto}
 .nota{margin:4px 0 0;font-size:15.5px;line-height:1.5;color:var(--suave)}
-.ref{margin:8px 0 4px;font-size:15.5px;line-height:1.5}
+.ref{margin:8px 0 10px;padding:8px 12px;border-left:2px solid var(--linha);font-size:15px;line-height:1.5;transition:border-color .2s}
+.ref:hover{border-left-color:var(--eixo)}
 .notas a{color:inherit;text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--eixo);overflow-wrap:anywhere}
 .notas a:hover{text-decoration-color:currentColor}
 .troca>.eq{display:none}
@@ -155,7 +236,7 @@ html.trava{overflow:hidden}
    coluna à direita, e o gráfico principal fica com a altura toda. No 3D a coluna se fecha, e o gráfico se alarga */
 @media (min-width:1000px) and (min-height:600px) and (max-height:820px) and (orientation:landscape){
   .app:not(.com-notas) .palco{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"principal espectro" "controle espectro";column-gap:clamp(18px,2.4vw,32px);transition:grid-template-columns .45s ease,column-gap .45s ease}
-  .app:not(.com-notas) .palco:has(.espectro.recolhido){grid-template-columns:minmax(0,1fr) minmax(0,0fr);column-gap:0}
+  .app:not(.com-notas) .palco:has(.aba:not([hidden]) .espectro.recolhido){grid-template-columns:minmax(0,1fr) minmax(0,0fr);column-gap:0}
   .app:not(.com-notas) .principal{grid-area:principal}
   .app:not(.com-notas) .controle{grid-area:controle}
   .app:not(.com-notas) .espectro{grid-area:espectro;min-height:0}
@@ -178,6 +259,8 @@ html.trava{overflow:hidden}
 }
 @media (max-width:620px){
   .topo{grid-template-areas:"titulo botao" "lema lema" "familias familias" "exemplos exemplos";row-gap:10px;padding-bottom:12px}
+  .taxas{grid-template-columns:repeat(3,1fr)!important}
+  .taxas button{justify-content:center!important}
   .marca{display:contents}
   .marca h1{grid-area:titulo}
   .marca p{grid-area:lema;margin-top:-6px;font-size:clamp(14px,3.8vw,16px)}
@@ -193,9 +276,14 @@ html.trava{overflow:hidden}
   /* N e os dois seletores numa linha só, abaixo do tocar e da faixa; os seletores encostam à direita */
   .controle{gap:10px}
   .faixa{flex-basis:calc(100% - 60px)}
-  #nval{min-width:0;margin-right:auto}
+  .leitura{min-width:0;margin-right:auto}
   .seg.per{order:4}
   .seg.per button{padding:0 10px}
 }
-@media (max-width:410px){.familias .pre{display:none}}
+@media (max-width:500px){.familias .pre{display:none}}
+@media (max-width:410px){
+  .acoes{gap:6px}
+  .idioma button{padding:0 8px}
+  .abre-notas button{padding:0 10px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -29,9 +29,33 @@ export interface Cena {
   /** Opacidade da curva do erro f(x) − S_N(x): 1 com a caixa da legenda marcada, 0 sem ela. */
   readonly alfaErro: number;
   readonly modo: ModoEspectro;
-  /** Vista 3D: p vai de 0 (gráfico plano) a 1 (3D); azimute e elevação da câmera, em radianos; congela enquanto o usuário arrasta. */
-  readonly tresD: { readonly p: number; readonly azimute: number; readonly elevacao: number; readonly congela: boolean };
+  /**
+   * Vista 3D: p vai de 0 (gráfico plano) a 1 (3D); azimute e elevação da câmera, em radianos; congela o
+   * enquadramento enquanto o usuário arrasta ou com zoom; zoom, o zoom e o deslocamento por cima do enquadramento;
+   * grade, a opacidade das linhas do zero dos planos dos termos (de 0, escondidas, a 1).
+   */
+  readonly tresD: { readonly p: number; readonly azimute: number; readonly elevacao: number; readonly congela: boolean; readonly zoom: Zoom; readonly grade: number };
+  /** O que o bloco de fórmula sob o mouse descreve (f, soma, erro, espectro) e quanto já se destacou, de 0 a 1. */
+  readonly destaque: Destaque;
 }
+
+export interface Destaque { readonly qual: string | null; readonly p: number }
+
+/**
+ * Zoom da vista 3D, por cima do enquadramento: z ≥ 1 amplia a cena em torno do centro do retângulo do gráfico, e
+ * (u, v) a desloca, em frações da largura e da altura dele.
+ */
+export interface Zoom { readonly z: number; readonly u: number; readonly v: number }
+
+/**
+ * Onde a cena está, sem zoom: as bordas do contorno da caixa, em frações do retângulo a partir do centro (l e t
+ * negativas, r e b positivas quando a caixa está centrada). O deslocamento é limitado para a cena ampliada sempre
+ * cobrir esse contorno: dá para passear por ela, mas não empurrá-la para fora da vista.
+ */
+export interface Cobertura { readonly l: number; readonly r: number; readonly t: number; readonly b: number }
+
+/** Opacidade de um elemento do gráfico: inteira se é o destacado ou se nada está destacado; senão, cai a 30 %. */
+export const opacidadeDe = (d: Destaque, ...chaves: string[]): number => (d.qual === null || chaves.includes(d.qual) ? 1 : 1 - 0.7 * d.p);
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 

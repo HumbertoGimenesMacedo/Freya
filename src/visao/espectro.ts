@@ -4,9 +4,9 @@
 // Em azul os termos que estão em S_N(x); a linha tracejada marca o corte em N.
 import { bilateral, unilateral } from "../modelo/espectro";
 import { FAMILIAS, NMAX, type Expansao } from "../modelo/expansao";
-import type { Cena, ModoEspectro } from "./cena";
+import { opacidadeDe, type Cena, type ModoEspectro } from "./cena";
 import { MARCAS_FASE, marcasY } from "./eixos";
-import { poe, rotulo, texNum, type RotuloTex } from "./tex";
+import { poe, rotulo, separadorDecimal, texNum, type RotuloTex } from "./tex";
 import { geometria, Tela, type Cores, type Geometria } from "./tela";
 
 const DPI = 2 * Math.PI, MARGEM = 9;
@@ -20,7 +20,8 @@ interface Dados { readonly n0: number; readonly n1: number; readonly v: Float64A
 interface EscalaY { readonly lo: number; readonly hi: number; readonly marcas: readonly { v: number; r: RotuloTex }[] }
 
 const cacheDados = new WeakMap<Expansao, Map<string, Dados>>();
-const cacheEscala = new WeakMap<Dados, EscalaY>();
+/** As escalas guardadas valem para um separador decimal: as marcas da escala linear têm vírgula ou ponto. */
+const cacheEscala = new WeakMap<Dados, { readonly sep: string; readonly e: EscalaY }>();
 
 function dados(e: Expansao, m: ModoEspectro): Dados {
   const chave = e.familia === "fourier" ? `${m.lado}|${m.grandeza}|${m.grandeza === "fase" ? "" : m.escala}` : m.escala;
@@ -51,8 +52,9 @@ function dados(e: Expansao, m: ModoEspectro): Dados {
 }
 
 function escalaY(d: Dados, q: number): EscalaY {
-  let e = cacheEscala.get(d);
-  if (e) return e;
+  const guardada = cacheEscala.get(d), sep = separadorDecimal();
+  if (guardada && guardada.sep === sep) return guardada.e;
+  let e: EscalaY;
   if (d.eixo === "fase") {
     e = { lo: -Math.PI - 0.35, hi: Math.PI + 0.35, marcas: MARCAS_FASE.map(([v, chave]) => ({ v, r: rotulo(chave) })) };
   } else if (d.eixo === "log") {
@@ -70,7 +72,7 @@ function escalaY(d: Dados, q: number): EscalaY {
     hi = hi > 0 ? hi + folga : 0;
     e = { lo, hi, marcas: marcasY(lo, hi, q) };
   }
-  cacheEscala.set(d, e);
+  cacheEscala.set(d, { sep, e });
   return e;
 }
 
@@ -120,9 +122,10 @@ export class Espectro {
       ctx.beginPath(); ctx.moveTo(g.x0, y); ctx.lineTo(g.x0 + g.pw, y); ctx.stroke();
     }
 
-    // traços
-    const nu = c.nu, so = cores.soma3, fo = cores.fora3;
-    const hastes = (d: Dados, op: number, atual: boolean) => {
+    // traços; com outra fórmula destacada, caem a 30 %
+    const nu = c.nu, so = cores.soma3, fo = cores.fora3, opD = opacidadeDe(c.destaque, "espectro", "soma");
+    const hastes = (d: Dados, op0: number, atual: boolean) => {
+      const op = op0 * opD;
       if (op <= 0.01) return;
       ctx.lineCap = "round";
       for (let n = d.n0; n <= d.n1; n++) {
@@ -143,7 +146,7 @@ export class Espectro {
 
     // corte entre os termos que estão e os que não estão em S_N(x)
     if (nu < NMAX) {
-      ctx.globalAlpha = 0.55 * pE;
+      ctx.globalAlpha = 0.55 * pE * opD;
       ctx.strokeStyle = cores.soma;
       ctx.lineWidth = 1.25;
       ctx.setLineDash([3, 4]);

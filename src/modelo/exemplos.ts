@@ -11,7 +11,9 @@ const PI = Math.PI;
 
 interface Comum {
   readonly id: string;
+  /** Nome na página, em português e em inglês. */
   readonly nome: string;
+  readonly nomeEn: string;
   /** Desenho do ícone, num quadro de 28 × 16. */
   readonly icone: string;
   readonly trechos: readonly Trecho[];
@@ -42,66 +44,66 @@ function meioBinomial(m: number): number {
 export const EXEMPLOS: Readonly<Record<IdFamilia, readonly Exemplo[]>> = {
   fourier: [
     {
-      familia: "fourier", id: "onda-quadrada", nome: "Onda quadrada", icone: "M2 12H8V4h6v8h6V4h6",
+      familia: "fourier", id: "onda-quadrada", nome: "Onda quadrada", nomeEn: "Square wave", icone: "M2 12H8V4h6v8h6V4h6",
       trechos: [{ u: -PI, v: 0, f: () => -1 }, { u: 0, v: PI, f: () => 1 }],
       exato: { a0: 0, an: () => 0, bn: (n) => (2 * (1 - (-1) ** n)) / (n * PI) },
     },
     {
-      familia: "fourier", id: "dente-de-serra", nome: "Dente de serra", icone: "M2 12L10 4v8l8-8v8l8-8",
+      familia: "fourier", id: "dente-de-serra", nome: "Dente de serra", nomeEn: "Sawtooth", icone: "M2 12L10 4v8l8-8v8l8-8",
       trechos: [{ u: -PI, v: PI, f: (x) => x }],
       exato: { a0: 0, an: () => 0, bn: (n) => (2 * (-1) ** (n + 1)) / n },
     },
     {
-      familia: "fourier", id: "onda-triangular", nome: "Onda triangular", icone: "M2 12l6-8 6 8 6-8 6 8",
+      familia: "fourier", id: "onda-triangular", nome: "Onda triangular", nomeEn: "Triangle wave", icone: "M2 12l6-8 6 8 6-8 6 8",
       trechos: [{ u: -PI, v: 0, f: (x) => -x }, { u: 0, v: PI, f: (x) => x }],
       exato: { a0: PI, an: (n) => (2 * ((-1) ** n - 1)) / (PI * n * n), bn: () => 0 },
     },
     {
-      familia: "fourier", id: "pulso", nome: "Pulso", icone: "M2 12h9V4h6v8h9",
+      familia: "fourier", id: "pulso", nome: "Pulso", nomeEn: "Pulse", icone: "M2 12h9V4h6v8h9",
       trechos: [{ u: -PI, v: -PI / 4, f: () => 0 }, { u: -PI / 4, v: PI / 4, f: () => 1 }, { u: PI / 4, v: PI, f: () => 0 }],
       exato: { a0: 1 / 2, an: (n) => (2 * Math.sin((n * PI) / 4)) / (n * PI), bn: () => 0 },
     },
   ],
   legendre: [
     {
-      familia: "legendre", id: "legendre-degrau", nome: "Degrau", icone: "M2 12h12V4h12",
+      familia: "legendre", id: "legendre-degrau", nome: "Degrau", nomeEn: "Step", icone: "M2 12h12V4h12",
       trechos: [{ u: -1, v: 0, f: () => -1 }, { u: 0, v: 1, f: () => 1 }],
       exato: (n) => { if (n % 2 === 0) return 0; const m = (n - 1) / 2; return ((-1) ** m * (4 * m + 3)) / (2 * m + 2) * meioBinomial(m); },
     },
     {
-      familia: "legendre", id: "legendre-reta", nome: "Reta", icone: "M2 13L26 3",
+      familia: "legendre", id: "legendre-reta", nome: "Reta", nomeEn: "Line", icone: "M2 13L26 3",
       trechos: [{ u: -1, v: 1, f: (x) => x }],
       exato: (n) => (n === 1 ? 1 : 0),
     },
     {
-      familia: "legendre", id: "legendre-modulo", nome: "Valor absoluto", icone: "M2 3l12 10 12-10",
+      familia: "legendre", id: "legendre-modulo", nome: "Valor absoluto", nomeEn: "Absolute value", icone: "M2 3l12 10 12-10",
       trechos: [{ u: -1, v: 0, f: (x) => -x }, { u: 0, v: 1, f: (x) => x }],
       exato: (n) => { if (n === 0) return 1 / 2; if (n % 2) return 0; const m = n / 2; return ((-1) ** (m + 1) * (4 * m + 1)) / ((2 * m - 1) * (2 * m + 2)) * meioBinomial(m); },
     },
     {
-      familia: "legendre", id: "legendre-pulso", nome: "Pulso", icone: "M2 12h9V4h6v8h9",
+      familia: "legendre", id: "legendre-pulso", nome: "Pulso", nomeEn: "Pulse", icone: "M2 12h9V4h6v8h9",
       trechos: [{ u: -1, v: -0.5, f: () => 0 }, { u: -0.5, v: 0.5, f: () => 1 }, { u: 0.5, v: 1, f: () => 0 }],
       exato: (n) => (n === 0 ? 1 / 2 : n % 2 ? 0 : legendreP(n + 1, 0.5) - legendreP(n - 1, 0.5)),
     },
   ],
   bessel: [
     {
-      familia: "bessel", id: "bessel-constante", nome: "Constante", icone: "M2 6h24",
+      familia: "bessel", id: "bessel-constante", nome: "Constante", nomeEn: "Constant", icone: "M2 6h24",
       trechos: [{ u: 0, v: 1, f: () => 1 }],
       exato: (a) => 2 / (a * j1(a)),
     },
     {
-      familia: "bessel", id: "bessel-parabola", nome: "Parábola", icone: "M2 4Q14 4 26 13",
+      familia: "bessel", id: "bessel-parabola", nome: "Parábola", nomeEn: "Parabola", icone: "M2 4Q14 4 26 13",
       trechos: [{ u: 0, v: 1, f: (x) => 1 - x * x }],
       exato: (a) => 8 / (a ** 3 * j1(a)),
     },
     {
-      familia: "bessel", id: "bessel-degrau", nome: "Degrau", icone: "M2 4h12v9h12",
+      familia: "bessel", id: "bessel-degrau", nome: "Degrau", nomeEn: "Step", icone: "M2 4h12v9h12",
       trechos: [{ u: 0, v: 0.5, f: () => 1 }, { u: 0.5, v: 1, f: () => 0 }],
       exato: (a) => j1(a / 2) / (a * j1(a) ** 2),
     },
     {
-      familia: "bessel", id: "bessel-quadratica", nome: "Quadrática", icone: "M2 13Q14 13 26 4",
+      familia: "bessel", id: "bessel-quadratica", nome: "Quadrática", nomeEn: "Quadratic", icone: "M2 13Q14 13 26 4",
       trechos: [{ u: 0, v: 1, f: (x) => x * x }],
       exato: (a) => (2 * (a * a - 4)) / (a ** 3 * j1(a)),
     },

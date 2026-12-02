@@ -48,28 +48,41 @@ export function texNum(t: string): RotuloTex {
   return r;
 }
 
-/** v com c casas, vírgula decimal e "−" para negativos (zero não leva sinal). */
+/** Separador decimal da página: vírgula em português, ponto em inglês. */
+let separador = ",";
+export function defineSeparador(s: "," | "."): void { separador = s; }
+export const separadorDecimal = (): string => separador;
+
+/** v com c casas, o separador decimal da página e "−" para negativos (zero não leva sinal). */
 export function decimal(v: number, c: number): string {
   const t = Math.abs(v).toFixed(c);
-  return (v < 0 && /[1-9]/.test(t) ? "−" : "") + t.replace(".", ",");
+  return (v < 0 && /[1-9]/.test(t) ? "−" : "") + t.replace(".", separador);
 }
 
-/** Tira os zeros à direita depois da vírgula: "1,0" → "1", "0,50" → "0,5". */
-export const semZerosFinais = (t: string): string => (t.includes(",") ? t.replace(/0+$/, "").replace(/,$/, "") : t);
+/** Tira os zeros à direita depois do separador: "1,0" → "1", "0,50" → "0,5". */
+export const semZerosFinais = (t: string): string => (/[,.]/.test(t) ? t.replace(/0+$/, "").replace(/[,.]$/, "") : t);
 
-/** Quatro algarismos significativos: mantissa e expoente de 10 (null quando não precisa de potência). */
-export function formataNumero(v: number): { m: string; e: number | null } {
-  if (!(v > 0)) return { m: "0", e: null };
-  const e = Math.floor(Math.log10(v));
-  if (e >= -3) return { m: decimal(v, Math.max(0, 3 - e)), e: null };
-  let m = v / 10 ** e, ee = e, mt = m.toFixed(2);
-  if (+mt >= 10) { ee++; m /= 10; mt = m.toFixed(2); }
-  return { m: mt.replace(".", ","), e: Math.max(-16, ee) };
+/**
+ * Notação científica com quatro algarismos significativos: a mantissa, de 1 a 9,999, e o expoente de 10. Zero (ou
+ * menos que 10^−20, abaixo do que o cálculo distingue de zero) volta como "0", sem potência.
+ */
+export function cientifico(v: number): { m: string; e: number | null } {
+  if (!(v >= 1e-20)) return { m: "0", e: null };
+  let e = Math.floor(Math.log10(v)), mt = (v / 10 ** e).toFixed(3);
+  if (+mt >= 10) { e++; mt = (v / 10 ** e).toFixed(3); }
+  return { m: mt.replace(".", separador), e: Math.min(3, e) };
 }
 
-export function numeroTex(v: number): RotuloTex {
-  const { m, e } = formataNumero(v);
+/** O número em notação científica, em LaTeX: 5,038 × 10^−1. */
+export function cientificoTex(v: number): RotuloTex {
+  const { m, e } = cientifico(v);
   return e === null ? texNum(m) : junta([texNum(m), rotulo("vezes:" + e)]);
+}
+
+/** O mesmo em texto, para os leitores de tela: "5,038 × 10^-1". */
+export function cientificoTexto(v: number): string {
+  const { m, e } = cientifico(v);
+  return e === null ? m : `${m} × 10^${e}`;
 }
 
 /** SVG para pôr no meio do texto da página, alinhado à linha de base, em corpo px. */
