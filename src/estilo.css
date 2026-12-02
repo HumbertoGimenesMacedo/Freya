@@ -60,6 +60,8 @@ svg.tex,svg.texd{overflow:visible}
   .familias{justify-self:start}
 }
 .marca h1{margin:0;font-size:28px;font-weight:700;line-height:1.1}
+/* o nome leva ao endereço inicial: a página recarrega no estado padrão, com a língua e as preferências guardadas */
+.marca h1 a{color:inherit;text-decoration:none;border-radius:6px}
 .marca p{margin:0;font-style:italic;font-size:17px;color:var(--suave);text-wrap:balance}
 .seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--borda-seg);border-radius:12px;background:var(--fundo-seg)}
 .seg button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:0;border-radius:9px;background:none;color:var(--suave);cursor:pointer;white-space:nowrap;font-size:16px;transition:background-color .2s,color .2s,box-shadow .2s}
