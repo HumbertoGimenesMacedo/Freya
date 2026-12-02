@@ -53,6 +53,8 @@ All the mathematical text on the page is LaTeX, rendered at build time by the pl
 
 The build stops with an error if a formula has a LaTeX error. Write sines as `\sin`: the plugin renders them as sen on the Portuguese page.
 
+The display formulas of the README are SVG images, typeset with the same MathJax and font. To change one, edit it in `tex/formulas-readme.mjs` and run `npm run readme:formulas`, which writes the light and dark versions to `.github/formulas/`. Inline math in the README stays as GitHub math; GitHub rejects some macros, such as `\operatorname`.
+
 ## Text in two languages
 
 Page text comes in pairs, `<span lang="pt">…</span><span lang="en">…</span>`, and the page shows the one in its language. Accessible labels use `data-aria-pt` and `data-aria-en`, and tooltips `data-title-pt` and `data-title-en`. Text written by the program lives in `src/visao/idioma.ts`.

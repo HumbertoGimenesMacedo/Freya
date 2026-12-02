@@ -15,7 +15,7 @@
     "fourier-legendre",
     "fourier-bessel",
     "series",
-    "educacao-matematica",
+    "mathematics-education",
     "latex"
   ],
   "type": "module",
@@ -24,7 +24,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "tipos": "tsc --noEmit"
+    "tipos": "tsc --noEmit",
+    "readme:formulas": "node tex/formulas-readme.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",

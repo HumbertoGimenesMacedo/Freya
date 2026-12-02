@@ -4,7 +4,7 @@
 
 **Generalized Fourier series, one term at a time.**
 
-Fourier, Fourier–Legendre and Fourier–Bessel series, plus the sampling theorem, in the browser of a computer, tablet or phone. Nothing to install, in English or Portuguese.
+Fourier, Fourier–Legendre and Fourier–Bessel series, and the sampling theorem, right in the browser: on a computer, a tablet or a phone, in English or Portuguese, with nothing to install.
 
 [![Tests and deploy](https://github.com/HumbertoGimenesMacedo/Freya/actions/workflows/pages.yml/badge.svg)](https://github.com/HumbertoGimenesMacedo/Freya/actions/workflows/pages.yml)
 [![Paper: DOI 10.33448/rsd-v12i2.40312](https://img.shields.io/badge/paper-10.33448%2Frsd--v12i2.40312-1f4fbf)](https://doi.org/10.33448/rsd-v12i2.40312)
@@ -96,15 +96,21 @@ The switch from the flat plot to 3D is one continuous rotation: with the camera 
 
 The **Sampling** tab follows the authors' abstract presented at the XL CNMAC[^cnmac], in its notation. The signal is the cosine $`g(t)=\cos(2\pi Wt)`$ with $`W=10`$ Hz, which is band-limited: $`G(f)=0`$ for $`\lvert f\rvert>W`$. Sampling with period $`T_s`$, at the rate $`f_s=1/T_s`$, keeps only the values $`g(nT_s)`$, and the spectrum of the sampled signal repeats $`G(f)`$ every $`f_s`$:
 
-```math
-G_\delta(f)=f_s\sum_{n=-\infty}^{\infty}G(f-nf_s)
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/sampled-spectrum-dark.svg">
+    <img src=".github/formulas/sampled-spectrum-light.svg" alt="G_δ(f) = f_s Σ_{n=−∞}^{∞} G(f − n f_s).">
+  </picture>
+</p>
 
 When $`f_s>2W`$, the Nyquist rate, the copies don't overlap. The copy $`n=0`$ is then the only one in the band $`\lvert f\rvert<f_s/2`$, and the interpolation formula gives the signal back:
 
-```math
-g(t)=\sum_{n=-\infty}^{\infty}g(nT_s)\,\mathrm{sinc}\Bigl(\frac{t}{T_s}-n\Bigr),\qquad \mathrm{sinc}(\theta)=\frac{\sin(\pi\theta)}{\pi\theta}
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/interpolation-dark.svg">
+    <img src=".github/formulas/interpolation-light.svg" alt="g(t) = Σ_{n=−∞}^{∞} g(nT_s) sinc(t/T_s − n), with sinc(θ) = sin(πθ)/(πθ).">
+  </picture>
+</p>
 
 Below the Nyquist rate, copies with $`n\neq 0`$ fall into the band, and the same sum returns a slower cosine. That is aliasing.
 
@@ -120,59 +126,65 @@ In each series, $`f`$ is approximated by the partial sum $`S_N`$ in an orthogona
 
 ### Fourier series in $`L^2(-\pi,\pi)`$
 
-```math
-S_N(x)=\frac{a_0}{2}+\sum_{n=1}^{N}\bigl(a_n\cos(nx)+b_n\sin(nx)\bigr)=\sum_{n=-N}^{N}c_n\,e^{inx}
-```
-
-```math
-a_n=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\cos(nx)\,dx,\qquad b_n=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\sin(nx)\,dx,\qquad c_n=\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)\,e^{-inx}\,dx
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/fourier-dark.svg">
+    <img src=".github/formulas/fourier-light.svg" alt="S_N(x) = a_0/2 + Σ_{n=1}^{N} (a_n cos(nx) + b_n sin(nx)) = Σ_{n=−N}^{N} c_n e^{inx}, with a_n = (1/π) ∫_{−π}^{π} f(x) cos(nx) dx, b_n = (1/π) ∫_{−π}^{π} f(x) sin(nx) dx and c_n = (1/(2π)) ∫_{−π}^{π} f(x) e^{−inx} dx.">
+  </picture>
+</p>
 
 So $`c_0=a_0/2`$ and $`c_{\pm n}=(a_n\mp i\,b_n)/2`$ for $`n\geq 1`$. Writing the same sum with phase-shifted cosines gives the one-sided spectrum,
 
-```math
-S_N(x)=\sum_{n=0}^{N}A_n\cos(nx+\varphi_n),\qquad A_0=\frac{\lvert a_0\rvert}{2},\qquad A_n=\sqrt{a_n^2+b_n^2}=2\,\lvert c_n\rvert\ \ (n\geq 1),\qquad \varphi_n=\arg c_n,
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/one-sided-spectrum-dark.svg">
+    <img src=".github/formulas/one-sided-spectrum-light.svg" alt="S_N(x) = Σ_{n=0}^{N} A_n cos(nx + φ_n), with A_0 = |a_0|/2, A_n = √(a_n² + b_n²) = 2|c_n| for n ≥ 1, and φ_n = arg c_n,">
+  </picture>
+</p>
 
 and the two-sided spectrum shows $`\lvert c_n\rvert`$ and $`\arg c_n`$ for $`-N\leq n\leq N`$, with $`c_{-n}=\overline{c_n}`$.
 
 ### Fourier–Legendre series in $`L^2(-1,1)`$
 
-```math
-S_N(x)=\sum_{n=0}^{N}c_n\,P_n(x),\qquad c_n=\frac{\langle f,P_n\rangle_{L^2(-1,1)}}{\langle P_n,P_n\rangle_{L^2(-1,1)}}=\frac{2n+1}{2}\int_{-1}^{1}f(x)\,P_n(x)\,dx
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/legendre-dark.svg">
+    <img src=".github/formulas/legendre-light.svg" alt="S_N(x) = Σ_{n=0}^{N} c_n P_n(x), with c_n = ⟨f, P_n⟩ / ⟨P_n, P_n⟩ in L²(−1,1), that is, c_n = ((2n+1)/2) ∫_{−1}^{1} f(x) P_n(x) dx.">
+  </picture>
+</p>
 
 The Legendre polynomials come from the recurrence
 
-```math
-(n+1)\,P_{n+1}(x)=(2n+1)\,x\,P_n(x)-n\,P_{n-1}(x),\qquad P_0(x)=1,\quad P_1(x)=x.
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/legendre-recurrence-dark.svg">
+    <img src=".github/formulas/legendre-recurrence-light.svg" alt="(n+1) P_{n+1}(x) = (2n+1) x P_n(x) − n P_{n−1}(x),">
+  </picture>
+</p>
+
+starting from $`P_0(x)=1`$ and $`P_1(x)=x`$.
 
 ### Fourier–Bessel series in $`L^2_x(0,1)`$
 
-```math
-S_N(x)=\sum_{n=1}^{N}c_n\,J_0(\alpha_n x),\qquad c_n=\frac{\langle f,J_0(\alpha_n x)\rangle_{L^2_x(0,1)}}{\langle J_0(\alpha_n x),J_0(\alpha_n x)\rangle_{L^2_x(0,1)}}=\frac{2}{J_1(\alpha_n)^2}\int_0^1 x\,f(x)\,J_0(\alpha_n x)\,dx
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/bessel-dark.svg">
+    <img src=".github/formulas/bessel-light.svg" alt="S_N(x) = Σ_{n=1}^{N} c_n J_0(α_n x), with c_n = ⟨f, J_0(α_n x)⟩ / ⟨J_0(α_n x), J_0(α_n x)⟩ in L²_x(0,1), that is, c_n = (2/J_1(α_n)²) ∫_0^1 x f(x) J_0(α_n x) dx.">
+  </picture>
+</p>
 
-Here the inner product has weight $`x`$,
-
-```math
-\langle g,h\rangle_{L^2_x(0,1)}=\int_0^1 x\,g(x)\,h(x)\,dx,
-```
-
-and $`\alpha_1\approx 2.4048`$, $`\alpha_2\approx 5.5201`$, $`\alpha_3\approx 8.6537`$, … are the positive zeros of $`J_0`$.
+Here the inner product has weight $`x`$, $`\langle g,h\rangle_{L^2_x(0,1)}=\int_0^1 x\,g(x)\,h(x)\,dx`$, and $`\alpha_1\approx 2.4048`$, $`\alpha_2\approx 5.5201`$, $`\alpha_3\approx 8.6537`$, … are the positive zeros of $`J_0`$.
 
 ### The error
 
 By the orthogonality of the basis, the norm of the error follows from the coefficients:
 
-```math
-\begin{aligned}
-\lVert f-S_N\rVert_{L^2(-\pi,\pi)}^2&=\lVert f\rVert_{L^2(-\pi,\pi)}^2-\pi\Bigl(\frac{a_0^2}{2}+\sum_{n=1}^{N}\bigl(a_n^2+b_n^2\bigr)\Bigr)\\[4pt]
-\lVert f-S_N\rVert_{L^2(-1,1)}^2&=\lVert f\rVert_{L^2(-1,1)}^2-\sum_{n=0}^{N}\frac{2\,c_n^2}{2n+1}\\[4pt]
-\lVert f-S_N\rVert_{L^2_x(0,1)}^2&=\lVert f\rVert_{L^2_x(0,1)}^2-\sum_{n=1}^{N}\frac{J_1(\alpha_n)^2}{2}\,c_n^2
-\end{aligned}
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/error-dark.svg">
+    <img src=".github/formulas/error-light.svg" alt="Fourier: ‖f − S_N‖² = ‖f‖² − π (a_0²/2 + Σ_{n=1}^{N} (a_n² + b_n²)) in L²(−π,π). Fourier–Legendre: ‖f − S_N‖² = ‖f‖² − Σ_{n=0}^{N} 2c_n²/(2n+1) in L²(−1,1). Fourier–Bessel: ‖f − S_N‖² = ‖f‖² − Σ_{n=1}^{N} (J_1(α_n)²/2) c_n² in L²_x(0,1).">
+  </picture>
+</p>
 
 These identities give Freya the norm of the error for every $`N`$ without integrating $`\bigl(f(x)-S_N(x)\bigr)^2`$ again.
 
@@ -248,7 +260,7 @@ test/                  tests (Vitest)
 
 ## LaTeX without MathJax in the browser
 
-At build time, the plugin [`tex/plugin-tex.ts`](tex/plugin-tex.ts) runs every formula through MathJax 4 with the New Computer Modern font and keeps each glyph only once; formulas and plot labels reuse the glyphs with `<use>`. The numbers that change with $`N`$ or $`f_s`$ are composed in the browser from the glyphs of the digits, the decimal point or comma, and the minus sign. Each formula with a sine is rendered twice, since Portuguese writes it as sen. The whole site transfers about 130 KB compressed, fonts included, and depends on no outside service. Body text uses the same family as LaTeX, Computer Modern.
+At build time, the plugin [`tex/plugin-tex.ts`](tex/plugin-tex.ts) runs every formula through MathJax 4 with the New Computer Modern font and keeps each glyph only once; formulas and plot labels reuse the glyphs with `<use>`. The numbers that change with $`N`$ or $`f_s`$ are composed in the browser from the glyphs of the digits, the decimal point or comma, and the minus sign. Each formula with a sine is rendered twice, since Portuguese writes it as sen. The display formulas of this README come from the same MathJax and font, through [`tex/formulas-readme.mjs`](tex/formulas-readme.mjs), so they look the same on every system. The whole site transfers about 130 KB compressed, fonts included, and depends on no outside service. Body text uses the same family as LaTeX, Computer Modern.
 
 ## Run it locally
 
@@ -259,6 +271,7 @@ npm install
 npm run dev      # local server that reloads on every change
 npm test         # tests
 npm run build    # type check, then the site in dist/
+npm run readme:formulas   # the display formulas of this README, as SVG images
 ```
 
 The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs the tests and the build on every pull request and, on every push to `main`, publishes the site on GitHub Pages.
