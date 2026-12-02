@@ -1,0 +1,49 @@
+name: Report a problem
+description: Something in Freya doesn't work or looks wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for letting us know. The more detail you give, the easier it is to reproduce the problem.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Tell us what you saw and what you expected to see.
+    validations:
+      required: true
+  - type: input
+    id: address
+    attributes:
+      label: Page address
+      description: The address ends with the name of the example.
+      placeholder: https://humbertogimenesmacedo.github.io/Freya/#legendre-degrau
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Computer
+        - Tablet
+        - Phone
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: Safari on iPad, iPadOS 18
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The steps that lead to the problem.
+      placeholder: |
+        1. Choose Fourier–Bessel and the step.
+        2. Take N to 40.
+        3. ...
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Drag the image here, if you have one.

@@ -1,0 +1,41 @@
+name: Suggest an example or an improvement
+description: A new function for the series, a new series or a feature for teaching.
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What you suggest
+      options:
+        - A new example
+        - A new series
+        - A new feature
+    validations:
+      required: true
+  - type: dropdown
+    id: series
+    attributes:
+      label: Series
+      options:
+        - Fourier
+        - Fourier–Legendre
+        - Fourier–Bessel
+        - Other
+  - type: textarea
+    id: function
+    attributes:
+      label: Function
+      description: For a new example, the piecewise function and its interval. LaTeX is fine.
+      placeholder: f(x) = |x|,  -1 < x < 1
+  - type: textarea
+    id: coefficients
+    attributes:
+      label: Exact coefficients
+      description: If you know the closed form of the coefficients, it goes into Freya's tests.
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What it is for
+      description: What the suggestion shows or teaches, or which problem it solves.
+    validations:
+      required: true
