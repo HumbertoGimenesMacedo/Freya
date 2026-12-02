@@ -24,7 +24,7 @@ Fourier, Fourier–Legendre e Fourier–Bessel, e o teorema da amostragem, no na
 
 <br>
 
-Freya is an educational web app that shows the partial sums of generalized Fourier series converging to a function, one term at a time: the trigonometric Fourier series on $`(-\pi,\pi)`$, the Fourier–Legendre series on $`(-1,1)`$ and the Fourier–Bessel series on $`(0,1)`$ with weight $`x`$. It draws $`f(x)`$, the partial sum $`S_N(x)`$ and, at the click of a checkbox, the error $`f(x)-S_N(x)`$, with its $`L^2`$ norm. For the Fourier series it also shows the one-sided and two-sided spectra, in magnitude and phase. For the other two series it shows the coefficients. A 3D view lays every term out in its own plane, behind the partial sum, like a waterfall plot; it turns under the pointer, and seen from the side its stems are the spectrum. A second tab, Sampling, follows the authors' abstract at the XL CNMAC, in its notation: a 10 Hz cosine sampled at a rate $`f_s`$ chosen on a slider, its reconstruction by the interpolation formula, and the spectrum of the sampled signal, where the copies $`G(f-nf_s)`$ enter the band $`\lvert f\rvert<f_s/2`$ below the Nyquist rate $`2W`$ (aliasing). The formulas live in a panel that opens beside the plots on wide screens and slides over them on phones; hovering a formula highlights on the plot what it describes. All the mathematics on screen is LaTeX, rendered when the site is built. The interface is in Portuguese and in English, with a PT | EN switch at the top.
+Freya is an educational web app that shows the partial sums of generalized Fourier series converging to a function, one term at a time: the trigonometric Fourier series on $`(-\pi,\pi)`$, the Fourier–Legendre series on $`(-1,1)`$ and the Fourier–Bessel series on $`(0,1)`$ with weight $`x`$. It draws $`f(x)`$, the partial sum $`S_N(x)`$ and, at the click of a checkbox, the error $`f(x)-S_N(x)`$, with its $`L^2`$ norm. For the Fourier series it also shows the one-sided and two-sided spectra, in magnitude and phase. For the other two series it shows the coefficients. A 3D view lays every term out in its own plane, behind the partial sum, like a waterfall plot; it turns under the pointer, zooms with the mouse wheel or a pinch, and seen from the side its stems are the spectrum. A second tab, Sampling, follows the authors' abstract at the XL CNMAC, in its notation: a 10 Hz cosine sampled at a rate $`f_s`$ chosen on a slider, its reconstruction by the interpolation formula, and the spectrum of the sampled signal, where the copies $`G(f-nf_s)`$ enter the band $`\lvert f\rvert<f_s/2`$ below the Nyquist rate $`2W`$ (aliasing). The formulas live in a panel that opens beside the plots on wide screens and slides over them on phones; hovering a formula highlights on the plot what it describes. All the mathematics on screen is LaTeX, rendered when the site is built. The interface is in Portuguese and in English, with a PT | EN switch at the top.
 
 Freya began as a MATLAB tool, described in *Freya: An educational MATLAB GUI-based tool for generalized Fourier series* (Research, Society and Development, 2023, [doi:10.33448/rsd-v12i2.40312](https://doi.org/10.33448/rsd-v12i2.40312)). This version runs in any modern browser and is released under the MIT licence. See [Como citar](#como-citar) for the reference.
 
@@ -34,7 +34,7 @@ Freya began as a MATLAB tool, described in *Freya: An educational MATLAB GUI-bas
 
 - Escolher a série e um dos quatro exemplos de cada uma, mover $`N`$ de 0 a 60 ou tocar a animação, que soma um termo de cada vez.
 - Ligar, na caixa da legenda, a curva do erro $`f(x)-S_N(x)`$, em laranja. Ao lado, a legenda mostra a norma do erro no espaço da série, em notação científica.
-- Passar à vista 3D, em que cada termo da soma fica no seu plano, atrás de $`S_N(x)`$, com uma haste por termo na parede. Arrastar no gráfico gira a cena, e os botões **Em cascata** e **De lado** levam a dois ângulos prontos.
+- Passar à vista 3D, em que cada termo da soma fica no seu plano, atrás de $`S_N(x)`$, com uma haste por termo na parede. Arrastar no gráfico gira a cena, a roda do mouse ou a pinça ampliam, e os botões **Em cascata** e **De lado** levam a dois ângulos prontos.
 - No espectro da série de Fourier, alternar entre o unilateral ($`A_n`$, $`\varphi_n`$) e o bilateral ($`\lvert c_n\rvert`$, $`\arg c_n`$), entre módulo e fase e entre as escalas linear e logarítmica. Nas outras duas séries, o gráfico de baixo mostra os coeficientes $`c_n`$.
 - Tocar ou arrastar no espectro para escolher $`N`$. No teclado, as setas <kbd>←</kbd> e <kbd>→</kbd> mudam $`N`$ quando o controle está em foco.
 - Abrir, no botão **Fórmulas**, as fórmulas da função, da soma parcial, dos coeficientes e do erro, com as expressões exatas dos coeficientes de cada exemplo. Na tela larga, o painel abre ao lado dos gráficos e a escolha fica guardada; no celular e no tablet em pé, ele desliza por cima da página. As pastilhas do alto levam a cada seção e marcam a que está à vista. Com o mouse sobre uma fórmula, ou com um toque nela, o gráfico destaca o que ela descreve: $`f(x)`$, a soma parcial, o erro ou o espectro.
@@ -46,7 +46,7 @@ Os gráficos ocupam a largura toda e se rearranjam com a tela: no notebook, em q
 
 | Série | Intervalo | Base | Exemplos |
 | --- | --- | --- | --- |
-| Fourier | $`(-\pi,\pi)`$ | $`1,\ \cos(nx),\ \sin(nx)`$ | onda quadrada, dente de serra, onda triangular, pulso |
+| Fourier | $`(-\pi,\pi)`$ | $`1,\ \cos(nx),\ \operatorname{sen}(nx)`$ | onda quadrada, dente de serra, onda triangular, pulso |
 | Fourier–Legendre | $`(-1,1)`$ | $`P_n(x)`$ | degrau, reta, valor absoluto, pulso |
 | Fourier–Bessel | $`(0,1)`$ | $`J_0(\alpha_n x)`$ | constante, $`1-x^2`$, degrau, $`x^2`$ |
 
@@ -83,9 +83,13 @@ Os gráficos ocupam a largura toda e se rearranjam com a tela: no notebook, em q
   <img src=".github/imagens/freya-3d-claro.gif" alt="A vista 3D da onda quadrada com N = 9: o espectro se recolhe e o gráfico gira do plano para a cascata dos termos, com uma haste por termo na parede; depois a cena gira com o arraste, é vista de lado, quando sobram só as hastes do espectro, e volta ao plano.">
 </picture>
 
-Cada termo da soma fica no seu plano, enfileirado pelo índice $`n`$: $`A_n\cos(nx+\varphi_n)`$ na série de Fourier, $`c_n\,P_n(x)`$ na de Fourier–Legendre e $`c_n\,J_0(\alpha_n x)`$ na de Fourier–Bessel. Na frente fica a soma parcial $`S_N(x)`$. Cada termo é só a sua curva, sobre a linha do zero do seu plano, sem parede atrás; as do fundo saem mais finas e mais claras. A haste de cada termo, na parede da direita, tem a sua amplitude. De lado, a 90°, as curvas somem e ficam só as hastes: o espectro.
+Cada termo da soma fica no seu plano, enfileirado pelo índice $`n`$: $`A_n\cos(nx+\varphi_n)`$ na série de Fourier, $`c_n\,P_n(x)`$ na de Fourier–Legendre e $`c_n\,J_0(\alpha_n x)`$ na de Fourier–Bessel. Na frente fica a soma parcial $`S_N(x)`$. Cada termo é só a sua curva, sem parede atrás; as do fundo saem mais finas e mais claras. A caixa **Grade** mostra também a linha do zero de cada plano; sem ela, que é o começo, a cascata fica mais limpa, e o plano de um termo nulo fica vazio, como no espectro. A haste de cada termo, na parede da direita, tem a sua amplitude. De lado, a 90°, as curvas somem e ficam só as hastes: o espectro.
 
-A cena gira como se estivesse na mão: arrastar para a direita leva a frente para a direita, e arrastar para baixo traz o topo para a frente. Enquanto o dedo arrasta, a escala fica parada; ao soltar, o quadro se ajusta ao novo ângulo. As setas do teclado também giram a cena, e <kbd>Home</kbd> volta à cascata. A passagem do plano para o 3D é uma rotação contínua: com a câmera de frente, o 3D coincide com o gráfico plano. Com a tela deitada, o espectro se recolhe no 3D, e o gráfico ganha a altura.
+A cena gira como se estivesse na mão: arrastar para a direita leva a frente para a direita, e arrastar para baixo traz o topo para a frente. Enquanto o dedo arrasta, a escala fica parada; ao soltar, o quadro se ajusta ao novo ângulo. As setas do teclado também giram a cena, e <kbd>Home</kbd> volta à cascata.
+
+A roda do mouse amplia e reduz em torno do ponteiro, até seis vezes, e na tela de toque a pinça faz o mesmo e move a cena junto com os dedos. Com a cena ampliada, Shift + arrastar (ou arrastar com o botão direito) a move. O passeio para na borda da caixa, e a cena nunca sai da vista. Dois cliques, ou dois toques, ampliam onde caíram e, de novo, voltam ao enquadramento, como o botão ao lado dos de zoom. Com zoom, o quadro fica parado ao girar e ao mudar $`N`$, para a parte ampliada não fugir; os ângulos prontos e a volta ao 2D desfazem o zoom aos poucos. No teclado, <kbd>+</kbd> e <kbd>−</kbd> ampliam e reduzem, <kbd>0</kbd> volta ao enquadramento e Shift + setas move a cena. Numa janela pequena, em que a página rola, a roda continua rolando a página, e é Ctrl + roda que amplia: o gráfico não prende a rolagem.
+
+A passagem do plano para o 3D é uma rotação contínua: com a câmera de frente, o 3D coincide com o gráfico plano. Com a tela deitada, o espectro se recolhe no 3D, e o gráfico ganha a altura.
 
 ## Amostragem
 
@@ -121,11 +125,11 @@ Em cada série, $`f`$ é aproximada pela soma parcial $`S_N`$ na base ortogonal 
 ### Fourier, em $`L^2(-\pi,\pi)`$
 
 ```math
-S_N(x)=\frac{a_0}{2}+\sum_{n=1}^{N}\bigl(a_n\cos(nx)+b_n\sin(nx)\bigr)=\sum_{n=-N}^{N}c_n\,e^{inx}
+S_N(x)=\frac{a_0}{2}+\sum_{n=1}^{N}\bigl(a_n\cos(nx)+b_n\operatorname{sen}(nx)\bigr)=\sum_{n=-N}^{N}c_n\,e^{inx}
 ```
 
 ```math
-a_n=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\cos(nx)\,dx,\qquad b_n=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\sin(nx)\,dx
+a_n=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\cos(nx)\,dx,\qquad b_n=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\operatorname{sen}(nx)\,dx
 ```
 
 ```math

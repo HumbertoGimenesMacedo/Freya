@@ -6,7 +6,7 @@
 // projeção ortográfica, e enquadrada no retângulo do gráfico por uma só escala, sem distorcer. Com p = 0 a caixa
 // é o próprio gráfico em 2D, sem profundidade e sem giro, e a troca de vista vira uma rotação contínua.
 import { somaEm, type Amostra } from "../modelo/amostragem";
-import { faixaDaCena, opacidadeDe, type Cena } from "./cena";
+import { faixaDaCena, opacidadeDe, type Cena, type Cobertura } from "./cena";
 import { poe, rotulo, texNum, type RotuloTex } from "./tex";
 import type { Cores, Geometria, Tela } from "./tela";
 
@@ -31,6 +31,13 @@ const poucoMovimento = matchMedia("(prefers-reduced-motion: reduce)");
 /** Escala e centro da cena na tela. */
 interface Enquadramento { readonly s: number; readonly cx: number; readonly cy: number }
 
+/** Retângulo em que a cena se enquadra (centro e tamanho, em px): o do gráfico, menos a faixa dos números de n. */
+export interface Retangulo { readonly cx: number; readonly cy: number; readonly w: number; readonly h: number }
+export function retanguloDaCena(g: Geometria, p: number): Retangulo {
+  const w = g.pw - MARGEM_N * p;
+  return { cx: g.x0 + w / 2, cy: g.y0 + g.ph / 2, w, h: g.ph };
+}
+
 /** Ponto (X, D, Z) da caixa na tela: x = ax X + ad D + c1 e y = bx X + bd D + bz Z + c2. */
 interface Projecao { readonly ax: number; readonly ad: number; readonly c1: number; readonly bx: number; readonly bd: number; readonly bz: number; readonly c2: number }
 
@@ -38,6 +45,9 @@ export class Vista3D {
   private s = new Float32Array(1);
   private s2 = new Float32Array(1);
   private ajuste: Enquadramento | null = null;
+  /** Contorno da caixa no ângulo atual, nas coordenadas do enquadramento (u para a direita, v para cima). */
+  private contorno = { umin: -1, umax: 1, vmin: -1, vmax: 1 };
+  private cobre: Cobertura = { l: -0.5, r: 0.5, t: -0.5, b: 0.5 };
   private medida = ""; // tamanho da tela no último enquadramento
   private t = 0;
 
@@ -68,7 +78,10 @@ export class Vista3D {
 
     // atrás do plano da frente, nada passa da maior amplitude: o enquadramento não conta o ar acima dos termos
     const mexendo = this.enquadra(g, p, congela, A, B, P, Xp, Math.min(B, Zd(folga)), ca, sa, ce, se);
-    const { s, cx, cy } = this.ajuste!;
+    // o zoom do usuário vale por cima do enquadramento, em torno do centro do retângulo; na troca de vista, some com p
+    const zm = c.tresD.zoom, z = 1 + (zm.z - 1) * p, ret = retanguloDaCena(g, p), aj = this.ajuste!, s = aj.s * z, ct = this.contorno;
+    this.cobre = { l: (aj.cx + aj.s * ct.umin - ret.cx) / ret.w, r: (aj.cx + aj.s * ct.umax - ret.cx) / ret.w, t: (aj.cy - aj.s * ct.vmax - ret.cy) / ret.h, b: (aj.cy - aj.s * ct.vmin - ret.cy) / ret.h };
+    const cx = ret.cx + z * (aj.cx - ret.cx) + zm.u * p * ret.w, cy = ret.cy + z * (aj.cy - ret.cy) + zm.v * p * ret.h;
     const pr: Projecao = { ax: s * ca, ad: s * sa, c1: cx, bx: s * sa * se, bd: -s * ca * se, bz: -s * ce, c2: cy };
     const tx = (X: number, D: number) => pr.ax * X + pr.ad * D + pr.c1;
     const ty = (X: number, D: number, Z: number) => pr.bx * X + pr.bd * D + pr.bz * Z + pr.c2;
@@ -114,8 +127,8 @@ export class Vista3D {
             if (i === i1) break;
           }
         } else { curva.moveTo(tx(-A, D), ty(-A, D, Z0)); curva.lineTo(tx(A, D), ty(A, D, Z0)); }
-        if (temZero) {
-          ctx.globalAlpha = 0.55 * alfa;
+        if (temZero && c.tresD.grade > 0.01) {
+          ctx.globalAlpha = 0.55 * alfa * c.tresD.grade;
           ctx.strokeStyle = cores.eixo;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -262,6 +275,11 @@ export class Vista3D {
     return mexendo;
   }
 
+  /** Onde a caixa está sem zoom, em frações do retângulo: o zoom não a deixa sair da vista. */
+  cobertura(): Cobertura {
+    return this.cobre;
+  }
+
   /**
    * Escala e centro que cabem a cena girada no retângulo livre do gráfico (com p = 0, o próprio gráfico em 2D). A
    * cena é a caixa, mas atrás do plano da frente só até a altura Zt, a da maior amplitude: o contorno não depende
@@ -280,9 +298,9 @@ export class Vista3D {
       const u = X * ca + D * sa, v = Z * ce + (D * ca - X * sa) * se;
       umin = Math.min(umin, u); umax = Math.max(umax, u); vmin = Math.min(vmin, v); vmax = Math.max(vmax, v);
     }
-    const L = g.x0, R = g.x0 + g.pw - MARGEM_N * p, Tp = g.y0, Bp = g.y0 + g.ph;
-    const s = Math.min((R - L) / (umax - umin), (Bp - Tp) / (vmax - vmin));
-    const alvo: Enquadramento = { s, cx: (L + R) / 2 - (s * (umin + umax)) / 2, cy: (Tp + Bp) / 2 + (s * (vmin + vmax)) / 2 };
+    this.contorno = { umin, umax, vmin, vmax };
+    const r = retanguloDaCena(g, p), s = Math.min(r.w / (umax - umin), r.h / (vmax - vmin));
+    const alvo: Enquadramento = { s, cx: r.cx - (s * (umin + umax)) / 2, cy: r.cy + (s * (vmin + vmax)) / 2 };
     const medida = `${g.W}x${g.H}`, agora = performance.now(), dt = Math.min(0.05, Math.max(0, (agora - this.t) / 1000));
     this.t = agora;
     const atual = this.ajuste;

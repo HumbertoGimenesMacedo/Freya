@@ -24,8 +24,12 @@ export class Painel {
   readonly exemplos = $<HTMLElement>("exemplos");
   readonly periodos = $<HTMLElement>("periodos");
   readonly mostraErro = $<HTMLInputElement>("mostra-erro");
+  readonly grade3d = $<HTMLInputElement>("grade-3d");
   readonly vista = $<HTMLElement>("vista");
   readonly angulos = $<HTMLElement>("angulos");
+  readonly zoom = $<HTMLElement>("zoom");
+  private readonly aviso = $<HTMLElement>("aviso-zoom");
+  private tempoAviso = 0;
   readonly controlesEspectro = $<HTMLElement>("controles-espectro");
   readonly tela1 = $<HTMLElement>("tela1");
   readonly tela2 = $<HTMLElement>("tela2");
@@ -113,6 +117,28 @@ export class Painel {
     const escala = this.controlesEspectro.querySelector<HTMLElement>("[data-grupo=escala]");
     const inativa = familia === "fourier" && m.grandeza === "fase";
     if (escala) { escala.toggleAttribute("data-inativo", inativa); for (const b of escala.querySelectorAll("button")) b.disabled = inativa; }
+  }
+
+  /**
+   * Botões do zoom da vista 3D: sem zoom, não há o que reduzir nem enquadrar; no máximo, não há o que ampliar. Com a
+   * cena ampliada, os rótulos ficam presos à tela, como as curvas.
+   */
+  escreveZoom(podeReduzir: boolean, podeAmpliar: boolean, ampliada: boolean): void {
+    for (const b of this.zoom.querySelectorAll<HTMLButtonElement>("button[data-zoom]")) {
+      const off = b.dataset.zoom === "mais" ? !podeAmpliar : !podeReduzir;
+      if (b.disabled !== off) {
+        if (off && document.activeElement === b) this.tela1.focus({ preventScroll: true }); // o foco não se perde
+        b.disabled = off;
+      }
+    }
+    this.tela1.classList.toggle("ampliada", ampliada);
+  }
+
+  /** Lembra, por um instante, que numa página que rola o zoom da roda pede Ctrl. */
+  avisaZoom(): void {
+    this.aviso.classList.add("visivel");
+    clearTimeout(this.tempoAviso);
+    this.tempoAviso = window.setTimeout(() => this.aviso.classList.remove("visivel"), 1600);
   }
 
   /** Ângulo pronto escolhido na vista 3D; null depois de girar à mão. */

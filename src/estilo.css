@@ -124,8 +124,29 @@ input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;bac
 .giro-dentro{min-height:0;overflow:hidden}
 .giro-linha{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:4px 6px 2px 58px}
 .giro .dica{margin:0;padding:0}
-.principal .tela.giratoria{cursor:grab;touch-action:none}
+.principal .tela.giratoria{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .principal .tela.giratoria:active{cursor:grabbing}
+.principal .tela.giratoria.movendo{cursor:move}
+/* com a cena ampliada, os rótulos param na borda da tela, como as curvas */
+.tela.ampliada svg.rotulos{overflow:hidden}
+.zoom button{padding:0 7px}
+.zoom svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.zoom button:disabled{opacity:.35}
+/* caixa de liga e desliga, como a do erro na legenda, para as linhas do zero dos planos */
+.alterna{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 4px;font-size:14.5px;color:var(--suave);cursor:pointer;-webkit-user-select:none;user-select:none;transition:color .2s}
+.alterna:hover{color:var(--tinta)}
+.alterna input{position:absolute;left:0;top:50%;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.alterna .caixa svg{stroke:var(--tinta)}
+.alterna input:checked+.caixa{border-color:var(--suave)}
+.alterna input:checked+.caixa svg{opacity:1}
+.alterna input:focus-visible+.caixa{outline:2.5px solid var(--soma);outline-offset:2px}
+/* a dica fala do mouse ou dos dedos, conforme o aparelho */
+@media (pointer:coarse){.so-fino{display:none}}
+@media (pointer:fine){.so-toque{display:none}}
+/* numa página que rola, a roda sozinha rola a página: o aviso lembra do Ctrl */
+.aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:9px 16px;border-radius:10px;background:rgb(16 24 40/.82);color:#fff;font-size:15.5px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
+.aviso.visivel{opacity:1}
+@media (prefers-color-scheme:dark){.aviso{background:rgb(232 235 240/.92);color:#11151b}}
 /* com a tela deitada, no 3D o espectro se recolhe aos poucos, e o gráfico principal ganha a altura */
 .espectro{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s ease,opacity .3s ease}
 .espectro.recolhido{grid-template-rows:0fr;opacity:0}

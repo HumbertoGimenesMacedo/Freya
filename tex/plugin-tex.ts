@@ -4,6 +4,8 @@
 // - No index.html, <tex>…</tex> (em linha) e <texd>…</texd> (em destaque) viram <svg>.
 // - Os blocos <div class="troca" data-troca="f|c"></div> recebem as fórmulas de cada exemplo.
 // - <!--DEFS--> vira um <svg> oculto com cada glifo definido uma única vez; os demais o reutilizam com <use>.
+// - Em português o seno se escreve sen: a fórmula com \sin sai duas vezes, com sen em <span lang="pt"> e com sin
+//   em <span lang="en">, e a página mostra a da sua língua.
 // - O módulo virtual "virtual:freya-tex" entrega ao programa os rótulos dos gráficos e os glifos avulsos.
 import { createRequire } from "node:module";
 import type { Plugin } from "vite";
@@ -21,6 +23,9 @@ interface MathJaxNo {
 interface Desenho { interno: string; vb: number[]; va: string; w: string; h: string }
 
 const escapa = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const TEM_SENO = /\\sin(?![a-zA-Z])/, SENO = /\\sin(?![a-zA-Z])/g;
+/** A fórmula em português: sen no lugar de sin. */
+export const emPortugues = (tex: string): string => tex.replace(SENO, "\\operatorname{sen}");
 
 export function latexPreRenderizado(): Plugin {
   let mj: Promise<MathJaxNo> | undefined;
@@ -65,6 +70,13 @@ export function latexPreRenderizado(): Plugin {
   const emLinha = (r: Desenho, tex: string, classe: string) =>
     `<svg class="${classe}" width="${r.w}ex" height="${r.h}ex" viewBox="${r.vb.join(" ")}" style="vertical-align:${r.va}ex" role="img" aria-label="${escapa(tex)}">${r.interno}</svg>`;
 
+  /** A fórmula em SVG; com seno, uma em cada língua. */
+  async function nasDuasLinguas(tex: string, destaque: boolean): Promise<string> {
+    const classe = destaque ? "texd" : "tex", svg = async (t: string) => emLinha(await desenha(t, destaque), t, classe);
+    if (!TEM_SENO.test(tex)) return svg(tex);
+    return `<span lang="pt">${await svg(emPortugues(tex))}</span><span lang="en">${await svg(tex)}</span>`;
+  }
+
   function jsonRotulos(): Promise<string> {
     return (rotulos ??= (async () => {
       const R: { r: Record<string, unknown>; g: Record<string, unknown> } = { r: {}, g: {} };
@@ -86,13 +98,13 @@ export function latexPreRenderizado(): Plugin {
         await jsonRotulos(); // os glifos dos rótulos entram primeiro, para as definições saírem completas
         for (const qual of ["f", "c"] as const) {
           let blocos = "";
-          for (const [id, e] of Object.entries(TEX_EXEMPLOS)) blocos += `<div class="eq" data-ex="${id}">${emLinha(await desenha(e[qual], true), e[qual], "texd")}</div>`;
+          for (const [id, e] of Object.entries(TEX_EXEMPLOS)) blocos += `<div class="eq" data-ex="${id}">${await nasDuasLinguas(e[qual], true)}</div>`;
           html = html.replace(`<div class="troca" data-troca="${qual}"></div>`, () => `<div class="troca" data-troca="${qual}">${blocos}</div>`);
         }
         let saida = "", pos = 0;
         for (const m of html.matchAll(/<texd>([\s\S]*?)<\/texd>|<tex>([\s\S]*?)<\/tex>/g)) {
           const destaque = m[1] !== undefined, tex = (m[1] ?? m[2]).trim();
-          saida += html.slice(pos, m.index) + emLinha(await desenha(tex, destaque), tex, destaque ? "texd" : "tex");
+          saida += html.slice(pos, m.index) + (await nasDuasLinguas(tex, destaque));
           pos = (m.index ?? 0) + m[0].length;
         }
         html = saida + html.slice(pos);

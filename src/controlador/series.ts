@@ -3,12 +3,14 @@
 import { amostrar, type Amostra } from "../modelo/amostragem";
 import { EXEMPLOS, exemploPorId, expansaoDe, maiorDiferenca, type Exemplo } from "../modelo/exemplos";
 import { FAMILIAS, NMAX, type Expansao, type Familia, type IdFamilia } from "../modelo/expansao";
-import type { Cena, Destaque, ModoEspectro, Periodos, Vista } from "../visao/cena";
+import type { Cena, Destaque, ModoEspectro, Periodos, Vista, Zoom } from "../visao/cena";
 import type { Espectro } from "../visao/espectro";
 import type { GraficoPrincipal } from "../visao/grafico";
 import type { Painel } from "../visao/painel";
 import { leCores, type Cores } from "../visao/tela";
 import { aproxima, duracaoDoTermo, persegueDestaque, ritmo, suave } from "./animacao";
+import { Gestos3D } from "./gestos3d";
+import { amplia, desloca, mesmoZoom, persegueZoom, prende, SEM_ZOOM, semZoom, ZOOM_MAX } from "./zoom";
 
 const PI = Math.PI;
 const DURACAO_TROCA = 520; // ms, troca de exemplo ou de períodos
@@ -26,6 +28,15 @@ const deitada = matchMedia("(orientation: landscape)");
 
 interface Troca { t0: number; dur: number; p: number; fim: boolean }
 
+const CHAVE_GRADE = "freya:grade-3d";
+/** Sem as linhas, a cascata fica mais limpa: elas só aparecem se o usuário pediu na última visita. */
+function leGrade(): boolean {
+  try { return localStorage.getItem(CHAVE_GRADE) === "sim"; } catch { return false; }
+}
+function guardaGrade(sim: boolean): void {
+  try { localStorage.setItem(CHAVE_GRADE, sim ? "sim" : "nao"); } catch { /* sem armazenamento: vale só nesta visita */ }
+}
+
 export class ControladorSeries {
   private ativo = false;
   // o que o usuário escolheu
@@ -35,6 +46,9 @@ export class ControladorSeries {
   private tocando = false;
   private modo: ModoEspectro = { lado: "uni", grandeza: "modulo", escala: "log" };
   private mostraErro = false;
+  /** Linhas do zero dos planos do 3D: a escolha (guardada para a próxima visita) e a opacidade, que a persegue. */
+  private grade = leGrade();
+  private alfaGrade = this.grade ? 1 : 0;
   private vista: Vista = "2d";
   private azAlvo = AZ0;
   private elAlvo = EL0;
@@ -51,6 +65,9 @@ export class ControladorSeries {
   private trocaPer: (Troca & { de: [number, number]; para: [number, number]; deP: Periodos }) | null = null;
   private toque: { k: number; t0: number; dur: number } | null = null;
   private arrastando = false;
+  /** Zoom da vista 3D: o pedido e o desenhado, que o persegue. */
+  private zoomAlvo: Zoom = SEM_ZOOM;
+  private zoom: Zoom = SEM_ZOOM;
   /** O bloco de fórmula sob o mouse e o destaque desenhado, que o persegue. */
   private destaqueAlvo: string | null = null;
   private destaque: Destaque = { qual: null, p: 0 };
@@ -100,6 +117,8 @@ export class ControladorSeries {
     this.alfaErro = this.mostraErro ? 1 : 0;
     this.az = this.azAlvo;
     this.el = this.elAlvo;
+    this.zoom = this.zoomAlvo = SEM_ZOOM;
+    this.escreveZoom();
     this.destaque = { qual: null, p: 0 };
   }
 
@@ -113,6 +132,8 @@ export class ControladorSeries {
     p.exemplos.addEventListener("click", (ev) => { const id = botao(ev, "ex"); if (id) this.vaiPara(id); });
     p.periodos.addEventListener("click", (ev) => { const per = botao(ev, "per"); if (per) this.aplicaPeriodos(per === "3" ? 3 : 1); });
     p.mostraErro.addEventListener("change", () => { this.mostraErro = p.mostraErro.checked; this.pede(); });
+    p.grade3d.checked = this.grade;
+    p.grade3d.addEventListener("change", () => { this.grade = p.grade3d.checked; guardaGrade(this.grade); this.pede(); });
     p.vista.addEventListener("click", (ev) => { const v = botao(ev, "vista"); if (v === "2d" || v === "3d") this.aplicaVista(v); });
     this.ligaGiro();
     deitada.addEventListener("change", () => this.painel.escreveVista(this.vista, this.vista === "3d" && deitada.matches));
@@ -157,11 +178,12 @@ export class ControladorSeries {
   /**
    * Na vista 3D, arrastar no gráfico gira a cena como se ela estivesse na mão: para a direita, a frente vai para a
    * direita; para baixo, o topo vem para a frente. O giro acompanha o dedo sem atraso, e arrastar a largura do
-   * gráfico gira cerca de 140°. As setas do teclado giram do mesmo jeito; Home volta à cascata.
+   * gráfico gira cerca de 140°. A roda e a pinça ampliam, e Shift + arrastar ou dois dedos movem a cena ampliada
+   * (controlador/gestos3d.ts). No teclado, as setas giram, Shift + setas movem, + e − ampliam e reduzem, 0 volta ao
+   * enquadramento e Home, à cascata.
    */
   private ligaGiro(): void {
     const el = this.principal.tela.el;
-    let giro: { id: number; x: number; y: number } | null = null;
     const gira = (daz: number, del: number, direto: boolean) => {
       this.azAlvo = limita(this.azAlvo + daz, 0, AZ_MAX);
       this.elAlvo = limita(this.elAlvo + del, 0, EL_MAX);
@@ -169,48 +191,81 @@ export class ControladorSeries {
       this.painel.escreveAngulo(null);
       this.pede();
     };
-    const solta = () => {
-      if (!giro) return;
-      giro = null;
-      this.arrastando = false;
-      this.sujo = true;
-      this.pede(); // o enquadramento caminha para o novo ângulo
-    };
-    const volta = () => this.vaiAoAngulo("cascata");
+    new Gestos3D(el, () => this.principal.retangulo3D(), {
+      ativa: () => this.ativo && this.vista === "3d",
+      gira: (daz, del) => gira(daz, del, true),
+      amplia: (fator, qx, qy, direto) => this.amplia(fator, qx, qy, direto),
+      desloca: (du, dv) => this.mudaZoom(desloca(this.zoom, du, dv, this.principal.cobertura3D()), true),
+      alterna: (qx, qy) => this.mudaZoom(semZoom(this.zoomAlvo) ? amplia(this.zoom, 2.5 / this.zoom.z, qx, qy, this.principal.cobertura3D()) : SEM_ZOOM, false),
+      comeca: () => { this.arrastando = true; },
+      solta: () => {
+        this.arrastando = false;
+        this.sujo = true;
+        this.pede(); // sem zoom, o enquadramento caminha para o novo ângulo
+      },
+      avisa: () => this.painel.avisaZoom(),
+    });
     this.painel.angulos.addEventListener("click", (ev) => {
       const a = (ev.target as Element).closest<HTMLElement>("button[data-angulo]")?.dataset.angulo;
       if (a === "cascata" || a === "lado") this.vaiAoAngulo(a);
     });
-    el.addEventListener("pointerdown", (ev) => {
-      if (this.vista !== "3d" || ev.button > 0 || giro) return;
-      giro = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
-      this.arrastando = true;
-      el.setPointerCapture(ev.pointerId);
+    this.painel.zoom.addEventListener("click", (ev) => {
+      const z = (ev.target as Element).closest<HTMLElement>("button[data-zoom]")?.dataset.zoom;
+      if (z === "mais") this.amplia(1.5, 0, 0, false);
+      else if (z === "menos") this.amplia(1 / 1.5, 0, 0, false);
+      else if (z === "tudo") this.mudaZoom(SEM_ZOOM, false);
     });
-    el.addEventListener("pointermove", (ev) => {
-      if (!giro || ev.pointerId !== giro.id) return;
-      const g = this.principal.geometria();
-      gira((-2.4 * (ev.clientX - giro.x)) / Math.max(g.pw, 240), (1.8 * (ev.clientY - giro.y)) / Math.max(g.ph, 200), true);
-      giro.x = ev.clientX;
-      giro.y = ev.clientY;
-    });
-    for (const tipo of ["pointerup", "pointercancel", "lostpointercapture"] as const) el.addEventListener(tipo, (ev) => { if (giro?.id === ev.pointerId) solta(); });
     el.addEventListener("keydown", (ev) => {
-      if (this.vista !== "3d") return;
+      if (this.vista !== "3d" || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       const passos: Record<string, [number, number]> = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] };
-      const d = passos[ev.key];
-      if (d) { ev.preventDefault(); gira(d[0], d[1], false); } else if (ev.key === "Home") { ev.preventDefault(); volta(); }
+      const d = passos[ev.key], teclas: Record<string, () => void> = {
+        "+": () => this.amplia(1.25, 0, 0, false), "=": () => this.amplia(1.25, 0, 0, false),
+        "-": () => this.amplia(0.8, 0, 0, false), "_": () => this.amplia(0.8, 0, 0, false),
+        "0": () => this.mudaZoom(SEM_ZOOM, false), Home: () => this.vaiAoAngulo("cascata"),
+      };
+      if (d && ev.shiftKey) this.mudaZoom(desloca(this.zoomAlvo, -d[0] / 2, d[1] * 0.6, this.principal.cobertura3D()), false); // como arrastar com Shift
+      else if (d) gira(d[0], d[1], false);
+      else if (teclas[ev.key]) teclas[ev.key]();
+      else return;
+      ev.preventDefault();
     });
   }
 
+  /**
+   * Zoom por fator em torno do ponto (qx, qy) do retângulo. O ponto fica parado em relação ao que está desenhado
+   * agora, e o fator se acumula sobre o pedido: vários giros rápidos da roda somam, sem o ponto escorregar.
+   */
+  private amplia(fator: number, qx: number, qy: number, direto: boolean): void {
+    const z = Math.min(ZOOM_MAX, Math.max(1, (direto ? this.zoom.z : this.zoomAlvo.z) * fator));
+    this.mudaZoom(amplia(this.zoom, z / this.zoom.z, qx, qy, this.principal.cobertura3D()), direto);
+  }
+
+  /** Pede um zoom; direto: desenha já (dedos e arraste), senão o desenho o persegue. */
+  private mudaZoom(z: Zoom, direto: boolean): void {
+    if (this.vista !== "3d") return;
+    this.zoomAlvo = z;
+    if (direto || poucoMovimento.matches) this.zoom = z;
+    this.escreveZoom();
+    this.sujo = true;
+    this.pede();
+  }
+
+  private escreveZoom(): void {
+    const z = this.zoomAlvo.z;
+    this.painel.escreveZoom(!semZoom(this.zoomAlvo), z < ZOOM_MAX - 1e-6, !semZoom(this.zoom) || !semZoom(this.zoomAlvo));
+  }
+
+  /** Vai a um ângulo pronto, aos poucos; o zoom volta ao enquadramento, que acompanha o novo ângulo. */
   private vaiAoAngulo(a: Angulo): void {
     [this.azAlvo, this.elAlvo] = ANGULOS[a];
     this.painel.escreveAngulo(a);
+    this.mudaZoom(SEM_ZOOM, false);
     this.pede();
   }
 
   private aplicaVista(v: Vista): void {
     if (v === this.vista) return;
+    if (v === "2d") this.mudaZoom(SEM_ZOOM, false); // o zoom some junto com a rotação para o plano
     this.vista = v;
     const para = v === "3d" ? 1 : 0;
     this.trocaVista = poucoMovimento.matches ? null : { de: this.p3, para, t0: performance.now(), dur: DURACAO_VISTA, p: 0, fim: false };
@@ -354,7 +409,8 @@ export class ControladorSeries {
       anterior: this.trocaEx ? { amostra: this.trocaEx.amostra, expansao: this.trocaEx.expansao, p: this.trocaEx.p } : null,
       periodos: this.periodos, periodosAntes: this.trocaPer ? { periodos: this.trocaPer.deP, p: this.trocaPer.p } : null,
       xlo: this.xlo, xhi: this.xhi, nu: this.nu, alfaErro: this.alfaErro, modo: this.modo,
-      tresD: { p: this.p3, azimute: this.az, elevacao: this.el, congela: this.arrastando },
+      // com zoom, o enquadramento fica parado: girar ou mudar N não mexe na parte ampliada
+      tresD: { p: this.p3, azimute: this.az, elevacao: this.el, congela: this.arrastando || !semZoom(this.zoomAlvo), zoom: this.zoom, grade: this.alfaGrade },
       destaque: this.destaque,
     };
   }
@@ -412,6 +468,18 @@ export class ControladorSeries {
       this.p3 = fim ? para : de + (para - de) * p;
       if (fim) { this.trocaVista = null; this.refaz = true; }
     }
+    // girar com zoom muda o contorno da caixa: o deslocamento se ajusta para ela não sair da vista
+    if (!semZoom(this.zoom) || !semZoom(this.zoomAlvo)) {
+      const k = this.principal.cobertura3D(), a = prende(this.zoomAlvo, k), b = prende(this.zoom, k);
+      if (!mesmoZoom(a, this.zoomAlvo)) this.zoomAlvo = a;
+      if (!mesmoZoom(b, this.zoom)) { this.zoom = b; this.sujo = true; }
+    }
+    // o zoom do 3D persegue o pedido (nos dedos e no arraste, ele já está lá)
+    if (!mesmoZoom(this.zoom, this.zoomAlvo)) {
+      this.zoom = persegueZoom(this.zoom, this.zoomAlvo, dt, reduz ? 0 : 0.08);
+      if (mesmoZoom(this.zoom, this.zoomAlvo)) this.escreveZoom();
+      this.sujo = vivo = true;
+    }
     // a câmera do 3D vai aos poucos até um ângulo pronto (no arraste, ela já está lá)
     if (this.az !== this.azAlvo || this.el !== this.elAlvo) {
       this.az = aproxima(this.az, this.azAlvo, dt, reduz ? 0 : 0.09, 0.0005);
@@ -421,6 +489,9 @@ export class ControladorSeries {
     if (this.trocaEx?.fim) { this.trocaEx = null; this.refaz = true; }
     if (this.trocaPer?.fim) { [this.xlo, this.xhi] = this.trocaPer.para; this.trocaPer = null; this.refaz = true; }
     // a curva do erro aparece e some aos poucos com a caixa da legenda
+    // as linhas do zero dos planos aparecem e somem aos poucos
+    const alvoGrade = this.grade ? 1 : 0;
+    if (this.alfaGrade !== alvoGrade) { this.alfaGrade = aproxima(this.alfaGrade, alvoGrade, dt, reduz ? 0 : 0.1, 0.01); this.sujo = vivo = true; }
     const alvoErro = this.mostraErro ? 1 : 0;
     if (this.alfaErro !== alvoErro) {
       this.alfaErro = aproxima(this.alfaErro, alvoErro, dt, reduz ? 0 : 0.1, 0.01);

@@ -1,8 +1,8 @@
 // Gráfico principal: f(x) em grafite, S_N(x) em azul e, se a caixa da legenda estiver marcada, o erro f(x) − S_N(x) em laranja.
 import { somaEm, type Amostra } from "../modelo/amostragem";
-import { faixaDaCena, opacidadeDe, type Cena } from "./cena";
+import { faixaDaCena, opacidadeDe, type Cena, type Cobertura } from "./cena";
 import { MARCAS_X, marcasY } from "./eixos";
-import { Vista3D, type Conjunto, type Marca } from "./grafico3d";
+import { retanguloDaCena, Vista3D, type Conjunto, type Marca, type Retangulo } from "./grafico3d";
 import { poe, rotulo } from "./tex";
 import { geometria, Tela, type Cores, type Geometria } from "./tela";
 
@@ -26,6 +26,16 @@ export class GraficoPrincipal {
 
   geometria(): Geometria {
     return geometria(this.tela, 10, this.tela.W < 560 ? 42 : 48);
+  }
+
+  /** O retângulo em que a cena 3D se enquadra e em torno de cujo centro o zoom amplia. */
+  retangulo3D(): Retangulo {
+    return retanguloDaCena(this.geometria(), 1);
+  }
+
+  /** Onde a caixa do 3D está, sem zoom, em frações daquele retângulo. */
+  cobertura3D(): Cobertura {
+    return this.vista3d.cobertura();
   }
 
   private marcasY(c: Cena, g: Geometria): Conjunto {
