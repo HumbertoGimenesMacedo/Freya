@@ -1,15 +1,15 @@
 cff-version: 1.2.0
-message: "Se você usar a Freya, cite o artigo abaixo."
+message: "If you use Freya, please cite the paper below."
 type: software
-title: "Freya: séries de Fourier generalizadas, um termo de cada vez"
+title: "Freya: generalized Fourier series, one term at a time"
 abstract: >-
-  Aplicativo web educacional, em português e em inglês, que mostra, termo a
-  termo, as somas parciais das séries de Fourier, Fourier–Legendre e
-  Fourier–Bessel, com a norma do erro no espaço de cada série e o espectro dos
-  coeficientes. Uma segunda aba trata do teorema da amostragem, da taxa de
-  Nyquist e do aliasing, na notação do resumo indicado em references. Esta
-  versão, para o navegador, sucede a ferramenta em MATLAB descrita no artigo
-  indicado em preferred-citation.
+  Educational web app, in English and Portuguese, that shows the partial sums
+  of the Fourier, Fourier–Legendre and Fourier–Bessel series one term at a
+  time, with the norm of the error in the space of each series and the
+  spectrum of the coefficients. A second tab covers the sampling theorem, the
+  Nyquist rate and aliasing, in the notation of the abstract listed under
+  references. This browser version succeeds the MATLAB tool described in the
+  paper given as the preferred citation.
 authors:
   - family-names: Macedo
     given-names: Humberto Gimenes

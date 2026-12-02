@@ -2,7 +2,7 @@
   "name": "freya",
   "version": "2.0.0",
   "private": true,
-  "description": "Freya: séries de Fourier generalizadas, um termo de cada vez, no navegador",
+  "description": "Freya: generalized Fourier series, one term at a time, in the browser",
   "license": "MIT",
   "author": "Humberto Gimenes Macedo",
   "homepage": "https://humbertogimenesmacedo.github.io/Freya/",
@@ -15,7 +15,7 @@
     "fourier-legendre",
     "fourier-bessel",
     "series",
-    "educacao-matematica",
+    "mathematics-education",
     "latex"
   ],
   "type": "module",
@@ -24,7 +24,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "tipos": "tsc --noEmit"
+    "tipos": "tsc --noEmit",
+    "readme:formulas": "node tex/formulas-readme.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",

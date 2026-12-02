@@ -1,60 +1,66 @@
-# Como contribuir com a Freya
+# Contributing to Freya
 
-Obrigado pelo interesse. Este guia mostra como relatar um problema, sugerir um exemplo e mexer no código.
+Thank you for your interest. This guide shows how to report a problem, suggest an example and work on the code.
 
-## Relatar um problema ou sugerir um exemplo
+## Report a problem or suggest an example
 
-Use os [formulários das issues](https://github.com/HumbertoGimenesMacedo/Freya/issues/new/choose):
+Use the [issue forms](https://github.com/HumbertoGimenesMacedo/Freya/issues/new/choose):
 
-- **Relatar um problema**, para algo que não funciona ou aparece errado.
-- **Sugerir um exemplo ou uma melhoria**, para uma função nova, uma série nova ou um recurso para a aula.
+- **Report a problem**, for something that doesn't work or looks wrong.
+- **Suggest an example or an improvement**, for a new function, a new series or a feature for teaching.
 
-Quando o problema estiver num exemplo, cole o endereço da página: ele termina com o nome do exemplo, como `#legendre-degrau`.
+When the problem is in an example, paste the page address: it ends with the name of the example, such as `#legendre-degrau`.
 
-## Rodar no computador
+## Run it locally
 
-É preciso ter o Node.js 22.12 ou mais novo.
+You need [Node.js](https://nodejs.org/) 22.12 or newer.
 
 ```sh
 npm install
-npm run dev      # servidor local em http://localhost:5173, que recarrega a cada alteração
-npm test         # testes (Vitest)
-npm run build    # verificação de tipos e site pronto em dist/
+npm run dev      # local server at http://localhost:5173 that reloads on every change
+npm test         # tests (Vitest)
+npm run build    # type check, then the site in dist/
 ```
 
-## Organização
+## Code layout
 
-O código segue o padrão modelo, visão e controlador, descrito no [README](../README.md#organização-modelo-visão-e-controlador):
+The code follows the model–view–controller pattern described in the [README](../README.md#architecture-model-view-and-controller):
 
-- `src/modelo/` só faz contas. Não importa nada da visão nem do controlador.
-- `src/visao/` só desenha o que recebe na cena.
-- `src/controlador/` guarda o estado, trata os gestos e conduz a animação.
+- `src/modelo/` (model) only computes. It imports nothing from the view or the controller.
+- `src/visao/` (view) only draws what it receives in the scene.
+- `src/controlador/` (controller) holds the state, handles the gestures and runs the animation.
 
-Os nomes e os comentários do código estão em português.
+Names and comments in the code are in Portuguese.
 
-## Acrescentar um exemplo
+## Add an example
 
-1. Em `src/modelo/exemplos.ts`, acrescente à lista da série um objeto com:
-   - `id`, que também é o endereço do exemplo (`#id`);
-   - `nome`, o texto do botão;
-   - `icone`, o desenho do botão, num quadro de 28 × 16;
-   - `trechos`, a função por trechos no intervalo da série;
-   - `exato`, a fórmula exata dos coeficientes.
-2. Em `src/modelo/exemplos-tex.ts`, escreva em LaTeX a função (`f`) e os coeficientes (`c`).
-3. Rode `npm test`. Os testes comparam os coeficientes calculados por quadratura com a fórmula exata até $`n=60`$.
-4. Confira o exemplo com `npm run dev` no computador e, se puder, num celular.
+1. In `src/modelo/exemplos.ts`, add an object to the list of the series, with:
+   - `id`, which is also the address of the example (`#id`);
+   - `nome` and `nomeEn`, the button text in Portuguese and in English;
+   - `icone`, the button icon, drawn in a 28 × 16 box;
+   - `trechos`, the piecewise function on the interval of the series;
+   - `exato`, the exact formula of the coefficients.
+2. In `src/modelo/exemplos-tex.ts`, write the function (`f`) and the coefficients (`c`) in LaTeX.
+3. Run `npm test`. The tests compare the coefficients computed by quadrature with the exact formula up to $`n=60`$.
+4. Check the example with `npm run dev` on a computer and, if you can, on a phone.
 
 ## LaTeX
 
-Todo texto matemático da página é LaTeX, pré-renderizado na compilação pelo plugin `tex/plugin-tex.ts`:
+All the mathematical text on the page is LaTeX, rendered at build time by the plugin `tex/plugin-tex.ts`:
 
-- no `index.html`, `<tex>…</tex>` para fórmulas em linha e `<texd>…</texd>` para fórmulas em destaque;
-- nos gráficos e nas leituras, os rótulos ficam em `tex/rotulos.ts`.
+- in `index.html`, `<tex>…</tex>` for inline formulas and `<texd>…</texd>` for display formulas;
+- in the plots and readouts, the labels live in `tex/rotulos.ts`.
 
-A compilação para com erro se uma fórmula tiver erro de LaTeX.
+The build stops with an error if a formula has a LaTeX error. Write sines as `\sin`: the plugin renders them as sen on the Portuguese page.
+
+The display formulas of the README are SVG images, typeset with the same MathJax and font. To change one, edit it in `tex/formulas-readme.mjs` and run `npm run readme:formulas`, which writes the light and dark versions to `.github/formulas/`. Inline math in the README stays as GitHub math; GitHub rejects some macros, such as `\operatorname`.
+
+## Text in two languages
+
+Page text comes in pairs, `<span lang="pt">…</span><span lang="en">…</span>`, and the page shows the one in its language. Accessible labels use `data-aria-pt` and `data-aria-en`, and tooltips `data-title-pt` and `data-title-en`. Text written by the program lives in `src/visao/idioma.ts`.
 
 ## Pull requests
 
-- Abra o pull request contra o `main`. O fluxo de testes roda os testes e a compilação em cada pull request.
-- Descreva o que mudou e, se a mudança aparecer na tela, junte uma captura.
-- Mantenha um assunto por pull request.
+- Open the pull request against `main`. The workflow runs the tests and the build on every pull request.
+- Describe what changed and, if the change shows on screen, attach a screenshot.
+- Keep one topic per pull request.

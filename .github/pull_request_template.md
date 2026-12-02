@@ -1,9 +1,9 @@
-## O que muda
+## What changes
 
-<!-- Descreva a mudança e, se ela aparecer na tela, junte uma captura. -->
+<!-- Describe the change and, if it shows on screen, attach a screenshot. -->
 
-## Conferência
+## Checks
 
-- [ ] `npm test` passa
-- [ ] `npm run build` passa
-- [ ] Olhei a página no computador e num celular (ou na largura de um celular)
+- [ ] `npm test` passes
+- [ ] `npm run build` passes
+- [ ] I looked at the page on a computer and on a phone (or at a phone's width)
