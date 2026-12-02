@@ -3,11 +3,13 @@ message: "Se você usar a Freya, cite o artigo abaixo."
 type: software
 title: "Freya: séries de Fourier generalizadas, um termo de cada vez"
 abstract: >-
-  Aplicativo web educacional que mostra, termo a termo, as somas parciais das
-  séries de Fourier, Fourier–Legendre e Fourier–Bessel, com a norma do erro no
-  espaço de cada série e o espectro dos coeficientes. Esta versão, para o
-  navegador, sucede a ferramenta em MATLAB descrita no artigo indicado em
-  preferred-citation.
+  Aplicativo web educacional, em português e em inglês, que mostra, termo a
+  termo, as somas parciais das séries de Fourier, Fourier–Legendre e
+  Fourier–Bessel, com a norma do erro no espaço de cada série e o espectro dos
+  coeficientes. Uma segunda aba trata do teorema da amostragem, da taxa de
+  Nyquist e do aliasing, na notação do resumo indicado em references. Esta
+  versão, para o navegador, sucede a ferramenta em MATLAB descrita no artigo
+  indicado em preferred-citation.
 authors:
   - family-names: Macedo
     given-names: Humberto Gimenes
@@ -24,6 +26,9 @@ keywords:
   - Legendre polynomials
   - Bessel functions
   - Sturm–Liouville problems
+  - sampling theorem
+  - Nyquist rate
+  - aliasing
   - mathematics education
 preferred-citation:
   type: article
@@ -51,3 +56,25 @@ preferred-citation:
   doi: "10.33448/rsd-v12i2.40312"
   url: "https://rsdjournal.org/index.php/rsd/article/view/40312"
   license: CC-BY-4.0
+references:
+  - type: conference-paper
+    title: "Teorema da amostragem na reconstrução de sinais de tempo contínuo"
+    authors:
+      - family-names: Macedo
+        given-names: Humberto Gimenes
+        orcid: "https://orcid.org/0000-0002-0858-6283"
+      - family-names: Oliveira
+        given-names: Virginia Klausner
+        name-particle: de
+        orcid: "https://orcid.org/0000-0003-0250-5574"
+      - family-names: Gomes
+        given-names: Anna Karina Fontes
+        orcid: "https://orcid.org/0000-0001-9016-150X"
+    collection-title: "Proceeding Series of the Brazilian Society of Computational and Applied Mathematics"
+    conference:
+      name: "XL Congresso Nacional de Matemática Aplicada e Computacional (CNMAC)"
+    volume: 8
+    issue: 1
+    start: "010304"
+    year: 2021
+    url: "https://proceedings.sbmac.org.br/sbmac/article/view/133934"

@@ -4,7 +4,7 @@
 
 **Séries de Fourier generalizadas, um termo de cada vez.**
 
-Fourier, Fourier–Legendre e Fourier–Bessel no navegador do computador, do tablet ou do celular, sem instalar nada.
+Fourier, Fourier–Legendre e Fourier–Bessel, e o teorema da amostragem, no navegador do computador, do tablet ou do celular, sem instalar nada. Em português e em inglês.
 
 [![Testes e publicação](https://github.com/HumbertoGimenesMacedo/Freya/actions/workflows/pages.yml/badge.svg)](https://github.com/HumbertoGimenesMacedo/Freya/actions/workflows/pages.yml)
 [![Artigo: DOI 10.33448/rsd-v12i2.40312](https://img.shields.io/badge/artigo-10.33448%2Frsd--v12i2.40312-1f4fbf)](https://doi.org/10.33448/rsd-v12i2.40312)
@@ -24,7 +24,7 @@ Fourier, Fourier–Legendre e Fourier–Bessel no navegador do computador, do ta
 
 <br>
 
-Freya is an educational web app that shows the partial sums of generalized Fourier series converging to a function, one term at a time: the trigonometric Fourier series on $`(-\pi,\pi)`$, the Fourier–Legendre series on $`(-1,1)`$ and the Fourier–Bessel series on $`(0,1)`$ with weight $`x`$. It draws $`f(x)`$, the partial sum $`S_N(x)`$ and, at the click of a checkbox, the error $`f(x)-S_N(x)`$, with its $`L^2`$ norm. For the Fourier series it also shows the one-sided and two-sided spectra, in magnitude and phase. For the other two series it shows the coefficients. A 3D view lays every term out in its own plane, behind the partial sum, like a waterfall plot; it turns under the pointer, and seen from the side its stems are the spectrum. The formulas live in a panel that opens beside the plots on wide screens and slides over them on phones. All the mathematics on screen is LaTeX, rendered when the site is built. The interface is in Portuguese.
+Freya is an educational web app that shows the partial sums of generalized Fourier series converging to a function, one term at a time: the trigonometric Fourier series on $`(-\pi,\pi)`$, the Fourier–Legendre series on $`(-1,1)`$ and the Fourier–Bessel series on $`(0,1)`$ with weight $`x`$. It draws $`f(x)`$, the partial sum $`S_N(x)`$ and, at the click of a checkbox, the error $`f(x)-S_N(x)`$, with its $`L^2`$ norm. For the Fourier series it also shows the one-sided and two-sided spectra, in magnitude and phase. For the other two series it shows the coefficients. A 3D view lays every term out in its own plane, behind the partial sum, like a waterfall plot; it turns under the pointer, and seen from the side its stems are the spectrum. A second tab, Sampling, follows the authors' abstract at the XL CNMAC, in its notation: a 10 Hz cosine sampled at a rate $`f_s`$ chosen on a slider, its reconstruction by the interpolation formula, and the spectrum of the sampled signal, where the copies $`G(f-nf_s)`$ enter the band $`\lvert f\rvert<f_s/2`$ below the Nyquist rate $`2W`$ (aliasing). The formulas live in a panel that opens beside the plots on wide screens and slides over them on phones; hovering a formula highlights on the plot what it describes. All the mathematics on screen is LaTeX, rendered when the site is built. The interface is in Portuguese and in English, with a PT | EN switch at the top.
 
 Freya began as a MATLAB tool, described in *Freya: An educational MATLAB GUI-based tool for generalized Fourier series* (Research, Society and Development, 2023, [doi:10.33448/rsd-v12i2.40312](https://doi.org/10.33448/rsd-v12i2.40312)). This version runs in any modern browser and is released under the MIT licence. See [Como citar](#como-citar) for the reference.
 
@@ -33,12 +33,14 @@ Freya began as a MATLAB tool, described in *Freya: An educational MATLAB GUI-bas
 ## O que dá para fazer
 
 - Escolher a série e um dos quatro exemplos de cada uma, mover $`N`$ de 0 a 60 ou tocar a animação, que soma um termo de cada vez.
-- Ligar, na caixa da legenda, a curva do erro $`f(x)-S_N(x)`$, em laranja. Ao lado, a legenda mostra a norma do erro no espaço da série.
+- Ligar, na caixa da legenda, a curva do erro $`f(x)-S_N(x)`$, em laranja. Ao lado, a legenda mostra a norma do erro no espaço da série, em notação científica.
 - Passar à vista 3D, em que cada termo da soma fica no seu plano, atrás de $`S_N(x)`$, com uma haste por termo na parede. Arrastar no gráfico gira a cena, e os botões **Em cascata** e **De lado** levam a dois ângulos prontos.
 - No espectro da série de Fourier, alternar entre o unilateral ($`A_n`$, $`\varphi_n`$) e o bilateral ($`\lvert c_n\rvert`$, $`\arg c_n`$), entre módulo e fase e entre as escalas linear e logarítmica. Nas outras duas séries, o gráfico de baixo mostra os coeficientes $`c_n`$.
 - Tocar ou arrastar no espectro para escolher $`N`$. No teclado, as setas <kbd>←</kbd> e <kbd>→</kbd> mudam $`N`$ quando o controle está em foco.
-- Abrir, no botão **Fórmulas**, as fórmulas da função, da soma parcial, dos coeficientes e do erro, com as expressões exatas dos coeficientes de cada exemplo. Na tela larga, o painel abre ao lado dos gráficos e a escolha fica guardada; no celular e no tablet em pé, ele desliza por cima da página.
-- Enviar o endereço de um exemplo: cada um tem o seu, como [`#legendre-degrau`](https://humbertogimenesmacedo.github.io/Freya/#legendre-degrau) ou [`#bessel-degrau`](https://humbertogimenesmacedo.github.io/Freya/#bessel-degrau).
+- Abrir, no botão **Fórmulas**, as fórmulas da função, da soma parcial, dos coeficientes e do erro, com as expressões exatas dos coeficientes de cada exemplo. Na tela larga, o painel abre ao lado dos gráficos e a escolha fica guardada; no celular e no tablet em pé, ele desliza por cima da página. As pastilhas do alto levam a cada seção e marcam a que está à vista. Com o mouse sobre uma fórmula, ou com um toque nela, o gráfico destaca o que ela descreve: $`f(x)`$, a soma parcial, o erro ou o espectro.
+- Passar à aba **Amostragem**, sobre o teorema da amostragem, a taxa de Nyquist e o *aliasing* (veja [Amostragem](#amostragem)).
+- Trocar a língua da página na chave **PT | EN** do topo. A escolha fica guardada, e os números acompanham a língua: vírgula decimal em português, ponto em inglês.
+- Enviar o endereço de um exemplo: cada um tem o seu, como [`#legendre-degrau`](https://humbertogimenesmacedo.github.io/Freya/#legendre-degrau) ou [`#bessel-degrau`](https://humbertogimenesmacedo.github.io/Freya/#bessel-degrau). A aba da amostragem fica em [`#amostragem`](https://humbertogimenesmacedo.github.io/Freya/#amostragem).
 
 Os gráficos ocupam a largura toda e se rearranjam com a tela: no notebook, em que falta altura, o espectro vai para uma coluna à direita. O modo escuro acompanha o do aparelho, e todo o texto matemático, inclusive os números dos eixos, é LaTeX.
 
@@ -84,6 +86,33 @@ Os gráficos ocupam a largura toda e se rearranjam com a tela: no notebook, em q
 Cada termo da soma fica no seu plano, enfileirado pelo índice $`n`$: $`A_n\cos(nx+\varphi_n)`$ na série de Fourier, $`c_n\,P_n(x)`$ na de Fourier–Legendre e $`c_n\,J_0(\alpha_n x)`$ na de Fourier–Bessel. Na frente fica a soma parcial $`S_N(x)`$. Cada termo é só a sua curva, sobre a linha do zero do seu plano, sem parede atrás; as do fundo saem mais finas e mais claras. A haste de cada termo, na parede da direita, tem a sua amplitude. De lado, a 90°, as curvas somem e ficam só as hastes: o espectro.
 
 A cena gira como se estivesse na mão: arrastar para a direita leva a frente para a direita, e arrastar para baixo traz o topo para a frente. Enquanto o dedo arrasta, a escala fica parada; ao soltar, o quadro se ajusta ao novo ângulo. As setas do teclado também giram a cena, e <kbd>Home</kbd> volta à cascata. A passagem do plano para o 3D é uma rotação contínua: com a câmera de frente, o 3D coincide com o gráfico plano. Com a tela deitada, o espectro se recolhe no 3D, e o gráfico ganha a altura.
+
+## Amostragem
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/imagens/amostragem-escuro.gif">
+  <img src=".github/imagens/amostragem-claro.gif" alt="A aba da amostragem nas três taxas do resumo. Com f_s = 4W e com f_s = 2W, a soma da fórmula de interpolação, em azul, devolve o cosseno g(t), e no espectro as cópias ficam fora da faixa |f| < f_s/2. Com f_s = 3W/2, duas cópias entram na faixa, em laranja, e a soma, também em laranja, devolve um cosseno de 5 Hz.">
+</picture>
+
+A aba **Amostragem** segue o resumo apresentado no XL CNMAC[^cnmac], na sua notação. O sinal é o cosseno $`g(t)=\cos(2\pi Wt)`$, com $`W=10`$ Hz, limitado em banda: $`G(f)=0`$ para $`\lvert f\rvert>W`$. Com período de amostragem $`T_s`$ e taxa $`f_s=1/T_s`$, o sinal amostrado guarda só os valores $`g(nT_s)`$, e o seu espectro repete $`G(f)`$ a cada $`f_s`$:
+
+```math
+G_\delta(f)=f_s\sum_{n=-\infty}^{\infty}G(f-nf_s)
+```
+
+As cópias não se sobrepõem quando $`f_s>2W`$, a taxa de Nyquist. Então a cópia $`n=0`$ é a única na faixa $`\lvert f\rvert<f_s/2`$, e a fórmula de interpolação devolve o sinal:
+
+```math
+g(t)=\sum_{n=-\infty}^{\infty}g(nT_s)\operatorname{sinc}\Bigl(\frac{t}{T_s}-n\Bigr),\qquad \operatorname{sinc}(\theta)=\frac{\operatorname{sen}(\pi\theta)}{\pi\theta}
+```
+
+Abaixo da taxa de Nyquist, cópias com $`n\ne 0`$ caem na faixa, e a mesma soma devolve um cosseno mais lento: é o *aliasing*.
+
+- Mover $`f_s`$ de 5 a 50 Hz na faixa, ou tocar a varredura, que desce até 5 Hz.
+- Ir, nos botões do topo, às taxas que o resumo compara: $`f_s=4W`$, em que a soma devolve $`g(t)`$; $`f_s=2W`$, a própria taxa de Nyquist; e $`f_s=3W/2`$, em que a soma devolve $`\cos(2\pi\cdot 5\,t)`$.
+- Ler, no gráfico de baixo, os impulsos de $`T_s\,G_\delta(f)`$: os de $`G(f)`$ em grafite, os das cópias em azul e, em laranja, as cópias que entram na faixa. A legenda diz de que lado da taxa de Nyquist está $`f_s`$, e a frase embaixo, o que a soma devolve.
+
+No painel das fórmulas, a aba tem as equações (1) a (6) do resumo, com os mesmos números.
 
 ## As três séries
 
@@ -160,19 +189,20 @@ Pela ortogonalidade da base, a norma do erro sai dos coeficientes:
 - **Funções de Bessel.** $`J_0`$ e $`J_1`$ vêm da biblioteca [stdlib](https://github.com/stdlib-js/stdlib). Os zeros $`\alpha_n`$ saem do método de Newton, a partir da aproximação assintótica de McMahon[^mcmahon].
 - **Somas parciais.** Acumuladas, $`S_N=S_{N-1}+(\text{termo }N)`$, numa malha uniforme que contém os pontos de quebra de $`f`$, com cerca de 1,25 ponto por pixel. Nas transições, o termo seguinte entra multiplicado por um fator que vai de 0 a 1.
 - **Erro.** Pelas identidades da seção anterior, com a soma compensada de Kahan[^kahan], que evita perder algarismos quando $`\lVert f-S_N\rVert`$ fica muito menor que $`\lVert f\rVert`$.
-- **Conferência.** Os testes comparam os coeficientes calculados com as fórmulas exatas de cada exemplo, conferidas com o SymPy e o mpmath: até $`n=60`$, a diferença fica abaixo de $`10^{-12}`$. Também comparam a norma do erro com a integral direta de $`\bigl(f(x)-S_N(x)\bigr)^2`$ e os zeros de $`J_0`$ com os valores do mpmath, com diferença menor que $`10^{-11}`$. Verificam ainda a ortogonalidade das bases, o fenômeno de Gibbs (cerca de 9% do salto) e a convergência para a média dos limites laterais nos saltos.
+- **Interpolação.** A soma da fórmula de interpolação é cortada a 400 amostras de cada lado da janela de 0 a 0,5 s. Como $`\operatorname{sen}(\pi(x-n))=(-1)^n\operatorname{sen}(\pi x)`$, com $`x=t/T_s`$, cada instante custa um seno só. O erro do corte fica em milésimos; só junto da taxa de Nyquist, onde a série converge devagar, ele chega perto de 1%.
+- **Conferência.** Os testes comparam os coeficientes calculados com as fórmulas exatas de cada exemplo, conferidas com o SymPy e o mpmath: até $`n=60`$, a diferença fica abaixo de $`10^{-12}`$. Também comparam a norma do erro com a integral direta de $`\bigl(f(x)-S_N(x)\bigr)^2`$ e os zeros de $`J_0`$ com os valores do mpmath, com diferença menor que $`10^{-11}`$. Verificam ainda a ortogonalidade das bases, o fenômeno de Gibbs (cerca de 9% do salto) e a convergência para a média dos limites laterais nos saltos. Na amostragem, conferem que a interpolação devolve $`g(t)`$ acima da taxa de Nyquist, as próprias amostras nos instantes $`nT_s`$ e, com $`f_s=3W/2`$, o cosseno $`\cos(2\pi\cdot 5\,t)`$.
 
 ## Organização: modelo, visão e controlador
 
 ```mermaid
 flowchart TD
     gesto(["toque, arraste ou teclado"]) --> C["controlador/<br/>estado e animação"]
-    C -->|"exemplo e N"| M["modelo/<br/>coeficientes, somas parciais,<br/>erro e espectros"]
+    C -->|"exemplo e N; taxa f_s"| M["modelo/<br/>coeficientes, somas parciais,<br/>erro, espectros e interpolação"]
     M -->|"expansão e amostra"| C
-    C -->|"cena de cada quadro"| V["visao/<br/>gráfico, espectro e painel"]
+    C -->|"cena de cada quadro"| V["visao/<br/>gráficos, espectros e painéis"]
 ```
 
-O modelo não sabe nada da tela: recebe uma função por trechos e devolve números. A visão desenha o que recebe e não decide nada; para ler a cena, usa funções puras do modelo, como as dos espectros. O controlador guarda o estado (série, exemplo, $`N`$, modo do espectro), conduz a animação e pede ao modelo só o que falta.
+O modelo não sabe nada da tela: recebe uma função por trechos, ou uma taxa de amostragem, e devolve números. A visão desenha o que recebe e não decide nada; para ler a cena, usa funções puras do modelo, como as dos espectros. Os controladores guardam o estado (série, exemplo, $`N`$, modo do espectro; na outra aba, $`f_s`$), conduzem a animação e pedem ao modelo só o que falta. A aba aberta vem do endereço, e a língua, a chave do topo e o destaque das fórmulas chegam aos controladores das abas como eventos da página.
 
 <details>
 <summary>Arquivos</summary>
@@ -189,17 +219,28 @@ src/
     amostragem.ts      f(x) e S_N(x) na malha do gráfico, para todo N
     exemplos.ts        as funções dos exemplos e os coeficientes exatos
     exemplos-tex.ts    as fórmulas de cada exemplo em LaTeX
+    nyquist.ts         o teorema da amostragem: amostras, interpolação, cópias do espectro
   visao/             desenho, sem decidir nada
-    cena.ts            o que o controlador entrega a cada quadro
+    cena.ts            o que o controlador das séries entrega a cada quadro
+    cena-amostragem.ts o mesmo, na aba da amostragem
     tela.ts            canvas para as curvas e SVG para os rótulos em LaTeX
     grafico.ts         f(x), S_N(x) e a curva do erro
     grafico3d.ts       a vista 3D: um plano por termo e as hastes das amplitudes
     espectro.ts        espectro e coeficientes, um traço por termo
+    grafico-amostras.ts g(t), as amostras e a soma da interpolação
+    espectro-amostrado.ts os impulsos de T_s G_δ(f) e a faixa |f| < f_s/2
     eixos.ts           marcas dos eixos
-    painel.ts          leituras, controles e o painel das fórmulas
+    painel.ts          leituras e controles das séries
+    painel-amostragem.ts leituras e controles da amostragem
+    pagina.ts          as abas, o painel das fórmulas e o seu sumário
+    idioma.ts          português ou inglês: rótulos acessíveis e textos do programa
     tex.ts             rótulos em LaTeX e números compostos com os glifos do TeX
   controlador/       gestos, estado e animação
-    controlador.ts
+    series.ts          a aba das séries
+    amostragem.ts      a aba da amostragem
+    abas.ts            qual aba abrir, pelo endereço
+    notas.ts           o painel das fórmulas, o sumário e o destaque
+    idioma.ts          a chave PT | EN
     animacao.ts        funções de tempo, testadas à parte
 tex/                 plugin do Vite que pré-renderiza o LaTeX na compilação
 test/                testes (Vitest)
@@ -209,7 +250,7 @@ test/                testes (Vitest)
 
 ## LaTeX sem MathJax no navegador
 
-Na compilação, o plugin [`tex/plugin-tex.ts`](tex/plugin-tex.ts) passa cada fórmula pelo MathJax 4, com a fonte New Computer Modern, e guarda cada glifo uma única vez. As fórmulas e os rótulos dos gráficos reutilizam os glifos com `<use>`. Os números que mudam com $`N`$ são compostos no navegador com os glifos dos algarismos, da vírgula e do sinal de menos. Assim, o site inteiro transfere cerca de 100 KB comprimidos e não depende de nenhum serviço externo. O texto comum usa a mesma família do LaTeX, a Computer Modern.
+Na compilação, o plugin [`tex/plugin-tex.ts`](tex/plugin-tex.ts) passa cada fórmula pelo MathJax 4, com a fonte New Computer Modern, e guarda cada glifo uma única vez. As fórmulas e os rótulos dos gráficos reutilizam os glifos com `<use>`. Os números que mudam com $`N`$ ou com $`f_s`$ são compostos no navegador com os glifos dos algarismos, da vírgula ou do ponto decimal e do sinal de menos. Assim, o site inteiro transfere cerca de 100 KB comprimidos e não depende de nenhum serviço externo. O texto comum usa a mesma família do LaTeX, a Computer Modern.
 
 ## Rodar no computador
 
@@ -247,8 +288,12 @@ A Freya nasceu como uma ferramenta em MATLAB, apresentada neste artigo:
 }
 ```
 
+A aba da amostragem segue este resumo:
+
+> MACEDO, H. G.; OLIVEIRA, V. K. de; GOMES, A. K. F. Teorema da amostragem na reconstrução de sinais de tempo contínuo. **Proceeding Series of the Brazilian Society of Computational and Applied Mathematics**, v. 8, n. 1, 010304, 2021. Trabalho apresentado no XL CNMAC. Disponível em: [proceedings.sbmac.org.br/sbmac/article/view/133934](https://proceedings.sbmac.org.br/sbmac/article/view/133934).
+
 > [!TIP]
-> O botão **Cite this repository**, na coluna da direita desta página, dá a mesma referência em APA e em BibTeX. Ela vem do arquivo [`CITATION.cff`](CITATION.cff).
+> O botão **Cite this repository**, na coluna da direita desta página, dá a mesma referência em APA e em BibTeX. Ela vem do arquivo [`CITATION.cff`](CITATION.cff), que traz também o resumo da amostragem entre as referências.
 
 ## A versão em MATLAB
 
@@ -257,7 +302,6 @@ A Freya nasceu como uma ferramenta em MATLAB, apresentada neste artigo:
 
 ## Próximos passos
 
-- Aba de amostragem: o teorema da amostragem, a frequência de Nyquist e o *aliasing*, a partir do resumo apresentado no XL CNMAC[^cnmac].
 - Função digitada pelo usuário, por trechos, com a quadratura adaptativa de Gauss–Kronrod.
 
 ## Contribuir
