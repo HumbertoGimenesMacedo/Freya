@@ -245,8 +245,10 @@ src/
     abas.ts            qual aba abrir, pelo endereço
     notas.ts           o painel das fórmulas, o sumário e o destaque
     idioma.ts          a chave PT | EN
+    gestos3d.ts        os gestos da vista 3D: giro, zoom e deslocamento
+    zoom.ts            as contas do zoom, testadas à parte
     animacao.ts        funções de tempo, testadas à parte
-tex/                 plugin do Vite que pré-renderiza o LaTeX na compilação
+tex/                 plugin do Vite que pré-renderiza o LaTeX na compilação (e escreve sen nas fórmulas em português)
 test/                testes (Vitest)
 ```
 
