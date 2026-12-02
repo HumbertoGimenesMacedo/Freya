@@ -3,8 +3,8 @@
 // em que α_n é o n-ésimo zero positivo de J_0 e ∫_0^1 x J_0(α_m x) J_0(α_n x) dx = J_1(α_n)²/2 se m = n, e 0 se m ≠ n.
 import j0 from "@stdlib/math-base-special-besselj0";
 import j1 from "@stdlib/math-base-special-besselj1";
-import { errosDeParseval, NMAX, type ExpansaoBessel } from "./expansao";
-import { integralPorTrechos, type Trecho } from "./quadratura";
+import { errosDeParseval, NMAX, type ExpansaoBessel } from "./expansao.ts";
+import { integralPorTrechos, type Trecho } from "./quadratura.ts";
 
 export { j0, j1 };
 

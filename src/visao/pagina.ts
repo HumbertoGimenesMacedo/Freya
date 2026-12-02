@@ -29,7 +29,10 @@ export class Pagina {
     if (a === "amostragem") for (const b of this.familias.querySelectorAll("button[data-fam]")) b.setAttribute("aria-pressed", "false");
   }
 
-  /** Abre ou fecha o painel das fórmulas: ao lado dos gráficos ou, se gaveta, por cima da página, que fica inerte. */
+  /**
+   * Abre ou fecha o painel das fórmulas: ao lado dos gráficos, como conteúdo complementar, ou, se gaveta, como diálogo
+   * por cima da página, que fica inerte. O painel é um div, e não um aside, porque o aside não aceita o papel de diálogo.
+   */
   escreveNotas(aberto: boolean, gaveta: boolean): void {
     this.app.classList.toggle("com-notas", aberto);
     this.botaoNotas.setAttribute("aria-expanded", String(aberto));
@@ -37,8 +40,9 @@ export class Pagina {
     const modal = aberto && gaveta;
     for (const el of this.fundo) el.inert = modal;
     document.documentElement.classList.toggle("trava", modal);
-    if (gaveta) { this.notas.setAttribute("role", "dialog"); this.notas.setAttribute("aria-modal", "true"); }
-    else { this.notas.removeAttribute("role"); this.notas.removeAttribute("aria-modal"); }
+    this.notas.setAttribute("role", gaveta ? "dialog" : "complementary");
+    if (gaveta) this.notas.setAttribute("aria-modal", "true");
+    else this.notas.removeAttribute("aria-modal");
   }
 
   /** As seções das fórmulas da aba aberta, na ordem da página. */
@@ -69,6 +73,14 @@ export class Pagina {
   marcaBloco(bloco: HTMLElement | null): void {
     for (const b of this.notasDentro.querySelectorAll(".bloco.destacado")) if (b !== bloco) b.classList.remove("destacado");
     bloco?.classList.add("destacado");
+  }
+
+  /**
+   * A página montada: sai o que valia só antes do programa rodar, as larguras reservadas (carregando) e, num endereço
+   * de outra família ou da amostragem, o palco escondido (abrindo).
+   */
+  revela(): void {
+    this.app.classList.remove("carregando", "abrindo");
   }
 
   /** Liga as transições da página depois do primeiro quadro, para que o estado inicial não seja animado. */

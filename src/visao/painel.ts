@@ -1,5 +1,6 @@
 // Leituras e controles da aba das séries: família, exemplos, N, norma do erro e modos do espectro.
 import { NMAX, type Familia, type IdFamilia } from "../modelo/expansao";
+import { botoesExemplos, type ItemExemplo } from "./botoes-exemplos";
 import type { ModoEspectro, Vista } from "./cena";
 import { idioma, tr, TEXTOS } from "./idioma";
 import { cientificoTex, cientificoTexto, emLinha, junta, rotulo, texNum } from "./tex";
@@ -13,7 +14,7 @@ const marca = (grupo: HTMLElement, atributo: string, valor: string) => {
   for (const b of grupo.querySelectorAll<HTMLElement>(`button[data-${atributo}]`)) b.setAttribute("aria-pressed", String(b.dataset[atributo] === valor));
 };
 
-export interface ItemExemplo { readonly id: string; readonly nome: string; readonly nomeEn: string; readonly icone: string }
+export type { ItemExemplo };
 /** O nome do exemplo na língua da página. */
 export const nomeDe = (e: ItemExemplo): string => (idioma() === "en" ? e.nomeEn : e.nome);
 
@@ -50,9 +51,7 @@ export class Painel {
   escreveFamilia(f: Familia, exemplos: readonly ItemExemplo[]): void {
     for (const el of document.querySelectorAll<HTMLElement>("[data-familia]")) el.hidden = el.dataset.familia !== f.id;
     for (const el of document.querySelectorAll<HTMLElement>("[data-so-periodica]")) el.hidden = !f.periodica;
-    this.exemplos.innerHTML = exemplos
-      .map((e) => `<button data-ex="${e.id}" aria-pressed="false"><svg class="ic" viewBox="0 0 28 16" aria-hidden="true"><path d="${e.icone}"/></svg><span></span></button>`)
-      .join("");
+    this.exemplos.innerHTML = botoesExemplos(exemplos, () => "");
     this.escreveNomes(f, exemplos);
   }
 

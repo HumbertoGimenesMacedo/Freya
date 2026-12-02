@@ -1,11 +1,11 @@
 // Os exemplos de cada família: funções por trechos no intervalo da família.
 // Os coeficientes exatos foram conferidos com o SymPy (Fourier, Legendre) e com o mpmath (Bessel);
 // servem para os testes e para a nota do painel.
-import { j1, serieBessel } from "./bessel";
-import type { Expansao, IdFamilia } from "./expansao";
-import { serieFourier } from "./fourier";
-import { legendreP, serieLegendre } from "./legendre";
-import type { Trecho } from "./quadratura";
+import { j1, serieBessel } from "./bessel.ts";
+import type { Expansao, IdFamilia } from "./expansao.ts";
+import { serieFourier } from "./fourier.ts";
+import { legendreP, serieLegendre } from "./legendre.ts";
+import type { Trecho } from "./quadratura.ts";
 
 const PI = Math.PI;
 
