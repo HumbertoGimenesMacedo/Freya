@@ -35,8 +35,8 @@ The plots fill the width and rearrange with the screen. On a laptop, where heigh
 | Series | Interval | Basis | Examples |
 | :-- | :-- | :-- | :-- |
 | Fourier | $`({-\pi},\pi)`$ | $`1,\ \cos(nx),\ \sin(nx)`$ | square wave, sawtooth, triangle wave, pulse |
-| Fourier–Legendre | $`({-1},1)`$ | $`P_n(x)`$ | step, line, absolute value, pulse |
-| Fourier–Bessel | $`(0,1)`$, weight $`x`$ | $`J_0(\alpha_n x)`$ | constant, parabola $`1-x^2`$, step, quadratic $`x^2`$ |
+| Fourier–⁠Legendre | $`({-1},1)`$ | $`P_n(x)`$ | step, line, absolute value, pulse |
+| Fourier–⁠Bessel | $`(0,1)`$, weight $`x`$ | $`J_0(\alpha_n x)`$ | constant, parabola $`1-x^2`$, step, quadratic $`x^2`$ |
 
 <table>
   <tr>
@@ -75,15 +75,15 @@ Each term of the sum sits in its own plane, lined up by the index $`n`$: $`A_n\c
 
 The scene turns as if it were in your hand: drag right and the front moves right, drag down and the top comes forward. While you drag, the scale stays put; when you let go, the frame settles on the new angle.
 
-| | Mouse or trackpad | Touch screen | Keyboard (plot focused) |
+| | Mouse or trackpad | Touch screen | Keyboard |
 | :-- | :-- | :-- | :-- |
-| Turn | drag | drag one finger | arrow keys |
-| Zoom, up to 6× | wheel or pinch, around the pointer | pinch | <kbd>+</kbd> and <kbd>−</kbd> |
-| Pan the zoomed scene | <kbd>Shift</kbd> + drag, or drag with the right button | drag two fingers | <kbd>Shift</kbd> + arrow keys |
-| Zoom in there, or back to the whole scene | double-click | double-tap | <kbd>0</kbd> for the whole scene |
-| Back to the waterfall | **Waterfall** button | **Waterfall** button | <kbd>Home</kbd> |
+| Turn | drag | one finger | arrow keys |
+| Zoom | wheel or pinch | pinch | <kbd>+</kbd> <kbd>−</kbd> |
+| Pan, when zoomed | <kbd>Shift</kbd> + drag, or right-drag | two fingers | <kbd>Shift</kbd> + arrows |
+| Zoom in at a point, or back out | double-click | double-tap | <kbd>0</kbd> backs out |
+| Back to the waterfall | **Waterfall** | **Waterfall** | <kbd>Home</kbd> |
 
-While zoomed, the frame holds still as you turn the scene or change $`N`$, so the part you zoomed in on doesn't run away. Panning stops at the edge of the box, so the scene never leaves the view. The **Waterfall** and **Side view** buttons, and the switch back to 2D, undo the zoom smoothly. In a short window, where the page scrolls, the wheel keeps scrolling the page and <kbd>Ctrl</kbd> + wheel zooms, so the plot never traps the scroll.
+The wheel and the pinch zoom around the pointer, up to 6×, and the keys work once the plot has focus. While zoomed, the frame holds still as you turn the scene or change $`N`$, so the part you zoomed in on doesn't run away. Panning stops at the edge of the box, so the scene never leaves the view. The **Waterfall** and **Side view** buttons, and the switch back to 2D, undo the zoom smoothly. In a short window, where the page scrolls, the wheel keeps scrolling the page and <kbd>Ctrl</kbd> + wheel zooms, so the plot never traps the scroll.
 
 The switch from the flat plot to 3D is one continuous rotation: with the camera head-on, the 3D view coincides with the flat plot. On a landscape screen, the spectrum folds away in 3D and the plot takes the full height.
 
