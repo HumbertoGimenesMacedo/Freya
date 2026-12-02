@@ -81,7 +81,7 @@ Os gráficos ocupam a largura toda e se rearranjam com a tela: no notebook, em q
   <img src=".github/imagens/freya-3d-claro.gif" alt="A vista 3D da onda quadrada com N = 9: o espectro se recolhe e o gráfico gira do plano para a cascata dos termos, com uma haste por termo na parede; depois a cena gira com o arraste, é vista de lado, quando sobram só as hastes do espectro, e volta ao plano.">
 </picture>
 
-Cada termo da soma fica no seu plano, enfileirado pelo índice $`n`$: $`A_n\cos(nx+\varphi_n)`$ na série de Fourier, $`c_n\,P_n(x)`$ na de Fourier–Legendre e $`c_n\,J_0(\alpha_n x)`$ na de Fourier–Bessel. Na frente fica a soma parcial $`S_N(x)`$. Como num gráfico em cascata, cada plano tem uma cortina até o chão, que esconde o que está atrás, e a haste de cada termo, na parede, tem a sua amplitude. De lado, a 90°, as curvas somem e ficam só as hastes: o espectro.
+Cada termo da soma fica no seu plano, enfileirado pelo índice $`n`$: $`A_n\cos(nx+\varphi_n)`$ na série de Fourier, $`c_n\,P_n(x)`$ na de Fourier–Legendre e $`c_n\,J_0(\alpha_n x)`$ na de Fourier–Bessel. Na frente fica a soma parcial $`S_N(x)`$. Cada termo é só a sua curva, sobre a linha do zero do seu plano, sem parede atrás; as do fundo saem mais finas e mais claras. A haste de cada termo, na parede da direita, tem a sua amplitude. De lado, a 90°, as curvas somem e ficam só as hastes: o espectro.
 
 A cena gira como se estivesse na mão: arrastar para a direita leva a frente para a direita, e arrastar para baixo traz o topo para a frente. Enquanto o dedo arrasta, a escala fica parada; ao soltar, o quadro se ajusta ao novo ângulo. As setas do teclado também giram a cena, e <kbd>Home</kbd> volta à cascata. A passagem do plano para o 3D é uma rotação contínua: com a câmera de frente, o 3D coincide com o gráfico plano. Com a tela deitada, o espectro se recolhe no 3D, e o gráfico ganha a altura.
 
@@ -193,7 +193,7 @@ src/
     cena.ts            o que o controlador entrega a cada quadro
     tela.ts            canvas para as curvas e SVG para os rótulos em LaTeX
     grafico.ts         f(x), S_N(x) e a curva do erro
-    grafico3d.ts       a vista 3D: um plano por termo, com cortina, e as hastes das amplitudes
+    grafico3d.ts       a vista 3D: um plano por termo e as hastes das amplitudes
     espectro.ts        espectro e coeficientes, um traço por termo
     eixos.ts           marcas dos eixos
     painel.ts          leituras, controles e o painel das fórmulas

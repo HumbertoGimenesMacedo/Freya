@@ -1,6 +1,6 @@
 // Vista 3D do gráfico principal, em cascata. Cada termo da soma fica no seu plano, enfileirado em profundidade
-// pelo índice n, com uma cortina que desce da curva até o chão e esconde o que está atrás; na frente ficam f(x),
-// S_N(x) e, se pedido, o erro. Na parede da direita, uma haste por termo mostra a sua amplitude (A_n na série de
+// pelo índice n: só a curva, sobre a linha do zero do plano, sem parede nenhuma; na frente ficam f(x), S_N(x) e,
+// se pedido, o erro. Na parede da direita, uma haste por termo mostra a sua amplitude (A_n na série de
 // Fourier, |c_n| nas outras): vistas de lado, as hastes são o espectro.
 // A cena é uma caixa medida em pixels, girada pelo azimute (em torno do eixo vertical) e pela elevação, em
 // projeção ortográfica, e enquadrada no retângulo do gráfico por uma só escala, sem distorcer. Com p = 0 a caixa
@@ -54,7 +54,7 @@ export class Vista3D {
 
     // a caixa, em pixels: x de −A a A, profundidade de −P/2 (frente) a P/2 (fundo), vertical de −B a B
     const A = g.pw / 2, B = lerp(g.ph / 2, altura3D(g) * A, p), P = PROFUNDIDADE_3D * A * p, Xp = A * (1 + PAREDE * p);
-    // de lado, os planos ficam de perfil e só as hastes contam: curvas e cortinas somem perto dos 90°
+    // de lado, os planos ficam de perfil e só as hastes contam: as curvas somem perto dos 90°
     const deFrente = suave(ca / 0.22);
 
     // dados → caixa: no 3D, a faixa vertical cresce até caberem o zero e todos os termos (|termo n| ≤ amplitude n)
@@ -91,29 +91,7 @@ export class Vista3D {
     const Dn = (n: number) => Df + (P * (n - n0 + 1)) / (Nd - n0 + 1);
     const amp = c.expansao.amp, nulo = (n: number) => amp[n] < 1e-12 * c.expansao.ampMax;
 
-    // chão: um tom de fundo, com as linhas de x que correm para o fundo; as cortinas as cobrem
-    if (p > 0.01) {
-      ctx.globalAlpha = p;
-      ctx.fillStyle = cores.chao;
-      ctx.beginPath();
-      ctx.moveTo(tx(-A, Df), ty(-A, Df, -B));
-      ctx.lineTo(tx(A, Df), ty(A, Df, -B));
-      ctx.lineTo(tx(A, Dt), ty(A, Dt, -B));
-      ctx.lineTo(tx(-A, Dt), ty(-A, Dt, -B));
-      ctx.closePath();
-      ctx.fill();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = cores.linha;
-      for (const [ms, op] of mx) {
-        ctx.globalAlpha = p * op;
-        ctx.beginPath();
-        for (const m of ms) if (dentroX(m.v)) segmento(Xd(m.v), Df, -B, Xd(m.v), Dt, -B);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    // cada termo no seu plano, do fundo para a frente: a cortina na cor do chão, o zero e a curva
+    // cada termo no seu plano: a linha do zero e, por cima, a curva; as do fundo, mais finas e mais claras
     const periodosNaJanela = (xhi - xlo) / (fam.b - fam.a), total = i1 - i0;
     const planos: { a: Amostra; op: number }[] = [{ a: am, op: pE }];
     if (de) planos.unshift({ a: de.amostra, op: 1 - pE });
@@ -133,15 +111,8 @@ export class Vista3D {
             if (i === i1) break;
           }
         } else { curva.moveTo(tx(-A, D), ty(-A, D, Z0)); curva.lineTo(tx(A, D), ty(A, D, Z0)); }
-        const cortina = new Path2D(curva);
-        cortina.lineTo(tx(A, D), ty(A, D, -B));
-        cortina.lineTo(tx(-A, D), ty(-A, D, -B));
-        cortina.closePath();
-        ctx.globalAlpha = alfa;
-        ctx.fillStyle = cores.cortina;
-        ctx.fill(cortina);
         if (temZero) {
-          ctx.globalAlpha = 0.7 * alfa;
+          ctx.globalAlpha = 0.55 * alfa;
           ctx.strokeStyle = cores.eixo;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -149,9 +120,9 @@ export class Vista3D {
           ctx.stroke();
         }
         if (!nulo(n)) {
-          ctx.globalAlpha = alfa * (1 - 0.35 * fundo); // os do fundo, um pouco mais claros
+          ctx.globalAlpha = alfa * (1 - 0.4 * fundo);
           ctx.strokeStyle = cores.soma;
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.7 - 0.5 * fundo;
           ctx.stroke(curva);
         }
       }
@@ -181,24 +152,14 @@ export class Vista3D {
       ctx.globalAlpha = 1;
     }
 
-    // plano da frente: a soma parcial, com a sua cortina
+    // plano da frente: a soma parcial
     const S = somaEm(am, c.nu, this.s, i0, i1);
     if (de) {
       const So = somaEm(de.amostra, c.nu, this.s2, i0, i1);
       for (let i = i0; i <= i1; i++) S[i] = So[i] + (S[i] - So[i]) * pE;
     }
-    if (p > 0.01) {
-      ctx.beginPath();
-      for (let i = i0; i <= i1; i++) { const X = Xd(xs[i]), Z = Zd(S[i]); if (i === i0) ctx.moveTo(tx(X, Df), ty(X, Df, Z)); else ctx.lineTo(tx(X, Df), ty(X, Df, Z)); }
-      ctx.lineTo(tx(A, Df), ty(A, Df, -B));
-      ctx.lineTo(tx(-A, Df), ty(-A, Df, -B));
-      ctx.closePath();
-      ctx.globalAlpha = p * deFrente;
-      ctx.fillStyle = cores.cortina;
-      ctx.fill();
-    }
 
-    // grade do plano da frente, a do gráfico em 2D: some ao girar, e o chão passa a dar as referências
+    // grade do plano da frente, a do gráfico em 2D: some ao girar, e as linhas do zero passam a dar as referências
     const opGrade = Math.max(0, 1 - 1.6 * p);
     ctx.lineWidth = 1;
     ctx.strokeStyle = cores.grade;
@@ -216,6 +177,35 @@ export class Vista3D {
     }
     ctx.globalAlpha = deFrente;
     if (temZero) { ctx.strokeStyle = cores.eixo; ctx.lineWidth = 1; ctx.beginPath(); segmento(-A, Df, Z0, A, Df, Z0); ctx.stroke(); }
+
+    // no 3D, as bordas esquerda e de baixo do plano da frente viram eixos, com tracinhos nas marcas, e os números de
+    // y e de x ficam presos a elas; de lado, a borda de baixo some com a frente, que fica estreita
+    const largura = (tx(A, Df) - tx(-A, Df)) / g.pw, opX = Math.max(0, Math.min(1, (largura - 0.18) / 0.14));
+    if (p > 0.01) {
+      ctx.strokeStyle = cores.eixo;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = p;
+      ctx.beginPath();
+      segmento(-A, Df, -B, -A, Df, B);
+      ctx.stroke();
+      for (const [ms, op] of my) {
+        ctx.globalAlpha = p * op;
+        ctx.beginPath();
+        for (const m of ms) if (dentroY(m.v)) { const x = tx(-A, Df), y = ty(-A, Df, Zd(m.v)); ctx.moveTo(x - 5, y); ctx.lineTo(x, y); }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = p * opX;
+      ctx.beginPath();
+      segmento(-A, Df, -B, A, Df, -B);
+      ctx.stroke();
+      for (const [ms, op] of mx) {
+        ctx.globalAlpha = p * opX * op;
+        ctx.beginPath();
+        for (const m of ms) if (dentroX(m.v)) { const X = Xd(m.v), x = tx(X, Df), y = ty(X, Df, -B); ctx.moveTo(x, y); ctx.lineTo(x, y + 5); }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
 
     // f(x) e o erro f(x) − S_N(x), sem ligar os saltos de f; por cima, S_N(x)
     const tracaTrechos = (a: Amostra, op0: number, cor: string, largura: number, erro: boolean) => {
@@ -251,7 +241,6 @@ export class Vista3D {
     // rótulos: os do 2D presos ao plano da frente e os números do eixo n
     const o: string[] = [], px = g.estreito ? 13 : 14.5, cor = "var(--suave)";
     for (const [ms, op] of my) for (const m of ms) if (dentroY(m.v)) o.push(poe(m.r, px, tx(-A, Df) - 9, ty(-A, Df, Zd(m.v)), "dm", cor, op));
-    const largura = (tx(A, Df) - tx(-A, Df)) / g.pw, opX = Math.max(0, Math.min(1, (largura - 0.18) / 0.14)); // de lado, a frente fica estreita
     for (const [ms, op] of mx) for (const m of ms) if (dentroX(m.v)) { const X = Xd(m.v); o.push(poe(m.r, px, tx(X, Df), ty(X, Df, -B) + 21, "cb", cor, op * opX)); }
     // o x vai abaixo do meio da borda da frente, afastado dela na perpendicular: com a borda inclinada, não encosta nos números
     const bx = tx(A, Df) - tx(-A, Df), by = ty(A, Df, -B) - ty(-A, Df, -B), bl = Math.hypot(bx, by) || 1;
