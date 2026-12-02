@@ -1,4 +1,4 @@
-// Monta o Freya: o controlador liga o modelo (src/modelo) à visão (src/visao).
+// Monta a Freya: o controlador liga o modelo (src/modelo) à visão (src/visao).
 import "./estilo.css";
 import { Controlador } from "./controlador/controlador";
 import { Espectro } from "./visao/espectro";

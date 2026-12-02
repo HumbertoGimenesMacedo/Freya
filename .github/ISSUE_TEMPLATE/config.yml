@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Artigo do Freya
+  - name: Artigo da Freya
     url: https://doi.org/10.33448/rsd-v12i2.40312
     about: "Freya: An educational MATLAB GUI-based tool for generalized Fourier series (Research, Society and Development, 2023)."

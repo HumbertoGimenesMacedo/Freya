@@ -33,6 +33,16 @@ describe.each(casos)("%s", (_nome, ex) => {
   it("tem uma faixa vertical que contém f com folga", () => {
     for (const t of am.trechos) for (const y of t.fy) { expect(y).toBeGreaterThan(am.ylo); expect(y).toBeLessThan(am.yhi); }
   });
+
+  it("tem uma faixa maior, que contém também o erro f(x) − S_N(x) para todo N", () => {
+    expect(am.yloErro).toBeLessThanOrEqual(am.ylo);
+    expect(am.yhiErro).toBeGreaterThanOrEqual(am.yhi);
+    for (const s of am.S) for (const t of am.trechos) for (let i = t.iu; i <= t.iv; i++) {
+      const e = t.fy[i - t.iu] - s[i];
+      expect(e).toBeGreaterThan(am.yloErro);
+      expect(e).toBeLessThan(am.yhiErro);
+    }
+  });
 });
 
 describe("amostrar", () => {

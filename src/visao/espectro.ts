@@ -136,12 +136,6 @@ export class Espectro {
         ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, y); ctx.stroke();
         ctx.fillStyle = cor;
         ctx.beginPath(); ctx.arc(x, y, 3 + 0.5 * w, 0, DPI); ctx.fill();
-        if (atual && k === c.termo && c.alfaTermo > 0.01) {
-          ctx.globalAlpha = op * c.alfaTermo;
-          ctx.strokeStyle = cores.termo;
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(x, y, 6.5, 0, DPI); ctx.stroke();
-        }
       }
     };
     if (dV) hastes(dV, 1 - pE, false);

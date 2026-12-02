@@ -31,7 +31,7 @@ body:
     id: coeficientes
     attributes:
       label: Coeficientes exatos
-      description: Se souber a fórmula fechada dos coeficientes, ela entra nos testes do Freya.
+      description: Se souber a fórmula fechada dos coeficientes, ela entra nos testes da Freya.
   - type: textarea
     id: motivo
     attributes:

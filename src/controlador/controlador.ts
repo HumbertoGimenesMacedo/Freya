@@ -7,19 +7,32 @@ import type { Espectro } from "../visao/espectro";
 import type { GraficoPrincipal } from "../visao/grafico";
 import type { Painel } from "../visao/painel";
 import { leCores, type Cores } from "../visao/tela";
-import { aproxima, duracaoDoTermo, ritmo, suave, termoAtual } from "./animacao";
+import { aproxima, duracaoDoTermo, ritmo, suave } from "./animacao";
 
 const PI = Math.PI;
 const DURACAO_TROCA = 520; // ms, troca de exemplo ou de períodos
-const DESTAQUE = 1500; // ms que o termo recém-somado fica em laranja depois de uma mudança
 const DURACAO_VISTA = 750; // ms da rotação entre o gráfico plano e o 3D
-/** Ângulos prontos da vista 3D (azimute e elevação, em radianos): em cascata, cerca de 26° e 32°; de lado, 80° e 6°. */
+/** Ângulos prontos da vista 3D (azimute e elevação, em radianos): em cascata, 24° e 24°; de lado, 90° e 0°. */
 type Angulo = "cascata" | "lado";
-const ANGULOS: Readonly<Record<Angulo, readonly [number, number]>> = { cascata: [0.45, 0.55], lado: [1.4, 0.1] };
+const ANGULOS: Readonly<Record<Angulo, readonly [number, number]>> = { cascata: [0.42, 0.42], lado: [PI / 2, 0] };
 const [AZ0, EL0] = ANGULOS.cascata;
-const AZ_MAX = 1.45, EL_MAX = 1.25;
+/** A câmera fica à direita e acima: o azimute vai de 0 (de frente) a 90° (de lado), a elevação de 0 a cerca de 57°. */
+const AZ_MAX = PI / 2, EL_MAX = 1;
 const limita = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const poucoMovimento = matchMedia("(prefers-reduced-motion: reduce)");
+/** Na tela larga e deitada, as fórmulas ficam ao lado dos gráficos; nas outras, numa gaveta por cima da página. */
+const telaLarga = matchMedia("(min-width: 1000px) and (min-height: 600px) and (orientation: landscape)");
+const CHAVE_NOTAS = "freya:formulas";
+/** Com a tela deitada falta altura: no 3D, o espectro se recolhe e o gráfico principal cresce. */
+const deitada = matchMedia("(orientation: landscape)");
+
+/** Se as fórmulas estavam abertas ao lado dos gráficos na última visita; sem armazenamento, fechadas. */
+function leNotasAbertas(): boolean {
+  try { return localStorage.getItem(CHAVE_NOTAS) === "abertas"; } catch { return false; }
+}
+function guardaNotasAbertas(sim: boolean): void {
+  try { localStorage.setItem(CHAVE_NOTAS, sim ? "abertas" : "fechadas"); } catch { /* sem armazenamento: fica só nesta visita */ }
+}
 
 interface Troca { t0: number; dur: number; p: number; fim: boolean }
 
@@ -30,16 +43,16 @@ export class Controlador {
   private periodos: Periodos = 1;
   private tocando = false;
   private modo: ModoEspectro = { lado: "uni", grandeza: "modulo", escala: "log" };
-  private mostraErro = true;
+  private mostraErro = false;
   private vista: Vista = "2d";
+  private notasAbertas = telaLarga.matches && leNotasAbertas();
   private azAlvo = AZ0;
   private elAlvo = EL0;
   // o que está desenhado, que persegue o escolhido
   private nu = 7;
   private xlo = -PI;
   private xhi = PI;
-  private alfaTermo = 0;
-  private alfaErro = 1;
+  private alfaErro = 0;
   private p3 = 0;
   private az = AZ0;
   private el = EL0;
@@ -47,6 +60,7 @@ export class Controlador {
   private trocaEx: (Troca & { amostra: Amostra; expansao: Expansao }) | null = null;
   private trocaPer: (Troca & { de: [number, number]; para: [number, number]; deP: Periodos }) | null = null;
   private toque: { k: number; t0: number; dur: number } | null = null;
+  private arrastando = false;
   // dados do modelo para o exemplo atual
   private familia: Familia = FAMILIAS.fourier;
   private expansao!: Expansao;
@@ -55,7 +69,6 @@ export class Controlador {
   private readonly expansoes = new Map<string, Expansao>();
   // laço de desenho
   private cores: Cores = leCores();
-  private ultimaMudanca = -Infinity;
   private tAnterior = 0;
   private pedido = 0;
   private sujo = true;
@@ -68,6 +81,7 @@ export class Controlador {
     this.liga();
     this.painel.escreveModo(this.modo, this.familia.id);
     this.aplicaExemplo(location.hash.slice(1), true);
+    this.painel.soltaAnimacoes();
   }
 
   /* ---------- gestos ---------- */
@@ -83,6 +97,7 @@ export class Controlador {
     p.mostraErro.addEventListener("change", () => { this.mostraErro = p.mostraErro.checked; this.pede(); });
     p.vista.addEventListener("click", (ev) => { const v = botao(ev, "vista"); if (v === "2d" || v === "3d") this.aplicaVista(v); });
     this.ligaGiro();
+    this.ligaNotas();
     p.controlesEspectro.addEventListener("click", (ev) => {
       const lado = botao(ev, "lado"), grandeza = botao(ev, "grandeza"), escala = botao(ev, "escala");
       const m = { ...this.modo };
@@ -112,15 +127,56 @@ export class Controlador {
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { this.cores = leCores(); this.redesenhaJa(); });
   }
 
-  /** Na vista 3D, arrastar no gráfico gira a câmera; dois toques voltam ao ângulo inicial; as setas também giram. */
+  /** O botão das fórmulas abre e fecha o painel; na gaveta, o véu e o Esc também fecham, e o foco vai e volta. */
+  private ligaNotas(): void {
+    const p = this.painel;
+    const aplica = (foco: boolean) => {
+      const gaveta = !telaLarga.matches;
+      p.escreveNotas(this.notasAbertas, gaveta);
+      if (!gaveta) guardaNotasAbertas(this.notasAbertas); // a gaveta sempre começa fechada
+      if (foco && gaveta && this.notasAbertas) p.fechaNotas.focus({ preventScroll: true });
+    };
+    const fecha = () => {
+      if (!this.notasAbertas) return;
+      // a gaveta devolve o foco ao botão que a abriu; o painel ao lado, só se o foco estava nele
+      const volta = !telaLarga.matches || p.notas.contains(document.activeElement);
+      this.notasAbertas = false;
+      aplica(false);
+      if (volta) p.botaoNotas.focus({ preventScroll: true });
+    };
+    p.botaoNotas.addEventListener("click", () => { this.notasAbertas = !this.notasAbertas; aplica(true); });
+    p.fechaNotas.addEventListener("click", fecha);
+    p.veu.addEventListener("click", fecha);
+    addEventListener("keydown", (ev) => {
+      const perto = p.notas.contains(document.activeElement) || document.activeElement === p.botaoNotas;
+      if (ev.key === "Escape" && this.notasAbertas && (!telaLarga.matches || perto)) { ev.preventDefault(); fecha(); }
+    });
+    telaLarga.addEventListener("change", () => { this.notasAbertas = telaLarga.matches && leNotasAbertas(); aplica(false); }); // ao girar o tablet
+    deitada.addEventListener("change", () => this.painel.escreveVista(this.vista, this.vista === "3d" && deitada.matches));
+    aplica(false);
+  }
+
+  /**
+   * Na vista 3D, arrastar no gráfico gira a cena como se ela estivesse na mão: para a direita, a frente vai para a
+   * direita; para baixo, o topo vem para a frente. O giro acompanha o dedo sem atraso, e arrastar a largura do
+   * gráfico gira cerca de 140°. As setas do teclado giram do mesmo jeito; Home volta à cascata.
+   */
   private ligaGiro(): void {
     const el = this.principal.tela.el;
-    let giro: { id: number; x: number; y: number } | null = null, ultimoToque = 0;
-    const gira = (daz: number, del: number) => {
-      this.azAlvo = limita(this.azAlvo + daz, -AZ_MAX, AZ_MAX);
+    let giro: { id: number; x: number; y: number } | null = null;
+    const gira = (daz: number, del: number, direto: boolean) => {
+      this.azAlvo = limita(this.azAlvo + daz, 0, AZ_MAX);
       this.elAlvo = limita(this.elAlvo + del, 0, EL_MAX);
+      if (direto) { this.az = this.azAlvo; this.el = this.elAlvo; this.sujo = true; }
       this.painel.escreveAngulo(null);
       this.pede();
+    };
+    const solta = () => {
+      if (!giro) return;
+      giro = null;
+      this.arrastando = false;
+      this.sujo = true;
+      this.pede(); // o enquadramento caminha para o novo ângulo
     };
     const volta = () => this.vaiAoAngulo("cascata");
     this.painel.angulos.addEventListener("click", (ev) => {
@@ -128,25 +184,24 @@ export class Controlador {
       if (a === "cascata" || a === "lado") this.vaiAoAngulo(a);
     });
     el.addEventListener("pointerdown", (ev) => {
-      if (this.vista !== "3d" || ev.button > 0) return;
-      const agora = performance.now();
-      if (agora - ultimoToque < 320) { ultimoToque = 0; giro = null; volta(); return; }
-      ultimoToque = agora;
+      if (this.vista !== "3d" || ev.button > 0 || giro) return;
       giro = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+      this.arrastando = true;
       el.setPointerCapture(ev.pointerId);
     });
     el.addEventListener("pointermove", (ev) => {
       if (!giro || ev.pointerId !== giro.id) return;
-      gira((ev.clientX - giro.x) * 0.008, (ev.clientY - giro.y) * 0.006);
+      const g = this.principal.geometria();
+      gira((-2.4 * (ev.clientX - giro.x)) / Math.max(g.pw, 240), (1.8 * (ev.clientY - giro.y)) / Math.max(g.ph, 200), true);
       giro.x = ev.clientX;
       giro.y = ev.clientY;
     });
-    for (const tipo of ["pointerup", "pointercancel"] as const) el.addEventListener(tipo, () => { giro = null; });
+    for (const tipo of ["pointerup", "pointercancel", "lostpointercapture"] as const) el.addEventListener(tipo, (ev) => { if (giro?.id === ev.pointerId) solta(); });
     el.addEventListener("keydown", (ev) => {
       if (this.vista !== "3d") return;
-      const passos: Record<string, [number, number]> = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] };
+      const passos: Record<string, [number, number]> = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] };
       const d = passos[ev.key];
-      if (d) { ev.preventDefault(); gira(d[0], d[1]); } else if (ev.key === "Home") { ev.preventDefault(); volta(); }
+      if (d) { ev.preventDefault(); gira(d[0], d[1], false); } else if (ev.key === "Home") { ev.preventDefault(); volta(); }
     });
   }
 
@@ -162,7 +217,7 @@ export class Controlador {
     const para = v === "3d" ? 1 : 0;
     this.trocaVista = poucoMovimento.matches ? null : { de: this.p3, para, t0: performance.now(), dur: DURACAO_VISTA, p: 0, fim: false };
     if (!this.trocaVista) this.p3 = para;
-    this.painel.escreveVista(v);
+    this.painel.escreveVista(v, v === "3d" && deitada.matches);
     this.refaz = this.sujo = true;
     this.pede();
   }
@@ -177,7 +232,6 @@ export class Controlador {
     n = Math.max(0, Math.min(NMAX, Math.round(n)));
     if (n === this.N) return;
     this.N = n;
-    this.ultimaMudanca = performance.now();
     this.escreveN();
     this.pede();
   }
@@ -202,7 +256,6 @@ export class Controlador {
     this.tocando = false;
     this.toque = null;
     this.painel.tocando(false);
-    this.ultimaMudanca = performance.now();
     this.pede();
   }
 
@@ -299,18 +352,20 @@ export class Controlador {
       familia: this.familia, amostra: this.amostra, expansao: this.expansao,
       anterior: this.trocaEx ? { amostra: this.trocaEx.amostra, expansao: this.trocaEx.expansao, p: this.trocaEx.p } : null,
       periodos: this.periodos, periodosAntes: this.trocaPer ? { periodos: this.trocaPer.deP, p: this.trocaPer.p } : null,
-      xlo: this.xlo, xhi: this.xhi, nu: this.nu, termo: termoAtual(this.nu), alfaTermo: this.alfaTermo, alfaErro: this.alfaErro, modo: this.modo,
-      tresD: { p: this.p3, azimute: this.az, elevacao: this.el },
+      xlo: this.xlo, xhi: this.xhi, nu: this.nu, alfaErro: this.alfaErro, modo: this.modo,
+      tresD: { p: this.p3, azimute: this.az, elevacao: this.el, congela: this.arrastando },
     };
   }
 
-  private desenha(): void {
-    if (!this.exemplo) return;
+  /** Desenha os dois gráficos; devolve true se o principal ainda precisa de quadros (o 3D se enquadrando). */
+  private desenha(): boolean {
+    if (!this.exemplo) return false;
     const c = this.cena();
-    this.principal.desenha(c, this.cores, this.refaz);
+    const mais = this.principal.desenha(c, this.cores, this.refaz);
     this.espectro.desenha(c, this.cores, this.refaz);
-    this.painel.opacidadeDoTermo(this.trocaEx ? 0 : this.alfaTermo);
     this.refaz = this.sujo = false;
+    if (mais) { this.sujo = true; this.pede(); }
+    return mais;
   }
 
   private readonly quadro = (t: number): void => {
@@ -355,29 +410,21 @@ export class Controlador {
       this.p3 = fim ? para : de + (para - de) * p;
       if (fim) { this.trocaVista = null; this.refaz = true; }
     }
-    // a câmera do 3D segue o arraste, suavizada
+    // a câmera do 3D vai aos poucos até um ângulo pronto (no arraste, ela já está lá)
     if (this.az !== this.azAlvo || this.el !== this.elAlvo) {
-      this.az = aproxima(this.az, this.azAlvo, dt, reduz ? 0 : 0.05, 0.0005);
-      this.el = aproxima(this.el, this.elAlvo, dt, reduz ? 0 : 0.05, 0.0005);
+      this.az = aproxima(this.az, this.azAlvo, dt, reduz ? 0 : 0.09, 0.0005);
+      this.el = aproxima(this.el, this.elAlvo, dt, reduz ? 0 : 0.09, 0.0005);
       this.sujo = vivo = true;
     }
     if (this.trocaEx?.fim) { this.trocaEx = null; this.refaz = true; }
     if (this.trocaPer?.fim) { [this.xlo, this.xhi] = this.trocaPer.para; this.trocaPer = null; this.refaz = true; }
-    // o termo em laranja aparece enquanto N muda e some pouco depois
-    const recente = t - this.ultimaMudanca < DESTAQUE, tocandoJa = this.tocando && !!this.toque && t >= this.toque.t0;
-    const mostra = termoAtual(this.nu) >= 1 && (tocandoJa || (!this.tocando && Math.abs(this.N - this.nu) < 1 && (this.nu !== this.N || recente)));
-    const alvo = mostra ? 1 : 0;
-    if (this.alfaTermo !== alvo) {
-      this.alfaTermo = aproxima(this.alfaTermo, alvo, dt, reduz ? 0 : 0.16, 0.01);
-      this.sujo = vivo = true;
-    } else if (mostra && recente) vivo = true;
-    // a área do erro aparece e some aos poucos com a caixa da legenda
+    // a curva do erro aparece e some aos poucos com a caixa da legenda
     const alvoErro = this.mostraErro ? 1 : 0;
     if (this.alfaErro !== alvoErro) {
-      this.alfaErro = aproxima(this.alfaErro, alvoErro, dt, reduz ? 0 : 0.08, 0.01);
-      this.sujo = vivo = true;
+      this.alfaErro = aproxima(this.alfaErro, alvoErro, dt, reduz ? 0 : 0.1, 0.01);
+      this.refaz = this.sujo = vivo = true; // a faixa vertical muda, e os números do eixo com ela
     }
-    if (this.sujo) this.desenha();
+    if (this.sujo && this.desenha()) vivo = true;
     if (vivo) this.pede();
   };
 }

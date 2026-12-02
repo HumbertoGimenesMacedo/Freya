@@ -31,6 +31,13 @@ export class Painel {
   private readonly elDif = $<HTMLElement>("dif");
   private readonly tituloEspectro = $<HTMLElement>("titulo-espectro");
   private readonly giro = $<HTMLElement>("giro");
+  private readonly espectro = $<HTMLElement>("espectro");
+  readonly botaoNotas = $<HTMLButtonElement>("botao-notas");
+  readonly fechaNotas = $<HTMLButtonElement>("fecha-notas");
+  readonly notas = $<HTMLElement>("notas");
+  readonly veu = $<HTMLElement>("veu");
+  private readonly app = $<HTMLElement>("app");
+  private readonly fundo = [$<HTMLElement>("topo"), $<HTMLElement>("palco")];
 
   constructor() {
     $("marcas-n").innerHTML = [0, 10, 20, 30, 40, 50, 60]
@@ -71,12 +78,17 @@ export class Painel {
     marca(this.periodos, "per", String(p));
   }
 
-  /** 2D ou 3D: no 3D o gráfico gira com o arraste e, com o foco, com as setas do teclado. */
-  escreveVista(v: Vista): void {
+  /**
+   * 2D ou 3D: no 3D o gráfico gira com o arraste e, com o foco, com as setas do teclado. Com a tela deitada, o
+   * espectro se recolhe no 3D (recolhe), porque a parede das hastes o mostra e o gráfico principal precisa da altura.
+   */
+  escreveVista(v: Vista, recolhe: boolean): void {
     marca(this.vista, "vista", v);
     const tresD = v === "3d";
     this.giro.classList.toggle("aberto", tresD);
     this.giro.inert = !tresD;
+    this.espectro.classList.toggle("recolhido", recolhe);
+    this.espectro.inert = recolhe;
     this.tela1.classList.toggle("giratoria", tresD);
     if (tresD) this.tela1.tabIndex = 0;
     else this.tela1.removeAttribute("tabindex");
@@ -97,13 +109,25 @@ export class Painel {
     marca(this.angulos, "angulo", nome ?? "");
   }
 
+  /** Abre ou fecha o painel das fórmulas: ao lado dos gráficos ou, se gaveta, por cima da página, que fica inerte. */
+  escreveNotas(aberto: boolean, gaveta: boolean): void {
+    this.app.classList.toggle("com-notas", aberto);
+    this.botaoNotas.setAttribute("aria-expanded", String(aberto));
+    this.notas.inert = !aberto;
+    const modal = aberto && gaveta;
+    for (const el of this.fundo) el.inert = modal;
+    document.documentElement.classList.toggle("trava", modal);
+    if (gaveta) { this.notas.setAttribute("role", "dialog"); this.notas.setAttribute("aria-modal", "true"); }
+    else { this.notas.removeAttribute("role"); this.notas.removeAttribute("aria-modal"); }
+  }
+
+  /** Liga as transições da página depois do primeiro quadro, para que o estado inicial não seja animado. */
+  soltaAnimacoes(): void {
+    requestAnimationFrame(() => requestAnimationFrame(() => this.app.classList.remove("sem-animacao")));
+  }
+
   tocando(sim: boolean): void {
     this.botaoTocar.setAttribute("aria-pressed", String(sim));
     this.botaoTocar.setAttribute("aria-label", sim ? "Pausar" : "Animar a soma, um termo de cada vez");
-  }
-
-  opacidadeDoTermo(a: number): void {
-    const op = a.toFixed(2);
-    for (const el of document.querySelectorAll<HTMLElement>(".item.t")) if (el.style.opacity !== op) el.style.opacity = op;
   }
 }

@@ -1,54 +1,80 @@
-// Vista 3D do gráfico principal. Cada termo da soma fica no seu plano, enfileirado em profundidade pelo
-// índice n, e na frente ficam f(x), S_N(x) e a área do erro. Na parede do lado da câmera, uma haste por termo
-// mostra a sua amplitude (A_n na série de Fourier, |c_n| nas outras): vistas de lado, as hastes são o espectro.
-// Projeção ortográfica, com a câmera girada pelo azimute (em torno do eixo vertical) e pela elevação. Com os
-// dois ângulos nulos, o plano da frente coincide com o gráfico em 2D, e a troca de vista vira uma rotação.
+// Vista 3D do gráfico principal, em cascata. Cada termo da soma fica no seu plano, enfileirado em profundidade
+// pelo índice n, com uma cortina que desce da curva até o chão e esconde o que está atrás; na frente ficam f(x),
+// S_N(x) e, se pedido, o erro. Na parede da direita, uma haste por termo mostra a sua amplitude (A_n na série de
+// Fourier, |c_n| nas outras): vistas de lado, as hastes são o espectro.
+// A cena é uma caixa medida em pixels, girada pelo azimute (em torno do eixo vertical) e pela elevação, em
+// projeção ortográfica, e enquadrada no retângulo do gráfico por uma só escala, sem distorcer. Com p = 0 a caixa
+// é o próprio gráfico em 2D, sem profundidade e sem giro, e a troca de vista vira uma rotação contínua.
 import { somaEm, type Amostra } from "../modelo/amostragem";
-import type { Cena } from "./cena";
+import { faixaDaCena, type Cena } from "./cena";
 import { poe, rotulo, texNum, type RotuloTex } from "./tex";
-import { rgba, type Cores, type Geometria, type Tela } from "./tela";
+import type { Cores, Geometria, Tela } from "./tela";
 
 export interface Marca { readonly v: number; readonly r: RotuloTex }
 /** Marcas e a sua opacidade (nas transições há dois conjuntos). */
 export type Conjunto = readonly (readonly [readonly Marca[], number])[];
 
-const PROF = 2.1; // comprimento do eixo n; o eixo x vai de −1 a 1 e o vertical também
+/** Caixa no 3D, em relação à meia largura do gráfico: a profundidade e a meia altura. */
+const PROFUNDIDADE_3D = 1.2;
+/**
+ * A meia altura que faz a cascata (24° e 24°) encher o retângulo livre: vista assim, a caixa tem largura 2,38 e
+ * altura 1,83 h + 0,79, em meias larguras. Num gráfico baixo e largo fica em 0,46, e os planos não achatam.
+ */
+const altura3D = (g: Geometria) => Math.min(0.9, Math.max(0.46, (2.38 * (g.ph / (g.pw - MARGEM_N)) - 0.79) / 1.83));
+const suave = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+const PAREDE = 0.07; // distância da parede das hastes à borda dos planos, em relação à meia largura
 const MARGEM_N = 30; // px à direita, para os números do eixo n
+const TAU_AJUSTE = 0.14; // s; depois de soltar o arraste, o enquadramento alcança o novo aos poucos
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const poucoMovimento = matchMedia("(prefers-reduced-motion: reduce)");
 
-/** Ponto na tela: x = ax X + ad D + c1 e y = bx X + bd D + bz Z + c2. */
+/** Escala e centro da cena na tela. */
+interface Enquadramento { readonly s: number; readonly cx: number; readonly cy: number }
+
+/** Ponto (X, D, Z) da caixa na tela: x = ax X + ad D + c1 e y = bx X + bd D + bz Z + c2. */
 interface Projecao { readonly ax: number; readonly ad: number; readonly c1: number; readonly bx: number; readonly bd: number; readonly bz: number; readonly c2: number }
-
-/** Projeção ortográfica ajustada ao retângulo do gráfico, para a câmera e o progresso p da vista 3D. */
-function projecao(g: Geometria, az: number, el: number, p: number, parede: number): Projecao {
-  const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
-  let umin = Infinity, umax = -Infinity, vmin = Infinity, vmax = -Infinity;
-  for (const X of [-1, 1, parede]) for (const D of [0, PROF]) for (const Z of [-1, 1]) {
-    const u = X * ca + D * sa, v = Z * ce + (-X * sa + D * ca) * se;
-    umin = Math.min(umin, u); umax = Math.max(umax, u); vmin = Math.min(vmin, v); vmax = Math.max(vmax, v);
-  }
-  const L = g.x0, R = g.x0 + g.pw - MARGEM_N * p, T = g.y0, B = g.y0 + g.ph;
-  const kx = (R - L) / (umax - umin), ky = (B - T) / (vmax - vmin);
-  return { ax: ca * kx, ad: sa * kx, c1: L - umin * kx, bx: sa * se * ky, bd: -ca * se * ky, bz: -ce * ky, c2: T + vmax * ky };
-}
 
 export class Vista3D {
   private s = new Float32Array(1);
   private s2 = new Float32Array(1);
+  private ajuste: Enquadramento | null = null;
+  private medida = ""; // tamanho da tela no último enquadramento
+  private t = 0;
 
   constructor(private readonly tela: Tela) {}
 
-  desenha(c: Cena, cores: Cores, g: Geometria, mx: Conjunto, my: Conjunto): void {
+  /**
+   * Desenha a cena. Enquanto o usuário arrasta (tresD.congela), a escala e o centro ficam parados e a caixa gira
+   * rígida sob o dedo; ao soltar, o enquadramento caminha para o que cabe no gráfico. Devolve true enquanto caminha.
+   */
+  desenha(c: Cena, cores: Cores, g: Geometria, mx: Conjunto, my: Conjunto): boolean {
     const T = this.tela, ctx = T.ctx, am = c.amostra, de = c.anterior, pE = de ? de.p : 1;
-    const { p, azimute, elevacao } = c.tresD, az = azimute * p, el = elevacao * p;
-    const lado = azimute >= 0 ? 1 : -1, parede = lado * (1 + 0.12 * p); // hastes do lado da câmera
-    const P = projecao(g, az, el, p, parede);
-    const ylo2 = de ? lerp(de.amostra.ylo, am.ylo, pE) : am.ylo, yhi2 = de ? lerp(de.amostra.yhi, am.yhi, pE) : am.yhi;
-    // no 3D, a faixa vertical cresce até caberem o zero e todos os termos: |termo n| ≤ amplitude n nas três séries
-    const folga = 1.06 * c.expansao.ampMax, ylo = lerp(ylo2, Math.min(ylo2, -folga), p), yhi = lerp(yhi2, Math.max(yhi2, folga), p);
+    const { p, azimute, elevacao, congela } = c.tresD, az = azimute * p, el = elevacao * p;
+    const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+
+    // a caixa, em pixels: x de −A a A, profundidade de −P/2 (frente) a P/2 (fundo), vertical de −B a B
+    const A = g.pw / 2, B = lerp(g.ph / 2, altura3D(g) * A, p), P = PROFUNDIDADE_3D * A * p, Xp = A * (1 + PAREDE * p);
+    // de lado, os planos ficam de perfil e só as hastes contam: curvas e cortinas somem perto dos 90°
+    const deFrente = suave(ca / 0.22);
+
+    // dados → caixa: no 3D, a faixa vertical cresce até caberem o zero e todos os termos (|termo n| ≤ amplitude n)
+    const [ylo2, yhi2] = faixaDaCena(c), folga = 1.06 * c.expansao.ampMax;
+    const ylo = lerp(ylo2, Math.min(ylo2, -folga), p), yhi = lerp(yhi2, Math.max(yhi2, folga), p);
     const { xlo, xhi } = c, xs = am.xs;
-    const Xw = (x: number) => (2 * (x - xlo)) / (xhi - xlo) - 1, Zw = (y: number) => (2 * (y - ylo)) / (yhi - ylo) - 1;
-    const sx = (X: number, D: number) => P.ax * X + P.ad * D + P.c1, sy = (X: number, D: number, Z: number) => P.bx * X + P.bd * D + P.bz * Z + P.c2;
+    const Xd = (x: number) => ((2 * (x - xlo)) / (xhi - xlo) - 1) * A, Zd = (y: number) => ((2 * (y - ylo)) / (yhi - ylo) - 1) * B;
+
+    // atrás do plano da frente, nada passa da maior amplitude: o enquadramento não conta o ar acima dos termos
+    const mexendo = this.enquadra(g, p, congela, A, B, P, Xp, Math.min(B, Zd(folga)), ca, sa, ce, se);
+    const { s, cx, cy } = this.ajuste!;
+    const pr: Projecao = { ax: s * ca, ad: s * sa, c1: cx, bx: s * sa * se, bd: -s * ca * se, bz: -s * ce, c2: cy };
+    const tx = (X: number, D: number) => pr.ax * X + pr.ad * D + pr.c1;
+    const ty = (X: number, D: number, Z: number) => pr.bx * X + pr.bd * D + pr.bz * Z + pr.c2;
+    const dentroY = (v: number) => v >= ylo - 1e-9 && v <= yhi + 1e-9, dentroX = (x: number) => x >= xlo - 1e-9 && x <= xhi + 1e-9;
+    const temZero = ylo < 0 && yhi > 0, Z0 = temZero ? Zd(0) : -B, Df = -P / 2, Dt = P / 2;
+    const segmento = (X1: number, D1: number, Z1: number, X2: number, D2: number, Z2: number) => {
+      ctx.moveTo(tx(X1, D1), ty(X1, D1, Z1));
+      ctx.lineTo(tx(X2, D2), ty(X2, D2, Z2));
+    };
     ctx.clearRect(0, 0, T.W, T.H);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
@@ -59,183 +85,221 @@ export class Vista3D {
     const visivel = (tr: { iu: number; iv: number }) => tr.iv > iA + 1e-6 && tr.iu < iB - 1e-6;
     if (this.s.length !== am.M) { this.s = new Float32Array(am.M); this.s2 = new Float32Array(am.M); }
 
-    const dentroY = (v: number) => v >= ylo - 1e-9 && v <= yhi + 1e-9, dentroX = (x: number) => x >= xlo - 1e-9 && x <= xhi + 1e-9;
-    const segmento = (X1: number, D1: number, Z1: number, X2: number, D2: number, Z2: number) => {
-      ctx.moveTo(sx(X1, D1), sy(X1, D1, Z1));
-      ctx.lineTo(sx(X2, D2), sy(X2, D2, Z2));
-    };
-    const temZero = ylo < 0 && yhi > 0, Z0 = temZero ? Zw(0) : -1;
-
-    // os termos, cada um no seu plano, de trás para a frente
+    // os planos dos termos: o índice n vai para o fundo; com mais termos, os planos se aproximam
     const fam = c.familia, n0 = fam.primeiro, nMax = am.S.length - 1, k = Math.min(nMax, Math.floor(c.nu)), fr = c.nu - k;
-    const ultimo = fr > 1e-3 && k < nMax ? k + 1 : k, Nd = Math.max(n0 + 7, c.nu), Dn = (n: number) => (PROF * (n - n0 + 1)) / (Nd - n0 + 1);
+    const ultimo = fr > 1e-3 && k < nMax ? k + 1 : k, Nd = Math.max(n0 + 7, c.nu);
+    const Dn = (n: number) => Df + (P * (n - n0 + 1)) / (Nd - n0 + 1);
+    const amp = c.expansao.amp, nulo = (n: number) => amp[n] < 1e-12 * c.expansao.ampMax;
+
+    // chão: um tom de fundo, com as linhas de x que correm para o fundo; as cortinas as cobrem
+    if (p > 0.01) {
+      ctx.globalAlpha = p;
+      ctx.fillStyle = cores.chao;
+      ctx.beginPath();
+      ctx.moveTo(tx(-A, Df), ty(-A, Df, -B));
+      ctx.lineTo(tx(A, Df), ty(A, Df, -B));
+      ctx.lineTo(tx(A, Dt), ty(A, Dt, -B));
+      ctx.lineTo(tx(-A, Dt), ty(-A, Dt, -B));
+      ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = cores.linha;
+      for (const [ms, op] of mx) {
+        ctx.globalAlpha = p * op;
+        ctx.beginPath();
+        for (const m of ms) if (dentroX(m.v)) segmento(Xd(m.v), Df, -B, Xd(m.v), Dt, -B);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // cada termo no seu plano, do fundo para a frente: a cortina na cor do chão, o zero e a curva
     const periodosNaJanela = (xhi - xlo) / (fam.b - fam.a), total = i1 - i0;
-    const amp = c.expansao.amp;
     const planos: { a: Amostra; op: number }[] = [{ a: am, op: pE }];
     if (de) planos.unshift({ a: de.amostra, op: 1 - pE });
-    // cada plano é um cartão na cor do papel, do termo até o chão: o da frente esconde o de trás
     for (let n = ultimo; n >= n0; n--) {
-      const D = Dn(n), peso = n <= k ? 1 : fr, nulo = amp[n] < 1e-12 * c.expansao.ampMax;
+      const D = Dn(n), peso = n <= k ? 1 : fr, fundo = P > 0 ? (D - Df) / P : 0;
       const pts = Math.min(total, Math.max(96, Math.ceil(18 * (n + 1) * periodosNaJanela))), passo = Math.max(1, Math.floor(total / pts));
       for (const { a, op } of planos) {
-        const alfa = p * op * peso;
+        const alfa = p * op * peso * deFrente;
         if (alfa <= 0.01) continue;
         const curva = new Path2D();
-        if (!nulo) {
+        if (!nulo(n)) {
           const Sn = a.S[n], Sm = n > 0 ? a.S[n - 1] : null;
           for (let i = i0; ; i += passo) {
             if (i > i1) i = i1;
-            const X = Xw(xs[i]), Z = Zw((Sm ? Sn[i] - Sm[i] : Sn[i]) * peso);
-            if (i === i0) curva.moveTo(sx(X, D), sy(X, D, Z)); else curva.lineTo(sx(X, D), sy(X, D, Z));
+            const X = Xd(xs[i]), Z = Zd((Sm ? Sn[i] - Sm[i] : Sn[i]) * peso);
+            if (i === i0) curva.moveTo(tx(X, D), ty(X, D, Z)); else curva.lineTo(tx(X, D), ty(X, D, Z));
             if (i === i1) break;
           }
-          const cartao = new Path2D(curva);
-          cartao.lineTo(sx(1, D), sy(1, D, -1));
-          cartao.lineTo(sx(-1, D), sy(-1, D, -1));
-          cartao.closePath();
-          ctx.globalAlpha = 0.92 * alfa;
-          ctx.fillStyle = cores.papel;
-          ctx.fill(cartao);
-        }
-        if (temZero) { // trilho: o zero do plano
-          ctx.globalAlpha = alfa;
-          ctx.strokeStyle = cores.grade;
+        } else { curva.moveTo(tx(-A, D), ty(-A, D, Z0)); curva.lineTo(tx(A, D), ty(A, D, Z0)); }
+        const cortina = new Path2D(curva);
+        cortina.lineTo(tx(A, D), ty(A, D, -B));
+        cortina.lineTo(tx(-A, D), ty(-A, D, -B));
+        cortina.closePath();
+        ctx.globalAlpha = alfa;
+        ctx.fillStyle = cores.cortina;
+        ctx.fill(cortina);
+        if (temZero) {
+          ctx.globalAlpha = 0.7 * alfa;
+          ctx.strokeStyle = cores.eixo;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          segmento(-1, D, Z0, 1, D, Z0);
+          segmento(-A, D, Z0, A, D, Z0);
           ctx.stroke();
         }
-        if (!nulo) {
-          ctx.globalAlpha = 0.8 * alfa;
+        if (!nulo(n)) {
+          ctx.globalAlpha = alfa * (1 - 0.35 * fundo); // os do fundo, um pouco mais claros
           ctx.strokeStyle = cores.soma;
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.6;
           ctx.stroke(curva);
-          if (n === c.termo && c.alfaTermo > 0.01 && !de) {
-            ctx.globalAlpha = p * c.alfaTermo;
-            ctx.strokeStyle = cores.termo;
-            ctx.lineWidth = 2;
-            ctx.stroke(curva);
-          }
         }
       }
     }
-    // eixo n, na parede das hastes
-    ctx.globalAlpha = p;
-    ctx.strokeStyle = cores.eixo;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    segmento(parede, 0, Z0, parede, Dn(Math.max(ultimo, n0)), Z0);
-    ctx.stroke();
-    // hastes das amplitudes, na parede do lado da câmera: ficam na frente dos cartões
-    for (let n = n0; n <= ultimo; n++) {
-      const D = Dn(n), peso = n <= k ? 1 : fr, A = amp[n] * peso, Za = Zw(A);
-      if (amp[n] < 1e-12 * c.expansao.ampMax || A <= 1e-9 * (yhi - ylo)) continue;
-      ctx.globalAlpha = 0.65 * p * peso;
-      ctx.strokeStyle = n === c.termo && c.alfaTermo > 0.5 && !de ? cores.termo : cores.soma;
-      ctx.fillStyle = ctx.strokeStyle;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      segmento(parede, D, Z0, parede, D, Za);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(sx(parede, D), sy(parede, D, Za), 2.4, 0, 2 * Math.PI);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
 
-    // plano da frente: a soma parcial, também como cartão
+    // parede da direita: o eixo n e uma haste por termo, com a amplitude
+    if (p > 0.01) {
+      ctx.globalAlpha = p;
+      ctx.strokeStyle = cores.eixo;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      segmento(Xp, Df, Z0, Xp, Dt, Z0);
+      ctx.stroke();
+      ctx.strokeStyle = ctx.fillStyle = cores.soma;
+      ctx.lineWidth = 2;
+      for (let n = n0; n <= ultimo; n++) {
+        const D = Dn(n), peso = n <= k ? 1 : fr, Za = Zd(amp[n] * peso);
+        if (nulo(n) || Math.abs(Za - Z0) < 0.5 / s) continue;
+        ctx.globalAlpha = 0.85 * p * peso;
+        ctx.beginPath();
+        segmento(Xp, D, Z0, Xp, D, Za);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(tx(Xp, D), ty(Xp, D, Za), 2.6, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // plano da frente: a soma parcial, com a sua cortina
     const S = somaEm(am, c.nu, this.s, i0, i1);
     if (de) {
       const So = somaEm(de.amostra, c.nu, this.s2, i0, i1);
       for (let i = i0; i <= i1; i++) S[i] = So[i] + (S[i] - So[i]) * pE;
     }
-    ctx.beginPath();
-    for (let i = i0; i <= i1; i++) { const X = Xw(xs[i]), Z = Zw(S[i]); if (i === i0) ctx.moveTo(sx(X, 0), sy(X, 0, Z)); else ctx.lineTo(sx(X, 0), sy(X, 0, Z)); }
-    ctx.lineTo(sx(1, 0), sy(1, 0, -1));
-    ctx.lineTo(sx(-1, 0), sy(-1, 0, -1));
-    ctx.closePath();
-    ctx.globalAlpha = 0.92 * p;
-    ctx.fillStyle = cores.papel;
-    ctx.fill();
-    ctx.globalAlpha = 1;
+    if (p > 0.01) {
+      ctx.beginPath();
+      for (let i = i0; i <= i1; i++) { const X = Xd(xs[i]), Z = Zd(S[i]); if (i === i0) ctx.moveTo(tx(X, Df), ty(X, Df, Z)); else ctx.lineTo(tx(X, Df), ty(X, Df, Z)); }
+      ctx.lineTo(tx(A, Df), ty(A, Df, -B));
+      ctx.lineTo(tx(-A, Df), ty(-A, Df, -B));
+      ctx.closePath();
+      ctx.globalAlpha = p * deFrente;
+      ctx.fillStyle = cores.cortina;
+      ctx.fill();
+    }
 
-    // grade do plano da frente, como no gráfico em 2D
+    // grade do plano da frente, a do gráfico em 2D: some ao girar, e o chão passa a dar as referências
+    const opGrade = Math.max(0, 1 - 1.6 * p);
     ctx.lineWidth = 1;
     ctx.strokeStyle = cores.grade;
     for (const [ms, op] of my) {
-      ctx.globalAlpha = op;
+      ctx.globalAlpha = op * opGrade;
       ctx.beginPath();
-      for (const m of ms) if (m.v !== 0 && dentroY(m.v)) segmento(-1, 0, Zw(m.v), 1, 0, Zw(m.v));
+      for (const m of ms) if (m.v !== 0 && dentroY(m.v)) segmento(-A, Df, Zd(m.v), A, Df, Zd(m.v));
       ctx.stroke();
     }
     for (const [ms, op] of mx) {
-      ctx.globalAlpha = op;
+      ctx.globalAlpha = op * opGrade;
       ctx.beginPath();
-      for (const m of ms) if (dentroX(m.v)) segmento(Xw(m.v), 0, -1, Xw(m.v), 0, 1);
+      for (const m of ms) if (dentroX(m.v)) segmento(Xd(m.v), Df, -B, Xd(m.v), Df, B);
       ctx.stroke();
     }
-    ctx.globalAlpha = 1;
-    // plano da frente: eixo, área do erro, f(x) e S_N(x)
-    if (temZero) { ctx.strokeStyle = cores.eixo; ctx.lineWidth = 1; ctx.beginPath(); segmento(-1, 0, Z0, 1, 0, Z0); ctx.stroke(); }
-    if (c.alfaErro > 0.01) {
-      ctx.fillStyle = rgba(cores.soma3, 0.14 * pE * c.alfaErro);
-      for (const tr of am.trechos) {
-        if (!visivel(tr)) continue;
-        const u = Math.max(tr.iu, i0), v = Math.min(tr.iv, i1);
-        ctx.beginPath();
-        for (let i = u; i <= v; i++) { const X = Xw(xs[i]), Z = Zw(S[i]); if (i === u) ctx.moveTo(sx(X, 0), sy(X, 0, Z)); else ctx.lineTo(sx(X, 0), sy(X, 0, Z)); }
-        for (let i = v; i >= u; i--) { const X = Xw(xs[i]); ctx.lineTo(sx(X, 0), sy(X, 0, Zw(tr.fy[i - tr.iu]))); }
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-    const tracaF = (a: Amostra, op: number) => {
+    ctx.globalAlpha = deFrente;
+    if (temZero) { ctx.strokeStyle = cores.eixo; ctx.lineWidth = 1; ctx.beginPath(); segmento(-A, Df, Z0, A, Df, Z0); ctx.stroke(); }
+
+    // f(x) e o erro f(x) − S_N(x), sem ligar os saltos de f; por cima, S_N(x)
+    const tracaTrechos = (a: Amostra, op0: number, cor: string, largura: number, erro: boolean) => {
+      const op = op0 * deFrente;
       if (op <= 0.01) return;
       ctx.globalAlpha = op;
-      ctx.strokeStyle = cores.grafite;
-      ctx.lineWidth = 1.75;
+      ctx.strokeStyle = cor;
+      ctx.lineWidth = largura;
       for (const tr of a.trechos) {
         if (!visivel(tr)) continue;
         const u = Math.max(tr.iu, i0), v = Math.min(tr.iv, i1);
         ctx.beginPath();
-        for (let i = u; i <= v; i++) { const X = Xw(xs[i]), Z = Zw(tr.fy[i - tr.iu]); if (i === u) ctx.moveTo(sx(X, 0), sy(X, 0, Z)); else ctx.lineTo(sx(X, 0), sy(X, 0, Z)); }
+        for (let i = u; i <= v; i++) {
+          const X = Xd(xs[i]), Z = Zd(tr.fy[i - tr.iu] - (erro ? S[i] : 0));
+          if (i === u) ctx.moveTo(tx(X, Df), ty(X, Df, Z)); else ctx.lineTo(tx(X, Df), ty(X, Df, Z));
+        }
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
     };
-    if (de) tracaF(de.amostra, 1 - pE);
-    tracaF(am, pE);
-    // termo recém-somado também no plano da frente, como no 2D, enquanto a vista gira
-    if (c.alfaTermo > 0.01 && c.termo >= 1 && !de && p < 1) {
-      const A = am.S[c.termo], B = am.S[c.termo - 1];
-      ctx.globalAlpha = c.alfaTermo * (1 - p);
-      ctx.strokeStyle = cores.termo;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let i = i0; i <= i1; i++) { const X = Xw(xs[i]), Z = Zw(A[i] - B[i]); if (i === i0) ctx.moveTo(sx(X, 0), sy(X, 0, Z)); else ctx.lineTo(sx(X, 0), sy(X, 0, Z)); }
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
+    if (de) tracaTrechos(de.amostra, 1 - pE, cores.grafite, 1.75, false);
+    tracaTrechos(am, pE, cores.grafite, 1.75, false);
+    if (de) tracaTrechos(de.amostra, (1 - pE) * c.alfaErro, cores.erro, 2, true);
+    tracaTrechos(am, pE * c.alfaErro, cores.erro, 2, true);
+    ctx.globalAlpha = deFrente;
     ctx.strokeStyle = cores.soma;
     ctx.lineWidth = 3;
     ctx.beginPath();
-    for (let i = i0; i <= i1; i++) { const X = Xw(xs[i]), Z = Zw(S[i]); if (i === i0) ctx.moveTo(sx(X, 0), sy(X, 0, Z)); else ctx.lineTo(sx(X, 0), sy(X, 0, Z)); }
+    for (let i = i0; i <= i1; i++) { const X = Xd(xs[i]), Z = Zd(S[i]); if (i === i0) ctx.moveTo(tx(X, Df), ty(X, Df, Z)); else ctx.lineTo(tx(X, Df), ty(X, Df, Z)); }
     ctx.stroke();
+    ctx.globalAlpha = 1;
 
     // rótulos: os do 2D presos ao plano da frente e os números do eixo n
     const o: string[] = [], px = g.estreito ? 13 : 14.5, cor = "var(--suave)";
-    for (const [ms, op] of my) for (const m of ms) if (dentroY(m.v)) o.push(poe(m.r, px, sx(-1, 0) - 9, sy(-1, 0, Zw(m.v)), "dm", cor, op));
-    const largura = (sx(1, 0) - sx(-1, 0)) / g.pw, opX = Math.max(0, Math.min(1, (largura - 0.18) / 0.14)); // de lado, o plano da frente fica estreito
-    for (const [ms, op] of mx) for (const m of ms) if (dentroX(m.v)) { const X = Xw(m.v); o.push(poe(m.r, px, sx(X, 0), sy(X, 0, -1) + 21, "cb", cor, op * opX)); }
-    o.push(poe(rotulo("x"), px + 2, sx(0, 0), sy(0, 0, -1) + 41, "cb", "var(--tinta)", opX));
+    for (const [ms, op] of my) for (const m of ms) if (dentroY(m.v)) o.push(poe(m.r, px, tx(-A, Df) - 9, ty(-A, Df, Zd(m.v)), "dm", cor, op));
+    const largura = (tx(A, Df) - tx(-A, Df)) / g.pw, opX = Math.max(0, Math.min(1, (largura - 0.18) / 0.14)); // de lado, a frente fica estreita
+    for (const [ms, op] of mx) for (const m of ms) if (dentroX(m.v)) { const X = Xd(m.v); o.push(poe(m.r, px, tx(X, Df), ty(X, Df, -B) + 21, "cb", cor, op * opX)); }
+    // o x vai abaixo do meio da borda da frente, afastado dela na perpendicular: com a borda inclinada, não encosta nos números
+    const bx = tx(A, Df) - tx(-A, Df), by = ty(A, Df, -B) - ty(-A, Df, -B), bl = Math.hypot(bx, by) || 1;
+    o.push(poe(rotulo("x"), px + 2, tx(0, Df) - (41 * by) / bl, ty(0, Df, -B) + (41 * bx) / bl, "cb", "var(--tinta)", opX));
     if (p > 0.02) {
-      const passoN = ultimo - n0 <= 10 ? 1 : ultimo - n0 <= 30 ? 5 : 10;
-      const marcaN = (r: RotuloTex, D: number, op: number) => o.push(poe(r, px, sx(parede, D) + 4 * lado, sy(parede, D, Z0) + 17, "cb", cor, op * p));
-      marcaN(rotulo("sn"), 0, 1);
+      // passo entre os números: o menor de 1, 2, 5, 10, 20 que os deixa a pelo menos 20 px um do outro
+      const dist = (D1: number, D2: number) => Math.hypot(tx(Xp, D2) - tx(Xp, D1), ty(Xp, D2, Z0) - ty(Xp, D1, Z0));
+      const umPlano = dist(Dn(n0), Dn(n0 + 1)), passoN = [1, 2, 5, 10, 20].find((q) => q * umPlano >= 20) ?? 20;
+      const marcaN = (r: RotuloTex, D: number, op: number) => o.push(poe(r, px, tx(Xp, D) + 4, ty(Xp, D, Z0) + 17, "cb", cor, op * p));
+      if (dist(Df, Dn(n0)) >= 26) marcaN(rotulo("sn"), Df, 1);
       for (let n = n0; n <= ultimo; n++) if (n % passoN === 0 || n === n0) marcaN(texNum(String(n)), Dn(n), n <= k ? 1 : fr);
-      const Df = Dn(Math.max(ultimo, n0)) + 0.12;
-      o.push(poe(rotulo("n"), px + 2, sx(parede, Df) + 10 * lado, sy(parede, Df, Z0) + 6, "cb", "var(--tinta)", p));
+      const Dfim = Math.max(Dn(Math.max(ultimo, n0)), Df) + 0.1 * A;
+      o.push(poe(rotulo("n"), px + 2, tx(Xp, Dfim) + 10, ty(Xp, Dfim, Z0) + 6, "cb", "var(--tinta)", p));
     }
     T.ov.innerHTML = o.join("");
+    return mexendo;
+  }
+
+  /**
+   * Escala e centro que cabem a cena girada no retângulo livre do gráfico (com p = 0, o próprio gráfico em 2D). A
+   * cena é a caixa, mas atrás do plano da frente só até a altura Zt, a da maior amplitude: o contorno não depende
+   * de N, e o quadro fica parado enquanto os termos entram. Durante a troca de vista o enquadramento segue a cena a
+   * cada quadro; parado no 3D, alcança o novo aos poucos, e enquanto o usuário arrasta fica onde está. Devolve true
+   * enquanto ainda caminha.
+   */
+  private enquadra(g: Geometria, p: number, congela: boolean, A: number, B: number, P: number, Xp: number, Zt: number, ca: number, sa: number, ce: number, se: number): boolean {
+    let umin = Infinity, umax = -Infinity, vmin = Infinity, vmax = -Infinity;
+    const cantos: (readonly [number, number, number])[] = [];
+    for (const X of [-A, Xp]) {
+      cantos.push([X, -P / 2, -B], [X, -P / 2, B], [X, P / 2, -B], [X, P / 2, Zt]);
+      if (P > 0) cantos.push([X, -P / 2 + 1e-6, Zt]);
+    }
+    for (const [X, D, Z] of cantos) {
+      const u = X * ca + D * sa, v = Z * ce + (D * ca - X * sa) * se;
+      umin = Math.min(umin, u); umax = Math.max(umax, u); vmin = Math.min(vmin, v); vmax = Math.max(vmax, v);
+    }
+    const L = g.x0, R = g.x0 + g.pw - MARGEM_N * p, Tp = g.y0, Bp = g.y0 + g.ph;
+    const s = Math.min((R - L) / (umax - umin), (Bp - Tp) / (vmax - vmin));
+    const alvo: Enquadramento = { s, cx: (L + R) / 2 - (s * (umin + umax)) / 2, cy: (Tp + Bp) / 2 + (s * (vmin + vmax)) / 2 };
+    const medida = `${g.W}x${g.H}`, agora = performance.now(), dt = Math.min(0.05, Math.max(0, (agora - this.t) / 1000));
+    this.t = agora;
+    const atual = this.ajuste;
+    if (p < 1 || !atual || medida !== this.medida || poucoMovimento.matches) { this.ajuste = alvo; this.medida = medida; return false; }
+    if (congela) return false;
+    const q = 1 - Math.exp(-dt / TAU_AJUSTE);
+    const novo = { s: lerp(atual.s, alvo.s, q), cx: lerp(atual.cx, alvo.cx, q), cy: lerp(atual.cy, alvo.cy, q) };
+    const longe = Math.abs(novo.s - alvo.s) > 1e-3 * alvo.s || Math.abs(novo.cx - alvo.cx) > 0.3 || Math.abs(novo.cy - alvo.cy) > 0.3;
+    this.ajuste = longe ? novo : alvo;
+    return longe;
   }
 }

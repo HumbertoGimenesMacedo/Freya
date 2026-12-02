@@ -1,4 +1,4 @@
-// Plugin do Vite que transforma todo o LaTeX do Freya em SVG durante a compilação, com o MathJax 4
+// Plugin do Vite que transforma todo o LaTeX da Freya em SVG durante a compilação, com o MathJax 4
 // (fonte New Computer Modern). O navegador não carrega o MathJax: recebe só os desenhos dos glifos.
 //
 // - No index.html, <tex>…</tex> (em linha) e <texd>…</texd> (em destaque) viram <svg>.
