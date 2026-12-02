@@ -23,7 +23,7 @@ Fourier, Fourier–Legendre and Fourier–Bessel series, and the sampling theore
 
 - **Watch a series converge.** Pick a series and one of its four examples, then move $`N`$ from 0 to 60 or press play to add one term at a time.
 - **See the error.** The box in the legend turns on the error curve $`f(x)-S_N(x)`$, in orange. Next to it, the legend shows the norm of the error in the space of the series, in scientific notation.
-- **Read the spectrum.** For the Fourier series, switch between the one-sided spectrum ($`A_n`$, $`\varphi_n`$) and the two-sided one ($`\lvert c_n\rvert`$, $`\arg c_n`$), between magnitude and phase, and between linear and log scales. For the other two series, the lower plot shows the coefficients $`c_n`$. Tap or drag on it to pick $`N`$.
+- **Read the spectrum.** For the Fourier series, switch between the one-sided spectrum ($`A_n`$, $`\varphi_n`$) and the two-sided one ($`\lvert c_n\rvert`$, $`\arg\,c_n`$), between magnitude and phase, and between linear and log scales. For the other two series, the lower plot shows the coefficients $`c_n`$. Tap or drag on it to pick $`N`$.
 - **Turn the sum around in 3D.** Every term gets its own plane behind $`S_N(x)`$, with one stem per term on the wall. Drag to turn the scene and scroll or pinch to zoom (see [3D view](#3d-view)).
 - **Sample a signal.** The **Sampling** tab shows the sampling theorem, the Nyquist rate and aliasing (see [Sampling](#sampling)).
 - **Follow the formulas.** The **Formulas** panel has the function, the partial sum, the coefficients and the error, with the exact coefficients of each example. Hover over a formula, or tap it, and the plot highlights what it describes.
@@ -34,8 +34,8 @@ The plots fill the width and rearrange with the screen. On a laptop, where heigh
 
 | Series | Interval | Basis | Examples |
 | :-- | :-- | :-- | :-- |
-| Fourier | $`(-\pi,\pi)`$ | $`1,\ \cos(nx),\ \sin(nx)`$ | square wave, sawtooth, triangle wave, pulse |
-| Fourier–Legendre | $`(-1,1)`$ | $`P_n(x)`$ | step, line, absolute value, pulse |
+| Fourier | $`({-\pi},\pi)`$ | $`1,\ \cos(nx),\ \sin(nx)`$ | square wave, sawtooth, triangle wave, pulse |
+| Fourier–Legendre | $`({-1},1)`$ | $`P_n(x)`$ | step, line, absolute value, pulse |
 | Fourier–Bessel | $`(0,1)`$, weight $`x`$ | $`J_0(\alpha_n x)`$ | constant, parabola $`1-x^2`$, step, quadratic $`x^2`$ |
 
 <table>
@@ -124,16 +124,18 @@ In the formulas panel, the tab has equations (1) to (6) of the abstract, with th
 
 In each series, $`f`$ is approximated by the partial sum $`S_N`$ in an orthogonal basis of an inner product space. The coefficients are the projections of $`f`$ onto the functions of the basis.
 
-### Fourier series in $`L^2(-\pi,\pi)`$
+### Fourier series
+
+In $`L^2({-\pi},\pi)`$, with the trigonometric basis $`1,\ \cos(nx),\ \sin(nx)`$,
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/formulas/fourier-dark.svg">
-    <img src=".github/formulas/fourier-light.svg" alt="S_N(x) = a_0/2 + Σ_{n=1}^{N} (a_n cos(nx) + b_n sin(nx)) = Σ_{n=−N}^{N} c_n e^{inx}, with a_n = (1/π) ∫_{−π}^{π} f(x) cos(nx) dx, b_n = (1/π) ∫_{−π}^{π} f(x) sin(nx) dx and c_n = (1/(2π)) ∫_{−π}^{π} f(x) e^{−inx} dx.">
+    <img src=".github/formulas/fourier-light.svg" alt="S_N(x) = a_0/2 + Σ_{n=1}^{N} (a_n cos(nx) + b_n sin(nx)) = Σ_{n=−N}^{N} c_n e^{inx}, with a_n = (1/π) ∫_{−π}^{π} f(x) cos(nx) dx, b_n = (1/π) ∫_{−π}^{π} f(x) sin(nx) dx and c_n = (1/(2π)) ∫_{−π}^{π} f(x) e^{−inx} dx, so that c_0 = a_0/2 and c_{±n} = (a_n ∓ i b_n)/2 for n ≥ 1.">
   </picture>
 </p>
 
-So $`c_0=a_0/2`$ and $`c_{\pm n}=(a_n\mp i\,b_n)/2`$ for $`n\geq 1`$. Writing the same sum with phase-shifted cosines gives the one-sided spectrum,
+Writing the same sum with phase-shifted cosines gives the one-sided spectrum,
 
 <p align="center">
   <picture>
@@ -142,9 +144,11 @@ So $`c_0=a_0/2`$ and $`c_{\pm n}=(a_n\mp i\,b_n)/2`$ for $`n\geq 1`$. Writing th
   </picture>
 </p>
 
-and the two-sided spectrum shows $`\lvert c_n\rvert`$ and $`\arg c_n`$ for $`-N\leq n\leq N`$, with $`c_{-n}=\overline{c_n}`$.
+and the two-sided spectrum shows $`\lvert c_n\rvert`$ and $`\arg\,c_n`$ for $`-N\leq n\leq N`$, with $`c_{-n}=\overline{c_n}`$.
 
-### Fourier–Legendre series in $`L^2(-1,1)`$
+### Fourier–Legendre series
+
+In $`L^2({-1},1)`$, with the Legendre polynomials $`P_n(x)`$,
 
 <p align="center">
   <picture>
@@ -153,7 +157,7 @@ and the two-sided spectrum shows $`\lvert c_n\rvert`$ and $`\arg c_n`$ for $`-N\
   </picture>
 </p>
 
-The Legendre polynomials come from the recurrence
+The polynomials come from the recurrence
 
 <p align="center">
   <picture>
@@ -164,7 +168,9 @@ The Legendre polynomials come from the recurrence
 
 starting from $`P_0(x)=1`$ and $`P_1(x)=x`$.
 
-### Fourier–Bessel series in $`L^2_x(0,1)`$
+### Fourier–Bessel series
+
+In $`L^2_x(0,1)`$, with the functions $`J_0(\alpha_n x)`$,
 
 <p align="center">
   <picture>
@@ -173,7 +179,7 @@ starting from $`P_0(x)=1`$ and $`P_1(x)=x`$.
   </picture>
 </p>
 
-Here the inner product has weight $`x`$, $`\langle g,h\rangle_{L^2_x(0,1)}=\int_0^1 x\,g(x)\,h(x)\,dx`$, and $`\alpha_1\approx 2.4048`$, $`\alpha_2\approx 5.5201`$, $`\alpha_3\approx 8.6537`$, … are the positive zeros of $`J_0`$.
+Here the inner product carries the weight $`x`$, $`\langle g,h\rangle_{L^2_x(0,1)}=\int_0^1 x\,g(x)\,h(x)\,dx`$, and $`\alpha_1\approx 2.4048`$, $`\alpha_2\approx 5.5201`$, $`\alpha_3\approx 8.6537`$, … are the positive zeros of $`J_0`$.
 
 ### The error
 
@@ -186,17 +192,17 @@ By the orthogonality of the basis, the norm of the error follows from the coeffi
   </picture>
 </p>
 
-These identities give Freya the norm of the error for every $`N`$ without integrating $`\bigl(f(x)-S_N(x)\bigr)^2`$ again.
+These identities give Freya the norm of the error for every $`N`$ without integrating $`(f(x)-S_N(x))^2`$ again.
 
 ## How Freya computes
 
-- **Integrals.** Gauss–Legendre quadrature with 200 nodes on each piece where $`f`$ is given by a single expression. The nodes are the zeros of $`P_{200}`$, found by Newton's method, and the weights are $`2/\bigl((1-t_i^2)\,P_{200}'(t_i)^2\bigr)`$.
+- **Integrals.** Gauss–Legendre quadrature with 200 nodes on each piece where $`f`$ is given by a single expression. The nodes are the zeros of $`P_{200}`$, found by Newton's method, and the weights are $`w_i=2\,(1-t_i^2)^{-1}\,P_{200}'(t_i)^{-2}`$.
 - **Legendre polynomials.** By the recurrence above, at every quadrature node and every point of the plot.
 - **Bessel functions.** $`J_0`$ and $`J_1`$ come from the [stdlib](https://github.com/stdlib-js/stdlib) library. The zeros $`\alpha_n`$ come from Newton's method, started from McMahon's asymptotic approximation[^mcmahon].
 - **Partial sums.** Accumulated, $`S_N=S_{N-1}+(\text{term }N)`$, on a uniform grid that contains the break points of $`f`$, with about 1.25 points per pixel. During transitions, the next term comes in multiplied by a factor that goes from 0 to 1.
 - **Error.** By the identities above, with Kahan's compensated summation[^kahan], which keeps digits from being lost when the norm of the error becomes much smaller than the norm of $`f`$.
-- **Interpolation.** The sum of the interpolation formula is cut at 400 samples on each side of the window from 0 to 0.5 s. Since $`\sin(\pi(x-n))=(-1)^n\sin(\pi x)`$ with $`x=t/T_s`$, each instant costs a single sine. The truncation error stays in the thousandths; only next to the Nyquist rate, where the series converges slowly, does it approach 1%.
-- **Checks.** The tests compare the computed coefficients with the exact formulas of each example, verified with SymPy and mpmath: up to $`n=60`$, the difference stays below $`10^{-12}`$. They compare the error norm with the direct integral of $`\bigl(f(x)-S_N(x)\bigr)^2`$, and the zeros of $`J_0`$ with the values from mpmath, to within $`10^{-11}`$. They also check the orthogonality of the bases, the Gibbs phenomenon (about 9% of the jump) and the convergence to the mean of the one-sided limits at jumps. For sampling, they check that the interpolation returns $`g(t)`$ above the Nyquist rate, the samples themselves at the instants $`nT_s`$ and, with $`f_s=3W/2`$, the cosine $`\cos(2\pi\cdot 5\,t)`$.
+- **Interpolation.** The sum of the interpolation formula is cut at 400 samples on each side of the window from 0 to 0.5 s. Since $`\sin(\pi(x-n))=({-1})^n\sin(\pi x)`$ with $`x=f_s t`$, each instant costs a single sine. The truncation error stays in the thousandths; only next to the Nyquist rate, where the series converges slowly, does it approach 1%.
+- **Checks.** The tests compare the computed coefficients with the exact formulas of each example, verified with SymPy and mpmath: up to $`n=60`$, the difference stays below $`10^{-12}`$. They compare the error norm with the direct integral of $`(f(x)-S_N(x))^2`$, and the zeros of $`J_0`$ with the values from mpmath, to within $`10^{-11}`$. They also check the orthogonality of the bases, the Gibbs phenomenon (about 9% of the jump) and the convergence to the mean of the one-sided limits at jumps. For sampling, they check that the interpolation returns $`g(t)`$ above the Nyquist rate, the samples themselves at the instants $`nT_s`$ and, with $`f_s=3W/2`$, the cosine $`\cos(2\pi\cdot 5\,t)`$.
 
 ## Architecture: model, view and controller
 

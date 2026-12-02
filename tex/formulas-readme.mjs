@@ -19,7 +19,8 @@ export const FORMULAS = {
   fourier: String.raw`\begin{aligned}
 S_N(x)&=\frac{a_0}{2}+\sum_{n=1}^{N}\bigl(a_n\cos(nx)+b_n\sin(nx)\bigr)=\sum_{n=-N}^{N}c_n\,e^{inx},\\[8pt]
 a_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\cos(nx)\,dx,\qquad b_n=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\sin(nx)\,dx,\\[8pt]
-c_n&=\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)\,e^{-inx}\,dx.
+c_n&=\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)\,e^{-inx}\,dx,\\[8pt]
+c_0&=\frac{a_0}{2},\qquad c_{\pm n}=\frac{a_n\mp i\,b_n}{2}\quad(n\geq 1).
 \end{aligned}`,
   "one-sided-spectrum": String.raw`\begin{aligned}
 S_N(x)&=\sum_{n=0}^{N}A_n\cos(nx+\varphi_n),\\[8pt]
