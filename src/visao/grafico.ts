@@ -1,6 +1,6 @@
 // Gráfico principal: f(x) em grafite, S_N(x) em azul e, se a caixa da legenda estiver marcada, o erro f(x) − S_N(x) em laranja.
 import { somaEm, type Amostra } from "../modelo/amostragem";
-import { faixaDaCena, type Cena } from "./cena";
+import { faixaDaCena, opacidadeDe, type Cena } from "./cena";
 import { MARCAS_X, marcasY } from "./eixos";
 import { Vista3D, type Conjunto, type Marca } from "./grafico3d";
 import { poe, rotulo } from "./tex";
@@ -54,6 +54,9 @@ export class GraficoPrincipal {
     if (this.rotulosDo3D) { refazRotulos = true; this.rotulosDo3D = false; }
     const am = c.amostra, de = c.anterior, pE = de ? de.p : 1;
     const [ylo, yhi] = faixaDaCena(c);
+    // destaque vindo das fórmulas: o resto cai a 30 %; com o erro destacado, a sua curva aparece mesmo desligada
+    const d = c.destaque, opF = opacidadeDe(d, "f"), opS = opacidadeDe(d, "soma"), opE = opacidadeDe(d, "erro");
+    const aE = Math.max(c.alfaErro, d.qual === "erro" ? d.p : 0);
     const { xlo, xhi } = c, sx = g.pw / (xhi - xlo), sy = g.ph / (yhi - ylo), xs = am.xs;
     const X = (x: number) => g.x0 + (x - xlo) * sx, Y = (y: number) => g.y0 + g.ph - (y - ylo) * sy;
     const dentroY = (v: number) => v >= ylo - 1e-9 && v <= yhi + 1e-9, dentroX = (x: number) => x >= xlo - 1e-9 && x <= xhi + 1e-9;
@@ -110,8 +113,8 @@ export class GraficoPrincipal {
       }
       ctx.globalAlpha = 1;
     };
-    if (de) tracaF(de.amostra, 1 - pE);
-    tracaF(am, pE);
+    if (de) tracaF(de.amostra, (1 - pE) * opF);
+    tracaF(am, pE * opF);
 
     // f(x) − S_N(x), também sem ligar os saltos de f
     const tracaErro = (a: Amostra, op: number) => {
@@ -128,15 +131,17 @@ export class GraficoPrincipal {
       }
       ctx.globalAlpha = 1;
     };
-    if (de) tracaErro(de.amostra, (1 - pE) * c.alfaErro);
-    tracaErro(am, pE * c.alfaErro);
+    if (de) tracaErro(de.amostra, (1 - pE) * aE * opE);
+    tracaErro(am, pE * aE * opE);
 
     // S_N(x)
+    ctx.globalAlpha = opS;
     ctx.strokeStyle = cores.soma;
     ctx.lineWidth = 3;
     ctx.beginPath();
     for (let i = i0; i <= i1; i++) { const x = X(xs[i]), y = Y(S[i]); if (i === i0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
     ctx.stroke();
+    ctx.globalAlpha = 1;
     ctx.restore();
 
     // rótulos em LaTeX, refeitos só quando mudam

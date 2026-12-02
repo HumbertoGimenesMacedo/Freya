@@ -6,7 +6,7 @@
 // projeção ortográfica, e enquadrada no retângulo do gráfico por uma só escala, sem distorcer. Com p = 0 a caixa
 // é o próprio gráfico em 2D, sem profundidade e sem giro, e a troca de vista vira uma rotação contínua.
 import { somaEm, type Amostra } from "../modelo/amostragem";
-import { faixaDaCena, type Cena } from "./cena";
+import { faixaDaCena, opacidadeDe, type Cena } from "./cena";
 import { poe, rotulo, texNum, type RotuloTex } from "./tex";
 import type { Cores, Geometria, Tela } from "./tela";
 
@@ -56,6 +56,9 @@ export class Vista3D {
     const A = g.pw / 2, B = lerp(g.ph / 2, altura3D(g) * A, p), P = PROFUNDIDADE_3D * A * p, Xp = A * (1 + PAREDE * p);
     // de lado, os planos ficam de perfil e só as hastes contam: as curvas somem perto dos 90°
     const deFrente = suave(ca / 0.22);
+    // destaque vindo das fórmulas: os termos e as hastes contam como a soma e como o espectro
+    const d = c.destaque, opF = opacidadeDe(d, "f"), opS = opacidadeDe(d, "soma"), opE = opacidadeDe(d, "erro"), opT = opacidadeDe(d, "soma", "espectro");
+    const aE = Math.max(c.alfaErro, d.qual === "erro" ? d.p : 0);
 
     // dados → caixa: no 3D, a faixa vertical cresce até caberem o zero e todos os termos (|termo n| ≤ amplitude n)
     const [ylo2, yhi2] = faixaDaCena(c), folga = 1.06 * c.expansao.ampMax;
@@ -99,7 +102,7 @@ export class Vista3D {
       const D = Dn(n), peso = n <= k ? 1 : fr, fundo = P > 0 ? (D - Df) / P : 0;
       const pts = Math.min(total, Math.max(96, Math.ceil(18 * (n + 1) * periodosNaJanela))), passo = Math.max(1, Math.floor(total / pts));
       for (const { a, op } of planos) {
-        const alfa = p * op * peso * deFrente;
+        const alfa = p * op * peso * deFrente * opT;
         if (alfa <= 0.01) continue;
         const curva = new Path2D();
         if (!nulo(n)) {
@@ -141,7 +144,7 @@ export class Vista3D {
       for (let n = n0; n <= ultimo; n++) {
         const D = Dn(n), peso = n <= k ? 1 : fr, Za = Zd(amp[n] * peso);
         if (nulo(n) || Math.abs(Za - Z0) < 0.5 / s) continue;
-        ctx.globalAlpha = 0.85 * p * peso;
+        ctx.globalAlpha = 0.85 * p * peso * opT;
         ctx.beginPath();
         segmento(Xp, D, Z0, Xp, D, Za);
         ctx.stroke();
@@ -226,11 +229,11 @@ export class Vista3D {
       }
       ctx.globalAlpha = 1;
     };
-    if (de) tracaTrechos(de.amostra, 1 - pE, cores.grafite, 1.75, false);
-    tracaTrechos(am, pE, cores.grafite, 1.75, false);
-    if (de) tracaTrechos(de.amostra, (1 - pE) * c.alfaErro, cores.erro, 2, true);
-    tracaTrechos(am, pE * c.alfaErro, cores.erro, 2, true);
-    ctx.globalAlpha = deFrente;
+    if (de) tracaTrechos(de.amostra, (1 - pE) * opF, cores.grafite, 1.75, false);
+    tracaTrechos(am, pE * opF, cores.grafite, 1.75, false);
+    if (de) tracaTrechos(de.amostra, (1 - pE) * aE * opE, cores.erro, 2, true);
+    tracaTrechos(am, pE * aE * opE, cores.erro, 2, true);
+    ctx.globalAlpha = deFrente * opS;
     ctx.strokeStyle = cores.soma;
     ctx.lineWidth = 3;
     ctx.beginPath();

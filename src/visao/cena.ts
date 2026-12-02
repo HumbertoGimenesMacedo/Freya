@@ -31,7 +31,14 @@ export interface Cena {
   readonly modo: ModoEspectro;
   /** Vista 3D: p vai de 0 (gráfico plano) a 1 (3D); azimute e elevação da câmera, em radianos; congela enquanto o usuário arrasta. */
   readonly tresD: { readonly p: number; readonly azimute: number; readonly elevacao: number; readonly congela: boolean };
+  /** O que o bloco de fórmula sob o mouse descreve (f, soma, erro, espectro) e quanto já se destacou, de 0 a 1. */
+  readonly destaque: Destaque;
 }
+
+export interface Destaque { readonly qual: string | null; readonly p: number }
+
+/** Opacidade de um elemento do gráfico: inteira se é o destacado ou se nada está destacado; senão, cai a 30 %. */
+export const opacidadeDe = (d: Destaque, ...chaves: string[]): number => (d.qual === null || chaves.includes(d.qual) ? 1 : 1 - 0.7 * d.p);
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 

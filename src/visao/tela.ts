@@ -5,7 +5,9 @@ export type RGB = readonly [number, number, number];
 export interface Cores {
   readonly papel: string; readonly tinta: string; readonly suave: string; readonly linha: string; readonly grade: string;
   readonly eixo: string; readonly grafite: string; readonly soma: string; readonly erro: string; readonly fora: string;
-  readonly soma3: RGB; readonly fora3: RGB;
+  readonly soma3: RGB; readonly fora3: RGB; readonly erro3: RGB;
+  /** Fundo da faixa |f| < f_s/2, no espectro da amostragem. */
+  readonly banda: string;
 }
 
 function rgb(h: string): RGB {
@@ -15,6 +17,8 @@ function rgb(h: string): RGB {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 export const rgba = (c: RGB, a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+/** A cor a caminho de b: t = 0 é a, t = 1 é b. */
+export const mistura = (a: RGB, b: RGB, t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
 
 /** Lê as cores do tema (variáveis CSS), que mudam com o modo escuro. */
 export function leCores(): Cores {
@@ -22,6 +26,7 @@ export function leCores(): Cores {
   return {
     papel: v("papel"), tinta: v("tinta"), suave: v("suave"), linha: v("linha"), grade: v("grade"), eixo: v("eixo"),
     grafite: v("grafite"), soma: v("soma"), erro: v("erro"), fora: v("fora"), soma3: rgb(v("soma")), fora3: rgb(v("fora")),
+    erro3: rgb(v("erro")), banda: v("banda"),
   };
 }
 

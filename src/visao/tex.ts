@@ -51,6 +51,7 @@ export function texNum(t: string): RotuloTex {
 /** Separador decimal da página: vírgula em português, ponto em inglês. */
 let separador = ",";
 export function defineSeparador(s: "," | "."): void { separador = s; }
+export const separadorDecimal = (): string => separador;
 
 /** v com c casas, o separador decimal da página e "−" para negativos (zero não leva sinal). */
 export function decimal(v: number, c: number): string {

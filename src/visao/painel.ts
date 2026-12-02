@@ -1,6 +1,7 @@
-// Leituras, controles e notas da página: família, exemplos, N, norma do erro, modos do espectro e fórmulas.
+// Leituras e controles da aba das séries: família, exemplos, N, norma do erro e modos do espectro.
 import { NMAX, type Familia, type IdFamilia } from "../modelo/expansao";
 import type { ModoEspectro, Vista } from "./cena";
+import { idioma, tr, TEXTOS } from "./idioma";
 import { cientificoTex, cientificoTexto, emLinha, junta, rotulo, texNum } from "./tex";
 
 const $ = <T extends HTMLElement>(id: string): T => {
@@ -12,7 +13,9 @@ const marca = (grupo: HTMLElement, atributo: string, valor: string) => {
   for (const b of grupo.querySelectorAll<HTMLElement>(`button[data-${atributo}]`)) b.setAttribute("aria-pressed", String(b.dataset[atributo] === valor));
 };
 
-export interface ItemExemplo { readonly id: string; readonly nome: string; readonly icone: string }
+export interface ItemExemplo { readonly id: string; readonly nome: string; readonly nomeEn: string; readonly icone: string }
+/** O nome do exemplo na língua da página. */
+export const nomeDe = (e: ItemExemplo): string => (idioma() === "en" ? e.nomeEn : e.nome);
 
 export class Painel {
   readonly faixaN = $<HTMLInputElement>("n");
@@ -28,16 +31,10 @@ export class Painel {
   readonly tela2 = $<HTMLElement>("tela2");
   private readonly elN = $<HTMLElement>("nval");
   private readonly elErro = $<HTMLElement>("erro-val");
-  private readonly elDif = $<HTMLElement>("dif");
+  private readonly elsDif = [...document.querySelectorAll<HTMLElement>(".dif")];
   private readonly tituloEspectro = $<HTMLElement>("titulo-espectro");
   private readonly giro = $<HTMLElement>("giro");
   private readonly espectro = $<HTMLElement>("espectro");
-  readonly botaoNotas = $<HTMLButtonElement>("botao-notas");
-  readonly fechaNotas = $<HTMLButtonElement>("fecha-notas");
-  readonly notas = $<HTMLElement>("notas");
-  readonly veu = $<HTMLElement>("veu");
-  private readonly app = $<HTMLElement>("app");
-  private readonly fundo = [$<HTMLElement>("topo"), $<HTMLElement>("palco")];
 
   constructor() {
     $("marcas-n").innerHTML = [0, 10, 20, 30, 40, 50, 60]
@@ -47,31 +44,45 @@ export class Painel {
 
   /** Mostra o que é da família e esconde o resto; refaz os botões dos exemplos. */
   escreveFamilia(f: Familia, exemplos: readonly ItemExemplo[]): void {
-    marca(this.familias, "fam", f.id);
     for (const el of document.querySelectorAll<HTMLElement>("[data-familia]")) el.hidden = el.dataset.familia !== f.id;
     for (const el of document.querySelectorAll<HTMLElement>("[data-so-periodica]")) el.hidden = !f.periodica;
     this.exemplos.innerHTML = exemplos
-      .map((e) => `<button data-ex="${e.id}" aria-pressed="false"><svg class="ic" viewBox="0 0 28 16" aria-hidden="true"><path d="${e.icone}"/></svg><span>${e.nome}</span></button>`)
+      .map((e) => `<button data-ex="${e.id}" aria-pressed="false"><svg class="ic" viewBox="0 0 28 16" aria-hidden="true"><path d="${e.icone}"/></svg><span></span></button>`)
       .join("");
-    this.tituloEspectro.textContent = f.id === "fourier" ? "Espectro" : "Coeficientes";
+    this.escreveNomes(f, exemplos);
+  }
+
+  /** Os nomes dos exemplos e o título do gráfico de baixo, na língua da página; os botões ficam onde estão. */
+  escreveNomes(f: Familia, exemplos: readonly ItemExemplo[]): void {
+    for (const e of exemplos) {
+      const s = this.exemplos.querySelector(`button[data-ex="${e.id}"] > span`);
+      if (s) s.textContent = nomeDe(e);
+    }
+    this.tituloEspectro.textContent = tr(f.id === "fourier" ? TEXTOS.espectro : TEXTOS.coeficientes);
+  }
+
+  /** Marca a família no topo (ao voltar da aba da amostragem, que desmarca todas). */
+  marcaFamilia(id: IdFamilia): void {
+    marca(this.familias, "fam", id);
   }
 
   /** Mostra as fórmulas do exemplo e a maior diferença entre os coeficientes calculados e os exatos. */
   escreveExemplo(id: string, maiorDiferenca: number): void {
     marca(this.exemplos, "ex", id);
     for (const el of document.querySelectorAll<HTMLElement>(".troca > [data-ex]")) el.classList.toggle("ativo", el.dataset.ex === id);
-    this.elDif.innerHTML = emLinha(cientificoTex(maiorDiferenca), 15.5);
+    const d = emLinha(cientificoTex(maiorDiferenca), 15.5);
+    for (const el of this.elsDif) el.innerHTML = d;
   }
 
   /** Mostra N, a norma do erro na família e a posição do controle. */
-  escreveN(N: number, erro: number, nomeExemplo: string, familia: IdFamilia): void {
+  escreveN(N: number, erro: number, ex: ItemExemplo, familia: IdFamilia): void {
     this.elN.innerHTML = emLinha(junta([rotulo("preN"), texNum(String(N))]), 23);
     this.elErro.innerHTML = emLinha(junta([rotulo("preErro:" + familia), cientificoTex(erro)]), 17);
-    this.elErro.setAttribute("aria-label", `Norma do erro com N = ${N}: ${cientificoTexto(erro)}`);
+    this.elErro.setAttribute("aria-label", tr(TEXTOS.normaDoErro, { N, v: cientificoTexto(erro) }));
     this.faixaN.value = String(N);
     this.faixaN.style.setProperty("--f", String(N / NMAX));
     this.faixaN.setAttribute("aria-valuetext", `N = ${N}`);
-    this.tela1.setAttribute("aria-label", `${nomeExemplo}: f(x) e a soma parcial com N = ${N}`);
+    this.tela1.setAttribute("aria-label", tr(TEXTOS.graficoSerie, { ex: nomeDe(ex), N }));
   }
 
   escrevePeriodos(p: number): void {
@@ -109,25 +120,8 @@ export class Painel {
     marca(this.angulos, "angulo", nome ?? "");
   }
 
-  /** Abre ou fecha o painel das fórmulas: ao lado dos gráficos ou, se gaveta, por cima da página, que fica inerte. */
-  escreveNotas(aberto: boolean, gaveta: boolean): void {
-    this.app.classList.toggle("com-notas", aberto);
-    this.botaoNotas.setAttribute("aria-expanded", String(aberto));
-    this.notas.inert = !aberto;
-    const modal = aberto && gaveta;
-    for (const el of this.fundo) el.inert = modal;
-    document.documentElement.classList.toggle("trava", modal);
-    if (gaveta) { this.notas.setAttribute("role", "dialog"); this.notas.setAttribute("aria-modal", "true"); }
-    else { this.notas.removeAttribute("role"); this.notas.removeAttribute("aria-modal"); }
-  }
-
-  /** Liga as transições da página depois do primeiro quadro, para que o estado inicial não seja animado. */
-  soltaAnimacoes(): void {
-    requestAnimationFrame(() => requestAnimationFrame(() => this.app.classList.remove("sem-animacao")));
-  }
-
   tocando(sim: boolean): void {
     this.botaoTocar.setAttribute("aria-pressed", String(sim));
-    this.botaoTocar.setAttribute("aria-label", sim ? "Pausar" : "Animar a soma, um termo de cada vez");
+    this.botaoTocar.setAttribute("aria-label", tr(sim ? TEXTOS.pausar : TEXTOS.animar));
   }
 }

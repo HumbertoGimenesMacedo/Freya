@@ -3,130 +3,253 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Freya: séries de Fourier generalizadas, um termo de cada vez. Fourier, Fourier–Legendre e Fourier–Bessel, com espectros e erro.">
+<meta name="description" content="Freya: séries de Fourier generalizadas, um termo de cada vez, e o teorema da amostragem. Generalized Fourier series, one term at a time, and the sampling theorem.">
 <title>Freya: séries de Fourier</title>
 <link rel="icon" href="data:,">
+<!-- o idioma sai antes da primeira pintura, para a página não aparecer na língua errada -->
+<script>try{var i=localStorage.getItem("freya:idioma");if(i!=="pt"&&i!=="en")i=/^pt/i.test(navigator.language||"pt")?"pt":"en";document.documentElement.lang=i==="pt"?"pt-BR":"en";if(i==="en")document.title="Freya: Fourier series"}catch(e){}</script>
 <script type="module" src="./src/main.ts"></script>
 </head>
 <body>
 <div class="app sem-animacao" id="app">
   <header class="topo" id="topo">
-    <div class="marca"><h1>Freya</h1><p>Séries de Fourier generalizadas, um termo de cada vez.</p></div>
-    <nav class="seg familias" id="familias" aria-label="Série">
+    <div class="marca"><h1>Freya</h1><p><span lang="pt">Séries de Fourier generalizadas, um termo de cada vez.</span><span lang="en">Generalized Fourier series, one term at a time.</span></p></div>
+    <nav class="seg familias" id="familias" aria-label="Assunto" data-aria-pt="Assunto" data-aria-en="Topic">
       <button data-fam="fourier" aria-pressed="true">Fourier</button>
       <button data-fam="legendre" aria-pressed="false" aria-label="Fourier–Legendre"><span><span class="pre">Fourier–</span>Legendre</span></button>
       <button data-fam="bessel" aria-pressed="false" aria-label="Fourier–Bessel"><span><span class="pre">Fourier–</span>Bessel</span></button>
+      <button data-aba="amostragem" id="botao-amostragem" class="aba-amostragem" aria-pressed="false"><span lang="pt">Amostragem</span><span lang="en">Sampling</span></button>
     </nav>
     <div class="linha2">
-    <nav class="seg exemplos" id="exemplos" aria-label="Exemplos"></nav>
-    <div class="seg abre-notas"><button id="botao-notas" aria-expanded="false" aria-controls="notas"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path class="cheio" d="M12.25 3.75h2.5a2.5 2.5 0 0 1 2.5 2.5v7.5a2.5 2.5 0 0 1-2.5 2.5h-2.5z"/><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.5"/><path d="M12.25 3.75v12.5"/></svg><span>Fórmulas</span></button></div>
+    <nav class="seg exemplos" id="exemplos" data-aba="series" aria-label="Exemplos" data-aria-pt="Exemplos" data-aria-en="Examples"></nav>
+    <nav class="seg exemplos taxas" id="taxas" data-aba="amostragem" hidden aria-label="Taxas de amostragem" data-aria-pt="Taxas de amostragem do resumo" data-aria-en="Sampling rates of the abstract">
+      <button data-fs="15" aria-pressed="false"><tex>f_s=3W/2</tex></button>
+      <button data-fs="20" aria-pressed="false"><tex>f_s=2W</tex></button>
+      <button data-fs="40" aria-pressed="false"><tex>f_s=4W</tex></button>
+    </nav>
+    <div class="acoes">
+      <div class="seg idioma" id="idioma" role="group" aria-label="Idioma" data-aria-pt="Idioma" data-aria-en="Language">
+        <button data-idioma="pt" aria-pressed="true" aria-label="Português">PT</button><button data-idioma="en" aria-pressed="false" aria-label="English">EN</button>
+      </div>
+      <div class="seg abre-notas"><button id="botao-notas" aria-expanded="false" aria-controls="notas"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path class="cheio" d="M12.25 3.75h2.5a2.5 2.5 0 0 1 2.5 2.5v7.5a2.5 2.5 0 0 1-2.5 2.5h-2.5z"/><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.5"/><path d="M12.25 3.75v12.5"/></svg><span lang="pt">Fórmulas</span><span lang="en">Formulas</span></button></div>
+    </div>
     </div>
   </header>
 
   <main class="palco" id="palco">
-    <section class="principal" aria-label="Gráfico da função e da soma parcial">
+    <!-- séries de Fourier generalizadas -->
+    <div class="aba" data-aba="series">
+    <section class="principal" aria-label="Gráfico da função e da soma parcial" data-aria-pt="Gráfico da função e da soma parcial" data-aria-en="Plot of the function and the partial sum">
       <div class="legenda">
         <span class="item"><i class="am f"></i><tex>f(x)</tex></span>
         <span class="item"><i class="am s"></i><tex>S_N(x)</tex></span>
-        <label class="item erro" title="Mostrar ou esconder a curva do erro"><input type="checkbox" id="mostra-erro" aria-label="Mostrar a curva do erro f(x) − S_N(x)"><i class="caixa" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.6 8.3l2.9 2.9 5.9-6.4"/></svg></i><i class="am e"></i><tex>f(x)-S_N(x)</tex></label>
+        <label class="item erro" title="Mostrar ou esconder a curva do erro" data-title-pt="Mostrar ou esconder a curva do erro" data-title-en="Show or hide the error curve"><input type="checkbox" id="mostra-erro" aria-label="Mostrar a curva do erro f(x) − S_N(x)" data-aria-pt="Mostrar a curva do erro f(x) − S_N(x)" data-aria-en="Show the error curve f(x) − S_N(x)"><i class="caixa" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.6 8.3l2.9 2.9 5.9-6.4"/></svg></i><i class="am e"></i><tex>f(x)-S_N(x)</tex></label>
         <span class="item norma" id="erro-val"></span>
       </div>
       <div class="tela" id="tela1" role="img" aria-label="Gráfico de f(x) e da soma parcial"><canvas></canvas><svg class="rotulos" aria-hidden="true"></svg></div>
       <div class="giro" id="giro" inert><div class="giro-dentro"><div class="giro-linha">
-        <div class="seg mini" id="angulos" role="group" aria-label="Ângulo da vista 3D"><button data-angulo="cascata" aria-pressed="true">Em cascata</button><button data-angulo="lado" aria-pressed="false">De lado</button></div>
-        <p class="dica">Arraste no gráfico para girar a cena. As hastes da parede são o espectro.</p>
+        <div class="seg mini" id="angulos" role="group" aria-label="Ângulo da vista 3D" data-aria-pt="Ângulo da vista 3D" data-aria-en="3D view angle"><button data-angulo="cascata" aria-pressed="true"><span lang="pt">Em cascata</span><span lang="en">Waterfall</span></button><button data-angulo="lado" aria-pressed="false"><span lang="pt">De lado</span><span lang="en">Side view</span></button></div>
+        <p class="dica"><span lang="pt">Arraste no gráfico para girar a cena. As hastes da parede são o espectro.</span><span lang="en">Drag on the plot to turn the scene. The stems on the wall are the spectrum.</span></p>
       </div></div></div>
     </section>
 
     <div class="controle">
       <button class="tocar" id="tocar" aria-label="Animar a soma, um termo de cada vez" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-tocar" d="M8.6 5.6v12.8c0 .7.8 1.1 1.4.7l9.7-6.4c.5-.3.5-1.1 0-1.4L10 4.9c-.6-.4-1.4 0-1.4.7z"/><g class="p-pausa"><rect x="6.6" y="5.2" width="3.9" height="13.6" rx="1.2"/><rect x="13.5" y="5.2" width="3.9" height="13.6" rx="1.2"/></g></svg></button>
-      <div class="faixa"><input id="n" type="range" min="0" max="60" step="1" value="7" aria-label="Número de termos N"><div class="marcas-n" id="marcas-n" aria-hidden="true"></div></div>
-      <output id="nval" for="n"></output>
-      <div class="seg per" id="periodos" data-so-periodica role="group" aria-label="Períodos mostrados"><button data-per="1" aria-pressed="true">1 período</button><button data-per="3" aria-pressed="false">3 períodos</button></div>
-      <div class="seg per" id="vista" role="group" aria-label="Vista do gráfico"><button data-vista="2d" aria-pressed="true">2D</button><button data-vista="3d" aria-pressed="false">3D</button></div>
+      <div class="faixa"><input id="n" type="range" min="0" max="60" step="1" value="7" aria-label="Número de termos N" data-aria-pt="Número de termos N" data-aria-en="Number of terms N"><div class="marcas-n" id="marcas-n" aria-hidden="true"></div></div>
+      <output class="leitura" id="nval" for="n"></output>
+      <div class="seg per" id="periodos" data-so-periodica role="group" aria-label="Períodos mostrados" data-aria-pt="Períodos mostrados" data-aria-en="Periods shown"><button data-per="1" aria-pressed="true"><span lang="pt">1 período</span><span lang="en">1 period</span></button><button data-per="3" aria-pressed="false"><span lang="pt">3 períodos</span><span lang="en">3 periods</span></button></div>
+      <div class="seg per" id="vista" role="group" aria-label="Vista do gráfico" data-aria-pt="Vista do gráfico" data-aria-en="Plot view"><button data-vista="2d" aria-pressed="true">2D</button><button data-vista="3d" aria-pressed="false">3D</button></div>
     </div>
 
-    <section class="espectro" id="espectro" aria-label="Espectro e coeficientes"><div class="espectro-dentro">
+    <section class="espectro" id="espectro" aria-label="Espectro e coeficientes" data-aria-pt="Espectro e coeficientes" data-aria-en="Spectrum and coefficients"><div class="espectro-dentro">
       <div class="cabeca-espectro">
         <h2 id="titulo-espectro">Espectro</h2>
         <div class="controles-espectro" id="controles-espectro">
-          <div class="seg mini" data-familia="fourier" role="group" aria-label="Espectro unilateral ou bilateral"><button data-lado="uni" aria-pressed="true">Unilateral</button><button data-lado="bi" aria-pressed="false">Bilateral</button></div>
-          <div class="seg mini" data-familia="fourier" role="group" aria-label="Módulo ou fase"><button data-grandeza="modulo" aria-pressed="true">Módulo</button><button data-grandeza="fase" aria-pressed="false">Fase</button></div>
-          <div class="seg mini" data-grupo="escala" role="group" aria-label="Escala"><button data-escala="lin" aria-pressed="false">Linear</button><button data-escala="log" aria-pressed="true">Log</button></div>
+          <div class="seg mini" data-familia="fourier" role="group" aria-label="Espectro unilateral ou bilateral" data-aria-pt="Espectro unilateral ou bilateral" data-aria-en="One-sided or two-sided spectrum"><button data-lado="uni" aria-pressed="true"><span lang="pt">Unilateral</span><span lang="en">One-sided</span></button><button data-lado="bi" aria-pressed="false"><span lang="pt">Bilateral</span><span lang="en">Two-sided</span></button></div>
+          <div class="seg mini" data-familia="fourier" role="group" aria-label="Módulo ou fase" data-aria-pt="Módulo ou fase" data-aria-en="Magnitude or phase"><button data-grandeza="modulo" aria-pressed="true"><span lang="pt">Módulo</span><span lang="en">Magnitude</span></button><button data-grandeza="fase" aria-pressed="false"><span lang="pt">Fase</span><span lang="en">Phase</span></button></div>
+          <div class="seg mini" data-grupo="escala" role="group" aria-label="Escala" data-aria-pt="Escala" data-aria-en="Scale"><button data-escala="lin" aria-pressed="false">Linear</button><button data-escala="log" aria-pressed="true">Log</button></div>
         </div>
       </div>
-      <div class="tela" id="tela2" role="img" aria-label="Espectro: um traço por termo da série"><canvas></canvas><svg class="rotulos" aria-hidden="true"></svg></div>
-      <p class="dica">Toque ou arraste no gráfico para escolher <tex>N</tex>. Os coeficientes nulos não aparecem.</p>
+      <div class="tela" id="tela2" role="img" aria-label="Espectro: um traço por termo da série" data-aria-pt="Espectro: um traço por termo da série" data-aria-en="Spectrum: one stem per term of the series"><canvas></canvas><svg class="rotulos" aria-hidden="true"></svg></div>
+      <p class="dica"><span lang="pt">Toque ou arraste no gráfico para escolher <tex>N</tex>. Os coeficientes nulos não aparecem.</span><span lang="en">Tap or drag on the plot to choose <tex>N</tex>. Zero coefficients are not shown.</span></p>
     </div></section>
+    </div>
+
+    <!-- teorema da amostragem, na notação do resumo do XL CNMAC -->
+    <div class="aba" data-aba="amostragem" hidden>
+    <section class="principal" aria-label="Sinal, amostras e reconstrução" data-aria-pt="Sinal, amostras e reconstrução" data-aria-en="Signal, samples and reconstruction">
+      <div class="legenda">
+        <span class="item"><i class="am f"></i><tex>g(t)</tex></span>
+        <span class="item"><i class="am ponto"></i><tex>g(nT_s)</tex></span>
+        <span class="item" id="item-reconstrucao"><i class="am r"></i><tex>\sum_{n}g(nT_s)\operatorname{sinc}(t/T_s-n)</tex></span>
+        <span class="item norma relacao" id="relacao">
+          <span data-regime="acima"><tex>f_s>2W</tex></span>
+          <span data-regime="limite" hidden><tex>f_s=2W</tex></span>
+          <span data-regime="abaixo" hidden><tex>f_s<2W</tex></span>
+        </span>
+      </div>
+      <div class="tela" id="tela-a1" role="img" aria-label="Cosseno amostrado e a sua reconstrução"><canvas></canvas><svg class="rotulos" aria-hidden="true"></svg></div>
+    </section>
+
+    <div class="controle">
+      <button class="tocar" id="tocar-fs" aria-label="Varrer f_s de 50 Hz a 5 Hz" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-tocar" d="M8.6 5.6v12.8c0 .7.8 1.1 1.4.7l9.7-6.4c.5-.3.5-1.1 0-1.4L10 4.9c-.6-.4-1.4 0-1.4.7z"/><g class="p-pausa"><rect x="6.6" y="5.2" width="3.9" height="13.6" rx="1.2"/><rect x="13.5" y="5.2" width="3.9" height="13.6" rx="1.2"/></g></svg></button>
+      <div class="faixa"><input id="fs" type="range" min="5" max="50" step="0.5" value="15" aria-label="Frequência de amostragem f_s" data-aria-pt="Frequência de amostragem f_s" data-aria-en="Sampling frequency f_s"><div class="marcas-n" id="marcas-fs" aria-hidden="true"></div></div>
+      <output class="leitura largo" id="fsval" for="fs"></output>
+    </div>
+
+    <section class="espectro" aria-label="Espectro do sinal amostrado" data-aria-pt="Espectro do sinal amostrado" data-aria-en="Spectrum of the sampled signal"><div class="espectro-dentro">
+      <div class="cabeca-espectro">
+        <h2><span lang="pt">Espectro</span><span lang="en">Spectrum</span></h2>
+        <div class="legenda-espectro">
+          <span class="item"><i class="seta original"></i><tex>G(f)</tex></span>
+          <span class="item"><i class="seta copia"></i><tex>G(f-nf_s),\ n\ne 0</tex></span>
+          <span class="item"><i class="banda"></i><tex>\lvert f\rvert<f_s/2</tex></span>
+        </div>
+      </div>
+      <div class="tela fixa" id="tela-a2" role="img" aria-label="Espectro do sinal amostrado: os impulsos de G(f) e das cópias G(f − nf_s), e a faixa |f| < f_s/2" data-aria-pt="Espectro do sinal amostrado: os impulsos de G(f) e das cópias G(f − nf_s), e a faixa |f| < f_s/2" data-aria-en="Spectrum of the sampled signal: the impulses of G(f) and of the copies G(f − nf_s), and the band |f| < f_s/2"><canvas></canvas><svg class="rotulos" aria-hidden="true"></svg></div>
+      <div class="dicas" id="dicas-a">
+        <p class="dica" data-regime="acima"><span lang="pt">Com <tex>f_s>2W</tex>, as cópias <tex>G(f-nf_s)</tex> ficam fora da faixa <tex>\lvert f\rvert<f_s/2</tex>, a que a interpolação guarda, e a soma devolve <tex>g(t)</tex>.</span><span lang="en">With <tex>f_s>2W</tex>, the copies <tex>G(f-nf_s)</tex> stay outside the band <tex>\lvert f\rvert<f_s/2</tex> that the interpolation keeps, and the sum gives back <tex>g(t)</tex>.</span></p>
+        <p class="dica" data-regime="limite" hidden><span lang="pt">Com <tex>f_s=2W</tex>, a taxa de Nyquist, as cópias encostam nas bordas da faixa. Com as amostras nos picos deste cosseno, a soma ainda devolve <tex>g(t)</tex>.</span><span lang="en">With <tex>f_s=2W</tex>, the Nyquist rate, the copies touch the edges of the band. With the samples on the peaks of this cosine, the sum still gives back <tex>g(t)</tex>.</span></p>
+        <p class="dica" data-regime="abaixo" hidden><span lang="pt">Com <tex>f_s<2W</tex>, as cópias se sobrepõem e entram na faixa <tex>\lvert f\rvert<f_s/2</tex>: é o aliasing. A soma devolve <span class="alias"></span>, e não <tex>g(t)</tex>.</span><span lang="en">With <tex>f_s<2W</tex>, the copies overlap and enter the band <tex>\lvert f\rvert<f_s/2</tex>: that is aliasing. The sum gives back <span class="alias"></span> instead of <tex>g(t)</tex>.</span></p>
+      </div>
+    </div></section>
+    </div>
   </main>
 
   <aside class="notas" id="notas" aria-labelledby="titulo-notas" inert>
-   <div class="notas-dentro">
-    <div class="cabeca-notas">
-      <h2 id="titulo-notas">Fórmulas</h2>
-      <button class="fecha" id="fecha-notas" aria-label="Fechar as fórmulas"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+   <div class="notas-dentro" id="notas-dentro">
+    <div class="cabeca-notas" id="cabeca-notas">
+      <div class="titulo-notas">
+        <h2 id="titulo-notas"><span lang="pt">Fórmulas</span><span lang="en">Formulas</span></h2>
+        <button class="fecha" id="fecha-notas" aria-label="Fechar as fórmulas" data-aria-pt="Fechar as fórmulas" data-aria-en="Close the formulas"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+      </div>
+      <nav class="sumario" id="sumario" aria-label="Seções" data-aria-pt="Seções" data-aria-en="Sections">
+        <div data-aba="series">
+          <button data-vai="n-funcao"><span lang="pt">Função</span><span lang="en">Function</span></button>
+          <button data-vai="n-soma"><span lang="pt">Soma parcial</span><span lang="en">Partial sum</span></button>
+          <button data-vai="n-coef"><span lang="pt">Coeficientes</span><span lang="en">Coefficients</span></button>
+          <button data-vai="n-espectro" data-familia="fourier"><span lang="pt">Espectro</span><span lang="en">Spectrum</span></button>
+          <button data-vai="n-erro"><span lang="pt">Erro</span><span lang="en">Error</span></button>
+        </div>
+        <div data-aba="amostragem" hidden>
+          <button data-vai="a-sinal"><span lang="pt">Sinal</span><span lang="en">Signal</span></button>
+          <button data-vai="a-amostragem"><span lang="pt">Amostragem</span><span lang="en">Sampling</span></button>
+          <button data-vai="a-espectro"><span lang="pt">Espectro</span><span lang="en">Spectrum</span></button>
+          <button data-vai="a-reconstrucao"><span lang="pt">Reconstrução</span><span lang="en">Reconstruction</span></button>
+          <button data-vai="a-aliasing">Aliasing</button>
+        </div>
+        <button data-vai="n-sobre"><span lang="pt">Sobre</span><span lang="en">About</span></button>
+      </nav>
     </div>
-    <section>
-      <h3>Função</h3>
-      <div class="troca" data-troca="f"></div>
-      <p class="nota" data-familia="fourier">Estendida a toda a reta com período <tex>2\pi</tex>.</p>
-      <p class="nota" data-familia="legendre" hidden>Definida só em <tex>(-1,1)</tex>, sem extensão periódica.</p>
-      <p class="nota" data-familia="bessel" hidden>Definida em <tex>(0,1)</tex>, com o produto interno de peso <tex>x</tex>:</p>
-      <div class="eq" data-familia="bessel" hidden><texd>\langle g,h\rangle_{L^2_x(0,1)}=\int_0^1 x\,g(x)\,h(x)\,dx</texd></div>
+
+    <div data-aba="series">
+    <section class="secao" id="n-funcao" style="--cor:var(--grafite)">
+      <h3><i class="marcador linha-fina"></i><span lang="pt">Função</span><span lang="en">Function</span></h3>
+      <div class="bloco" data-destaca="f"><div class="troca" data-troca="f"></div></div>
+      <p class="nota" data-familia="fourier"><span lang="pt">Estendida a toda a reta com período <tex>2\pi</tex>.</span><span lang="en">Extended to the whole line with period <tex>2\pi</tex>.</span></p>
+      <p class="nota" data-familia="legendre" hidden><span lang="pt">Definida só em <tex>(-1,1)</tex>, sem extensão periódica.</span><span lang="en">Defined only on <tex>(-1,1)</tex>, with no periodic extension.</span></p>
+      <p class="nota" data-familia="bessel" hidden><span lang="pt">Definida em <tex>(0,1)</tex>, com o produto interno de peso <tex>x</tex>:</span><span lang="en">Defined on <tex>(0,1)</tex>, with the inner product of weight <tex>x</tex>:</span></p>
+      <div class="bloco" data-familia="bessel" hidden><texd>\langle g,h\rangle_{L^2_x(0,1)}=\int_0^1 x\,g(x)\,h(x)\,dx</texd></div>
     </section>
 
-    <section>
-      <h3>Soma parcial</h3>
+    <section class="secao" id="n-soma" style="--cor:var(--soma)">
+      <h3><i class="marcador linha-grossa"></i><span lang="pt">Soma parcial</span><span lang="en">Partial sum</span></h3>
       <div data-familia="fourier">
-        <div class="eq"><texd>\begin{aligned}S_N(x)=\frac{a_0}{2}&+\sum\limits_{n=1}^{N}a_n\cos(nx)\\&+\sum\limits_{n=1}^{N}b_n\sin(nx)\end{aligned}</texd></div>
-        <p class="nota">Na forma complexa,</p>
-        <div class="eq"><texd>\begin{aligned}S_N(x)&=\sum\limits_{n=-N}^{N}c_n\,e^{inx}\\ c_0&=\frac{a_0}{2}\\ c_{\pm n}&=\frac{a_n\mp i\,b_n}{2},\quad n\ge 1\end{aligned}</texd></div>
+        <div class="bloco" data-destaca="soma"><texd>\begin{aligned}S_N(x)=\frac{a_0}{2}&+\sum\limits_{n=1}^{N}a_n\cos(nx)\\&+\sum\limits_{n=1}^{N}b_n\sin(nx)\end{aligned}</texd></div>
+        <p class="nota"><span lang="pt">Na forma complexa,</span><span lang="en">In complex form,</span></p>
+        <div class="bloco" data-destaca="soma"><texd>\begin{aligned}S_N(x)&=\sum\limits_{n=-N}^{N}c_n\,e^{inx}\\ c_0&=\frac{a_0}{2}\\ c_{\pm n}&=\frac{a_n\mp i\,b_n}{2},\quad n\ge 1\end{aligned}</texd></div>
       </div>
       <div data-familia="legendre" hidden>
-        <div class="eq"><texd>S_N(x)=\sum\limits_{n=0}^{N}c_n\,P_n(x)</texd></div>
-        <p class="nota">Os polinômios de Legendre saem da recorrência</p>
-        <div class="eq"><texd>\begin{aligned}P_0(x)&=1,\qquad P_1(x)=x\\ (n+1)\,P_{n+1}(x)&=(2n+1)\,x\,P_n(x)\\&\quad-n\,P_{n-1}(x),\quad n\ge 1\end{aligned}</texd></div>
-        <p class="nota">e são ortogonais em <tex>L^2(-1,1)</tex>:</p>
-        <div class="eq"><texd>\begin{aligned}\langle P_m,P_n\rangle_{L^2(-1,1)}&=\int_{-1}^{1}P_m(x)\,P_n(x)\,dx\\ &=\begin{cases}\dfrac{2}{2n+1}, & m=n\\ 0, & m\ne n\end{cases}\end{aligned}</texd></div>
+        <div class="bloco" data-destaca="soma"><texd>S_N(x)=\sum\limits_{n=0}^{N}c_n\,P_n(x)</texd></div>
+        <p class="nota"><span lang="pt">Os polinômios de Legendre saem da recorrência</span><span lang="en">The Legendre polynomials come from the recurrence</span></p>
+        <div class="bloco"><texd>\begin{aligned}P_0(x)&=1,\qquad P_1(x)=x\\ (n+1)\,P_{n+1}(x)&=(2n+1)\,x\,P_n(x)\\&\quad-n\,P_{n-1}(x),\quad n\ge 1\end{aligned}</texd></div>
+        <p class="nota"><span lang="pt">e são ortogonais em <tex>L^2(-1,1)</tex>:</span><span lang="en">and are orthogonal in <tex>L^2(-1,1)</tex>:</span></p>
+        <div class="bloco"><texd>\begin{aligned}\langle P_m,P_n\rangle_{L^2(-1,1)}&=\int_{-1}^{1}P_m(x)\,P_n(x)\,dx\\ &=\begin{cases}\dfrac{2}{2n+1}, & m=n\\ 0, & m\ne n\end{cases}\end{aligned}</texd></div>
       </div>
       <div data-familia="bessel" hidden>
-        <div class="eq"><texd>S_N(x)=\sum\limits_{n=1}^{N}c_n\,J_0(\alpha_n x)</texd></div>
-        <p class="nota">em que <tex>\alpha_n</tex> é o <tex>n</tex>-ésimo zero positivo de <tex>J_0</tex>: <tex>\alpha_1\approx 2{,}4048</tex>, <tex>\alpha_2\approx 5{,}5201</tex>, <tex>\alpha_3\approx 8{,}6537</tex>. As funções da base são ortogonais em <tex>L^2_x(0,1)</tex>:</p>
-        <div class="eq"><texd>\begin{aligned}&\langle J_0(\alpha_m x),J_0(\alpha_n x)\rangle_{L^2_x(0,1)}\\ &\quad=\int_0^1 x\,J_0(\alpha_m x)\,J_0(\alpha_n x)\,dx\\ &\quad=\begin{cases}\dfrac{J_1(\alpha_n)^2}{2}, & m=n\\ 0, & m\ne n\end{cases}\end{aligned}</texd></div>
+        <div class="bloco" data-destaca="soma"><texd>S_N(x)=\sum\limits_{n=1}^{N}c_n\,J_0(\alpha_n x)</texd></div>
+        <p class="nota"><span lang="pt">em que <tex>\alpha_n</tex> é o <tex>n</tex>-ésimo zero positivo de <tex>J_0</tex>: <tex>\alpha_1\approx 2{,}4048</tex>, <tex>\alpha_2\approx 5{,}5201</tex>, <tex>\alpha_3\approx 8{,}6537</tex>. As funções da base são ortogonais em <tex>L^2_x(0,1)</tex>:</span><span lang="en">where <tex>\alpha_n</tex> is the <tex>n</tex>-th positive zero of <tex>J_0</tex>: <tex>\alpha_1\approx 2.4048</tex>, <tex>\alpha_2\approx 5.5201</tex>, <tex>\alpha_3\approx 8.6537</tex>. The basis functions are orthogonal in <tex>L^2_x(0,1)</tex>:</span></p>
+        <div class="bloco"><texd>\begin{aligned}&\langle J_0(\alpha_m x),J_0(\alpha_n x)\rangle_{L^2_x(0,1)}\\ &\quad=\int_0^1 x\,J_0(\alpha_m x)\,J_0(\alpha_n x)\,dx\\ &\quad=\begin{cases}\dfrac{J_1(\alpha_n)^2}{2}, & m=n\\ 0, & m\ne n\end{cases}\end{aligned}</texd></div>
       </div>
-      <p class="nota">Na vista 3D, cada termo da soma fica no seu plano, atrás de <tex>S_N(x)</tex>, e as hastes da parede têm o tamanho de cada termo. Vistas de lado, as hastes formam o espectro.</p>
+      <p class="nota"><span lang="pt">Na vista 3D, cada termo da soma fica no seu plano, atrás de <tex>S_N(x)</tex>, e as hastes da parede têm o tamanho de cada termo. Vistas de lado, as hastes formam o espectro.</span><span lang="en">In the 3D view, each term of the sum sits in its own plane, behind <tex>S_N(x)</tex>, and the stems on the wall have the size of each term. Seen from the side, the stems form the spectrum.</span></p>
     </section>
 
-    <section>
-      <h3>Coeficientes</h3>
-      <div class="eq" data-familia="fourier"><texd>\begin{aligned}a_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\cos(nx)\,dx\\ b_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\sin(nx)\,dx\\ c_n&=\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)\,e^{-inx}\,dx\end{aligned}</texd></div>
-      <div class="eq" data-familia="legendre" hidden><texd>\begin{aligned}c_n&=\frac{\langle f,P_n\rangle_{L^2(-1,1)}}{\langle P_n,P_n\rangle_{L^2(-1,1)}}\\ &=\frac{2n+1}{2}\int_{-1}^{1}f(x)\,P_n(x)\,dx\end{aligned}</texd></div>
-      <div class="eq" data-familia="bessel" hidden><texd>\begin{aligned}c_n&=\frac{\langle f,J_0(\alpha_n x)\rangle_{L^2_x(0,1)}}{\langle J_0(\alpha_n x),J_0(\alpha_n x)\rangle_{L^2_x(0,1)}}\\ &=\frac{2}{J_1(\alpha_n)^2}\int_0^1 x\,f(x)\,J_0(\alpha_n x)\,dx\end{aligned}</texd></div>
-      <p class="nota">Para esta <tex>f(x)</tex>:</p>
-      <div class="troca" data-troca="c"></div>
-      <p class="nota">O programa calcula as integrais por quadratura de Gauss. Para <tex>n\le 60</tex>, a maior diferença para estas fórmulas é <span id="dif"></span>.</p>
+    <section class="secao" id="n-coef" style="--cor:var(--soma)">
+      <h3><i class="marcador hastes"></i><span lang="pt">Coeficientes</span><span lang="en">Coefficients</span></h3>
+      <div class="bloco" data-familia="fourier" data-destaca="espectro"><texd>\begin{aligned}a_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\cos(nx)\,dx\\ b_n&=\frac{1}{\pi}\int_{-\pi}^{\pi}f(x)\sin(nx)\,dx\\ c_n&=\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)\,e^{-inx}\,dx\end{aligned}</texd></div>
+      <div class="bloco" data-familia="legendre" data-destaca="espectro" hidden><texd>\begin{aligned}c_n&=\frac{\langle f,P_n\rangle_{L^2(-1,1)}}{\langle P_n,P_n\rangle_{L^2(-1,1)}}\\ &=\frac{2n+1}{2}\int_{-1}^{1}f(x)\,P_n(x)\,dx\end{aligned}</texd></div>
+      <div class="bloco" data-familia="bessel" data-destaca="espectro" hidden><texd>\begin{aligned}c_n&=\frac{\langle f,J_0(\alpha_n x)\rangle_{L^2_x(0,1)}}{\langle J_0(\alpha_n x),J_0(\alpha_n x)\rangle_{L^2_x(0,1)}}\\ &=\frac{2}{J_1(\alpha_n)^2}\int_0^1 x\,f(x)\,J_0(\alpha_n x)\,dx\end{aligned}</texd></div>
+      <p class="nota"><span lang="pt">Para esta <tex>f(x)</tex>:</span><span lang="en">For this <tex>f(x)</tex>:</span></p>
+      <div class="bloco" data-destaca="espectro"><div class="troca" data-troca="c"></div></div>
+      <p class="nota"><span lang="pt">O programa calcula as integrais por quadratura de Gauss. Para <tex>n\le 60</tex>, a maior diferença para estas fórmulas é <span class="dif"></span>.</span><span lang="en">The program computes the integrals by Gaussian quadrature. For <tex>n\le 60</tex>, the largest difference from these formulas is <span class="dif"></span>.</span></p>
     </section>
 
-    <section data-familia="fourier">
-      <h3>Espectro</h3>
-      <div class="eq"><texd>S_N(x)=\sum\limits_{n=0}^{N}A_n\cos(nx+\varphi_n)</texd></div>
-      <div class="eq"><texd>\begin{aligned}A_0&=\frac{\lvert a_0\rvert}{2}\\ A_n&=\sqrt{a_n^2+b_n^2}=2\,\lvert c_n\rvert,\quad n\ge 1\\ \varphi_n&=\arg c_n,\quad n\ge 0\end{aligned}</texd></div>
-      <p class="nota">O espectro unilateral mostra <tex>A_n</tex> e <tex>\varphi_n</tex> para <tex>n\ge 0</tex>; o bilateral mostra <tex>\lvert c_n\rvert</tex> e <tex>\arg c_n</tex> para <tex>-N\le n\le N</tex>, com <tex>c_{-n}=\overline{c_n}</tex>.</p>
+    <section class="secao" id="n-espectro" data-familia="fourier" style="--cor:var(--soma)">
+      <h3><i class="marcador hastes"></i><span lang="pt">Espectro</span><span lang="en">Spectrum</span></h3>
+      <div class="bloco" data-destaca="espectro"><texd>S_N(x)=\sum\limits_{n=0}^{N}A_n\cos(nx+\varphi_n)</texd></div>
+      <div class="bloco" data-destaca="espectro"><texd>\begin{aligned}A_0&=\frac{\lvert a_0\rvert}{2}\\ A_n&=\sqrt{a_n^2+b_n^2}=2\,\lvert c_n\rvert,\quad n\ge 1\\ \varphi_n&=\arg c_n,\quad n\ge 0\end{aligned}</texd></div>
+      <p class="nota"><span lang="pt">O espectro unilateral mostra <tex>A_n</tex> e <tex>\varphi_n</tex> para <tex>n\ge 0</tex>; o bilateral mostra <tex>\lvert c_n\rvert</tex> e <tex>\arg c_n</tex> para <tex>-N\le n\le N</tex>, com <tex>c_{-n}=\overline{c_n}</tex>.</span><span lang="en">The one-sided spectrum shows <tex>A_n</tex> and <tex>\varphi_n</tex> for <tex>n\ge 0</tex>; the two-sided one shows <tex>\lvert c_n\rvert</tex> and <tex>\arg c_n</tex> for <tex>-N\le n\le N</tex>, with <tex>c_{-n}=\overline{c_n}</tex>.</span></p>
     </section>
 
-    <section>
-      <h3>Erro</h3>
-      <div class="eq" data-familia="fourier"><texd>\begin{aligned}&\lVert f-S_N\rVert_{L^2(-\pi,\pi)}^2=\lVert f\rVert_{L^2(-\pi,\pi)}^2\\&\qquad-\pi\Bigl(\frac{a_0^2}{2}+\sum\limits_{n=1}^{N}\bigl(a_n^2+b_n^2\bigr)\Bigr)\end{aligned}</texd></div>
-      <div class="eq" data-familia="legendre" hidden><texd>\begin{aligned}&\lVert f-S_N\rVert_{L^2(-1,1)}^2=\lVert f\rVert_{L^2(-1,1)}^2\\&\qquad-\sum\limits_{n=0}^{N}\frac{2\,c_n^2}{2n+1}\end{aligned}</texd></div>
-      <div class="eq" data-familia="bessel" hidden><texd>\begin{aligned}&\lVert f-S_N\rVert_{L^2_x(0,1)}^2=\lVert f\rVert_{L^2_x(0,1)}^2\\&\qquad-\sum\limits_{n=1}^{N}\frac{J_1(\alpha_n)^2}{2}\,c_n^2\end{aligned}</texd></div>
-      <p class="nota">A identidade vem da ortogonalidade das funções da base. Na legenda do gráfico, a caixa mostra a curva laranja de <tex>f(x)-S_N(x)</tex>, e o número à direita é a sua norma.</p>
+    <section class="secao" id="n-erro" style="--cor:var(--erro)">
+      <h3><i class="marcador linha-erro"></i><span lang="pt">Erro</span><span lang="en">Error</span></h3>
+      <div class="bloco" data-familia="fourier" data-destaca="erro"><texd>\begin{aligned}&\lVert f-S_N\rVert_{L^2(-\pi,\pi)}^2=\lVert f\rVert_{L^2(-\pi,\pi)}^2\\&\qquad-\pi\Bigl(\frac{a_0^2}{2}+\sum\limits_{n=1}^{N}\bigl(a_n^2+b_n^2\bigr)\Bigr)\end{aligned}</texd></div>
+      <div class="bloco" data-familia="legendre" data-destaca="erro" hidden><texd>\begin{aligned}&\lVert f-S_N\rVert_{L^2(-1,1)}^2=\lVert f\rVert_{L^2(-1,1)}^2\\&\qquad-\sum\limits_{n=0}^{N}\frac{2\,c_n^2}{2n+1}\end{aligned}</texd></div>
+      <div class="bloco" data-familia="bessel" data-destaca="erro" hidden><texd>\begin{aligned}&\lVert f-S_N\rVert_{L^2_x(0,1)}^2=\lVert f\rVert_{L^2_x(0,1)}^2\\&\qquad-\sum\limits_{n=1}^{N}\frac{J_1(\alpha_n)^2}{2}\,c_n^2\end{aligned}</texd></div>
+      <p class="nota"><span lang="pt">A identidade vem da ortogonalidade das funções da base. Na legenda do gráfico, a caixa mostra a curva laranja de <tex>f(x)-S_N(x)</tex>, e o número à direita é a sua norma, em notação científica.</span><span lang="en">The identity comes from the orthogonality of the basis functions. In the plot legend, the checkbox shows the orange curve of <tex>f(x)-S_N(x)</tex>, and the number on the right is its norm, in scientific notation.</span></p>
+    </section>
+    </div>
+
+    <div data-aba="amostragem" hidden>
+    <section class="secao" id="a-sinal" style="--cor:var(--grafite)">
+      <h3><i class="marcador linha-fina"></i><span lang="pt">Sinal</span><span lang="en">Signal</span></h3>
+      <div class="bloco" data-destaca="g"><texd>g(t)=\cos(2\pi W t),\qquad W=10\ \mathrm{Hz}</texd></div>
+      <p class="nota"><span lang="pt">É o exemplo do resumo: um cosseno limitado em banda, com <tex>G(f)=0</tex> para <tex>\lvert f\rvert>W</tex>. A sua transformada de Fourier são dois impulsos:</span><span lang="en">This is the example of the abstract: a band-limited cosine, with <tex>G(f)=0</tex> for <tex>\lvert f\rvert>W</tex>. Its Fourier transform is a pair of impulses:</span></p>
+      <div class="bloco" data-destaca="g"><texd>G(f)=\tfrac{1}{2}\bigl[\delta(f-W)+\delta(f+W)\bigr]</texd></div>
     </section>
 
-    <section class="sobre">
-      <h3>Sobre</h3>
-      <p class="nota">A Freya nasceu como um programa em MATLAB, apresentado no artigo</p>
-      <p class="ref">H. G. Macedo, V. K. de Oliveira, A. K. F. Gomes e F. C. R. Fernandes. <a href="https://doi.org/10.33448/rsd-v12i2.40312"><i>Freya: an educational MATLAB GUI-based tool for generalized Fourier series</i></a>. Research, Society and Development, v. 12, n. 2, e28712240312, 2023.</p>
-      <p class="nota">Esta versão roda no navegador e tem código aberto, sob a licença MIT: <a href="https://github.com/HumbertoGimenesMacedo/Freya">github.com/HumbertoGimenesMacedo/Freya</a>.</p>
+    <section class="secao" id="a-amostragem" style="--cor:var(--soma)">
+      <h3><i class="marcador pontos"></i><span lang="pt">Amostragem</span><span lang="en">Sampling</span></h3>
+      <p class="nota"><span lang="pt">Com período de amostragem <tex>T_s</tex> e taxa <tex>f_s=1/T_s</tex>, a função de amostragem é um trem de impulsos,</span><span lang="en">With sampling period <tex>T_s</tex> and rate <tex>f_s=1/T_s</tex>, the sampling function is an impulse train,</span></p>
+      <div class="bloco numerada" data-destaca="amostras"><texd>X_{T_s}(t)=\sum_{n=-\infty}^{\infty}\delta(t-nT_s)</texd><span class="num">(1)</span></div>
+      <p class="nota"><span lang="pt">e o sinal amostrado guarda só os valores <tex>g(nT_s)</tex>, os pontos azuis do gráfico:</span><span lang="en">and the sampled signal keeps only the values <tex>g(nT_s)</tex>, the blue dots on the plot:</span></p>
+      <div class="bloco numerada" data-destaca="amostras"><texd>\begin{aligned}g_\delta(t)&=(X_{T_s}g)(t)\\&=\sum_{n=-\infty}^{\infty}g(nT_s)\,\delta(t-nT_s)\end{aligned}</texd><span class="num">(3)</span></div>
+    </section>
+
+    <section class="secao" id="a-espectro" style="--cor:var(--soma)">
+      <h3><i class="marcador setas"></i><span lang="pt">Espectro</span><span lang="en">Spectrum</span></h3>
+      <p class="nota"><span lang="pt">A transformada de (1) é outro trem de impulsos,</span><span lang="en">The transform of (1) is another impulse train,</span></p>
+      <div class="bloco numerada" data-destaca="copias"><texd>\hat{X}_{f_s}(f)=f_s\sum_{n=-\infty}^{\infty}\delta(f-nf_s)</texd><span class="num">(2)</span></div>
+      <p class="nota"><span lang="pt">e a de (3) é a convolução de <tex>G</tex> com ele: a amostragem repete <tex>G(f)</tex> a cada <tex>f_s</tex>.</span><span lang="en">and that of (3) is the convolution of <tex>G</tex> with it: sampling repeats <tex>G(f)</tex> every <tex>f_s</tex>.</span></p>
+      <div class="bloco numerada" data-destaca="copias"><texd>\begin{aligned}G_\delta(f)&=(G*\hat{X}_{f_s})(f)\\&=f_s\sum_{n=-\infty}^{\infty}G(f-nf_s)\end{aligned}</texd><span class="num">(4)</span></div>
+      <p class="nota"><span lang="pt">As cópias não se sobrepõem quando <tex>f_s-W>W</tex>, isto é, <tex>f_s>2W</tex>; <tex>2W</tex> é a taxa de Nyquist. O gráfico de baixo mostra <tex>T_s\,G_\delta(f)</tex>, com cada cópia do tamanho de <tex>G(f)</tex>.</span><span lang="en">The copies do not overlap when <tex>f_s-W>W</tex>, that is, <tex>f_s>2W</tex>; <tex>2W</tex> is the Nyquist rate. The lower plot shows <tex>T_s\,G_\delta(f)</tex>, with each copy the size of <tex>G(f)</tex>.</span></p>
+    </section>
+
+    <section class="secao" id="a-reconstrucao" style="--cor:var(--soma)">
+      <h3><i class="marcador linha-grossa"></i><span lang="pt">Reconstrução</span><span lang="en">Reconstruction</span></h3>
+      <p class="nota"><span lang="pt">Com <tex>f_s>2W</tex>, só a cópia <tex>n=0</tex> está em <tex>\lvert f\rvert<W</tex>, e</span><span lang="en">With <tex>f_s>2W</tex>, only the copy <tex>n=0</tex> lies in <tex>\lvert f\rvert<W</tex>, and</span></p>
+      <div class="bloco numerada" data-destaca="faixa"><texd>\begin{aligned}G(f)&=T_s\,G_\delta(f)\\&=T_s\sum_{n=-\infty}^{\infty}g(nT_s)\exp(-j2\pi fnT_s)\end{aligned}</texd><span class="num">(5)</span></div>
+      <p class="nota"><span lang="pt">para <tex>\lvert f\rvert<W</tex>. Voltando ao tempo, sai a fórmula de interpolação, que vale para todo <tex>t\in\mathbb{R}</tex>:</span><span lang="en">for <tex>\lvert f\rvert<W</tex>. Going back to time gives the interpolation formula, valid for every <tex>t\in\mathbb{R}</tex>:</span></p>
+      <div class="bloco numerada" data-destaca="interpolacao"><texd>g(t)=\sum_{n=-\infty}^{\infty}g(nT_s)\operatorname{sinc}\Bigl(\frac{t}{T_s}-n\Bigr)</texd><span class="num">(6)</span></div>
+      <div class="bloco" data-destaca="interpolacao"><span lang="pt"><texd>\operatorname{sinc}(\theta)=\frac{\operatorname{sen}(\pi\theta)}{\pi\theta}</texd></span><span lang="en"><texd>\operatorname{sinc}(\theta)=\frac{\sin(\pi\theta)}{\pi\theta}</texd></span></div>
+      <p class="nota"><span lang="pt">É a curva da legenda: uma sinc por amostra, todas somadas. No gráfico, a soma usa as amostras de uma janela larga em volta do intervalo mostrado.</span><span lang="en">It is the curve in the legend: one sinc per sample, all added up. On the plot, the sum uses the samples of a wide window around the interval shown.</span></p>
+    </section>
+
+    <section class="secao" id="a-aliasing" style="--cor:var(--erro)">
+      <h3><i class="marcador linha-erro"></i>Aliasing</h3>
+      <p class="nota"><span lang="pt">Com <tex>f_s<2W</tex>, as cópias se sobrepõem, e cópias <tex>G(f-nf_s)</tex> com <tex>n\ne 0</tex> caem na faixa <tex>\lvert f\rvert<f_s/2</tex>, a única que cada <tex>\operatorname{sinc}(t/T_s-n)</tex> deixa passar. A soma (6) continua definida, mas devolve outro cosseno, mais lento: é o aliasing. O resumo compara duas taxas:</span><span lang="en">With <tex>f_s<2W</tex>, the copies overlap, and copies <tex>G(f-nf_s)</tex> with <tex>n\ne 0</tex> fall in the band <tex>\lvert f\rvert<f_s/2</tex>, the only one each <tex>\operatorname{sinc}(t/T_s-n)</tex> lets through. The sum (6) is still defined, but gives back another, slower cosine: that is aliasing. The abstract compares two rates:</span></p>
+      <div class="bloco" data-destaca="copias"><texd>\begin{aligned}f_s&=\tfrac{3W}{2}=15\ \mathrm{Hz}<2W\\ f_s&=4W=40\ \mathrm{Hz}>2W\end{aligned}</texd></div>
+      <p class="nota"><span lang="pt">Com 15 Hz, a soma devolve <tex>\cos(2\pi\cdot 5\,t)</tex>; com 40 Hz, devolve <tex>g(t)</tex>. Os botões do topo levam a essas taxas.</span><span lang="en">At 15 Hz, the sum gives back <tex>\cos(2\pi\cdot 5\,t)</tex>; at 40 Hz, it gives back <tex>g(t)</tex>. The buttons at the top go to these rates.</span></p>
+    </section>
+    </div>
+
+    <section class="secao sobre" id="n-sobre" style="--cor:var(--suave)">
+      <h3><i class="marcador livro"></i><span lang="pt">Sobre</span><span lang="en">About</span></h3>
+      <p class="nota"><span lang="pt">A Freya nasceu como um programa em MATLAB, apresentado no artigo</span><span lang="en">Freya began as a MATLAB program, presented in the article</span></p>
+      <p class="ref">H. G. Macedo, V. K. de Oliveira, A. K. F. Gomes <span lang="pt">e</span><span lang="en">and</span> F. C. R. Fernandes. <a href="https://doi.org/10.33448/rsd-v12i2.40312"><i>Freya: an educational MATLAB GUI-based tool for generalized Fourier series</i></a>. Research, Society and Development, v. 12, n. 2, e28712240312, 2023.</p>
+      <p class="nota"><span lang="pt">A aba de amostragem segue o resumo</span><span lang="en">The sampling tab follows the abstract</span></p>
+      <p class="ref">H. G. Macedo, V. K. de Oliveira <span lang="pt">e</span><span lang="en">and</span> A. K. F. Gomes. <a href="https://proceedings.sbmac.org.br/sbmac/article/view/133934"><i>Teorema da amostragem na reconstrução de sinais de tempo contínuo</i></a>. Proceeding Series of the Brazilian Society of Computational and Applied Mathematics, v. 8, n. 1, 010304, 2021.</p>
+      <p class="nota"><span lang="pt">Esta versão roda no navegador e tem código aberto, sob a licença MIT: <a href="https://github.com/HumbertoGimenesMacedo/Freya">github.com/HumbertoGimenesMacedo/Freya</a>.</span><span lang="en">This version runs in the browser and is open source, under the MIT license: <a href="https://github.com/HumbertoGimenesMacedo/Freya">github.com/HumbertoGimenesMacedo/Freya</a>.</span></p>
     </section>
    </div>
   </aside>

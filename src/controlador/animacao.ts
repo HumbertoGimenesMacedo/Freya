@@ -1,4 +1,5 @@
 // Funções de tempo da animação, separadas do controlador para poderem ser testadas.
+import type { Destaque } from "../visao/cena";
 
 /** Cúbica que sai e chega devagar, de [0, 1] em [0, 1]. */
 export const suave = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -23,4 +24,11 @@ export function aproxima(atual: number, alvo: number, dt: number, tau: number, e
 export function termoAtual(nu: number): number {
   const k = Math.floor(nu);
   return nu - k > 1e-3 ? k + 1 : Math.round(nu);
+}
+
+/** O destaque persegue o alvo: passa na hora a um novo, sem apagar, e some aos poucos quando o alvo é nulo. */
+export function persegueDestaque(d: Destaque, alvo: string | null, dt: number, tau: number): Destaque {
+  if (alvo !== null && alvo !== d.qual) return { qual: alvo, p: d.p };
+  const p = aproxima(d.p, alvo === null ? 0 : 1, dt, tau, 0.01);
+  return { qual: p === 0 ? null : d.qual, p };
 }

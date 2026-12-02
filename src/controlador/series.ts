@@ -1,13 +1,14 @@
-// Controlador: recebe os gestos do usuário, muda o estado, pede ao modelo o que falta e manda a visão desenhar.
+// Controlador da aba das séries: recebe os gestos do usuário, muda o estado, pede ao modelo o que falta e manda a
+// visão desenhar. Fora da aba, ele para e não desenha; a aba é aberta pelo endereço (controlador/abas.ts).
 import { amostrar, type Amostra } from "../modelo/amostragem";
 import { EXEMPLOS, exemploPorId, expansaoDe, maiorDiferenca, type Exemplo } from "../modelo/exemplos";
 import { FAMILIAS, NMAX, type Expansao, type Familia, type IdFamilia } from "../modelo/expansao";
-import type { Cena, ModoEspectro, Periodos, Vista } from "../visao/cena";
+import type { Cena, Destaque, ModoEspectro, Periodos, Vista } from "../visao/cena";
 import type { Espectro } from "../visao/espectro";
 import type { GraficoPrincipal } from "../visao/grafico";
 import type { Painel } from "../visao/painel";
 import { leCores, type Cores } from "../visao/tela";
-import { aproxima, duracaoDoTermo, ritmo, suave } from "./animacao";
+import { aproxima, duracaoDoTermo, persegueDestaque, ritmo, suave } from "./animacao";
 
 const PI = Math.PI;
 const DURACAO_TROCA = 520; // ms, troca de exemplo ou de períodos
@@ -20,23 +21,13 @@ const [AZ0, EL0] = ANGULOS.cascata;
 const AZ_MAX = PI / 2, EL_MAX = 1;
 const limita = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const poucoMovimento = matchMedia("(prefers-reduced-motion: reduce)");
-/** Na tela larga e deitada, as fórmulas ficam ao lado dos gráficos; nas outras, numa gaveta por cima da página. */
-const telaLarga = matchMedia("(min-width: 1000px) and (min-height: 600px) and (orientation: landscape)");
-const CHAVE_NOTAS = "freya:formulas";
 /** Com a tela deitada falta altura: no 3D, o espectro se recolhe e o gráfico principal cresce. */
 const deitada = matchMedia("(orientation: landscape)");
 
-/** Se as fórmulas estavam abertas ao lado dos gráficos na última visita; sem armazenamento, fechadas. */
-function leNotasAbertas(): boolean {
-  try { return localStorage.getItem(CHAVE_NOTAS) === "abertas"; } catch { return false; }
-}
-function guardaNotasAbertas(sim: boolean): void {
-  try { localStorage.setItem(CHAVE_NOTAS, sim ? "abertas" : "fechadas"); } catch { /* sem armazenamento: fica só nesta visita */ }
-}
-
 interface Troca { t0: number; dur: number; p: number; fim: boolean }
 
-export class Controlador {
+export class ControladorSeries {
+  private ativo = false;
   // o que o usuário escolheu
   private exemplo: Exemplo | null = null;
   private N = 7;
@@ -45,7 +36,6 @@ export class Controlador {
   private modo: ModoEspectro = { lado: "uni", grandeza: "modulo", escala: "log" };
   private mostraErro = false;
   private vista: Vista = "2d";
-  private notasAbertas = telaLarga.matches && leNotasAbertas();
   private azAlvo = AZ0;
   private elAlvo = EL0;
   // o que está desenhado, que persegue o escolhido
@@ -61,6 +51,9 @@ export class Controlador {
   private trocaPer: (Troca & { de: [number, number]; para: [number, number]; deP: Periodos }) | null = null;
   private toque: { k: number; t0: number; dur: number } | null = null;
   private arrastando = false;
+  /** O bloco de fórmula sob o mouse e o destaque desenhado, que o persegue. */
+  private destaqueAlvo: string | null = null;
+  private destaque: Destaque = { qual: null, p: 0 };
   // dados do modelo para o exemplo atual
   private familia: Familia = FAMILIAS.fourier;
   private expansao!: Expansao;
@@ -75,13 +68,39 @@ export class Controlador {
   private refaz = true;
 
   constructor(private readonly principal: GraficoPrincipal, private readonly espectro: Espectro, private readonly painel: Painel) {
-    principal.tela.mede();
-    espectro.tela.mede();
-    this.P = this.pontosPorPeriodo();
     this.liga();
     this.painel.escreveModo(this.modo, this.familia.id);
-    this.aplicaExemplo(location.hash.slice(1), true);
-    this.painel.soltaAnimacoes();
+    this.painel.tocando(false);
+  }
+
+  /** Abre a aba no exemplo id (sem nome conhecido, o primeiro); inicial: sem animar a chegada. */
+  ativa(id: string, inicial = false): void {
+    const chegou = !this.ativo;
+    this.ativo = true;
+    if (chegou) {
+      this.painel.marcaFamilia(this.familia.id);
+      const m1 = this.principal.tela.mede(), m2 = this.espectro.tela.mede();
+      if (m1 || m2 || !this.P) this.P = this.pontosPorPeriodo();
+      if (this.exemplo && this.amostra.P !== this.P) { this.amostra = amostrar(this.exemplo.trechos, this.expansao, this.familia, this.P); this.trocaEx = null; }
+    }
+    const antes = this.exemplo;
+    this.aplicaExemplo(id, inicial || chegou);
+    if (chegou && this.exemplo === antes) this.redesenhaJa(); // de volta ao mesmo exemplo
+  }
+
+  /** Sai da aba: a animação para, e nada mais se desenha até ela voltar. */
+  desativa(): void {
+    if (!this.ativo) return;
+    if (this.tocando) this.para();
+    this.ativo = false;
+    this.trocaEx = this.trocaPer = this.trocaVista = null;
+    this.p3 = this.vista === "3d" ? 1 : 0;
+    [this.xlo, this.xhi] = this.janela();
+    this.nu = this.N;
+    this.alfaErro = this.mostraErro ? 1 : 0;
+    this.az = this.azAlvo;
+    this.el = this.elAlvo;
+    this.destaque = { qual: null, p: 0 };
   }
 
   /* ---------- gestos ---------- */
@@ -92,12 +111,11 @@ export class Controlador {
     p.botaoTocar.addEventListener("click", () => this.alternaAnimacao());
     p.familias.addEventListener("click", (ev) => { const f = botao(ev, "fam"); if (f) this.aplicaFamilia(f as IdFamilia); });
     p.exemplos.addEventListener("click", (ev) => { const id = botao(ev, "ex"); if (id) this.vaiPara(id); });
-    addEventListener("hashchange", () => this.aplicaExemplo(location.hash.slice(1)));
     p.periodos.addEventListener("click", (ev) => { const per = botao(ev, "per"); if (per) this.aplicaPeriodos(per === "3" ? 3 : 1); });
     p.mostraErro.addEventListener("change", () => { this.mostraErro = p.mostraErro.checked; this.pede(); });
     p.vista.addEventListener("click", (ev) => { const v = botao(ev, "vista"); if (v === "2d" || v === "3d") this.aplicaVista(v); });
     this.ligaGiro();
-    this.ligaNotas();
+    deitada.addEventListener("change", () => this.painel.escreveVista(this.vista, this.vista === "3d" && deitada.matches));
     p.controlesEspectro.addEventListener("click", (ev) => {
       const lado = botao(ev, "lado"), grandeza = botao(ev, "grandeza"), escala = botao(ev, "escala");
       const m = { ...this.modo };
@@ -125,35 +143,15 @@ export class Controlador {
     obs.observe(this.principal.tela.el);
     obs.observe(el);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { this.cores = leCores(); this.redesenhaJa(); });
-  }
-
-  /** O botão das fórmulas abre e fecha o painel; na gaveta, o véu e o Esc também fecham, e o foco vai e volta. */
-  private ligaNotas(): void {
-    const p = this.painel;
-    const aplica = (foco: boolean) => {
-      const gaveta = !telaLarga.matches;
-      p.escreveNotas(this.notasAbertas, gaveta);
-      if (!gaveta) guardaNotasAbertas(this.notasAbertas); // a gaveta sempre começa fechada
-      if (foco && gaveta && this.notasAbertas) p.fechaNotas.focus({ preventScroll: true });
-    };
-    const fecha = () => {
-      if (!this.notasAbertas) return;
-      // a gaveta devolve o foco ao botão que a abriu; o painel ao lado, só se o foco estava nele
-      const volta = !telaLarga.matches || p.notas.contains(document.activeElement);
-      this.notasAbertas = false;
-      aplica(false);
-      if (volta) p.botaoNotas.focus({ preventScroll: true });
-    };
-    p.botaoNotas.addEventListener("click", () => { this.notasAbertas = !this.notasAbertas; aplica(true); });
-    p.fechaNotas.addEventListener("click", fecha);
-    p.veu.addEventListener("click", fecha);
-    addEventListener("keydown", (ev) => {
-      const perto = p.notas.contains(document.activeElement) || document.activeElement === p.botaoNotas;
-      if (ev.key === "Escape" && this.notasAbertas && (!telaLarga.matches || perto)) { ev.preventDefault(); fecha(); }
+    // a língua muda os nomes dos exemplos, os textos acessíveis e o separador decimal dos números
+    addEventListener("freya:idioma", () => {
+      this.painel.escreveNomes(this.familia, EXEMPLOS[this.familia.id]);
+      if (this.exemplo) this.painel.escreveExemplo(this.exemplo.id, maiorDiferenca(this.expansao, this.exemplo));
+      this.escreveN();
+      this.painel.tocando(this.tocando);
+      this.redesenhaJa();
     });
-    telaLarga.addEventListener("change", () => { this.notasAbertas = telaLarga.matches && leNotasAbertas(); aplica(false); }); // ao girar o tablet
-    deitada.addEventListener("change", () => this.painel.escreveVista(this.vista, this.vista === "3d" && deitada.matches));
-    aplica(false);
+    addEventListener("freya:destaque", (ev) => { this.destaqueAlvo = (ev as CustomEvent<string | null>).detail; this.pede(); });
   }
 
   /**
@@ -259,9 +257,10 @@ export class Controlador {
     this.pede();
   }
 
-  /** Troca de família: vai para o exemplo na mesma posição da lista da nova família. */
+  /** Troca de família: vai para o exemplo na mesma posição da lista da nova família; da outra aba, volta ao último. */
   private aplicaFamilia(id: IdFamilia): void {
-    if (!FAMILIAS[id] || FAMILIAS[id] === this.familia) return;
+    if (!FAMILIAS[id]) return;
+    if (FAMILIAS[id] === this.familia && this.exemplo) { if (!this.ativo) this.vaiPara(this.exemplo.id); return; }
     const posicao = this.exemplo ? Math.max(0, EXEMPLOS[this.familia.id].indexOf(this.exemplo)) : 0;
     const lista = EXEMPLOS[id];
     this.vaiPara(lista[Math.min(posicao, lista.length - 1)].id);
@@ -289,6 +288,7 @@ export class Controlador {
     this.trocaPer = null;
     [this.xlo, this.xhi] = this.janela();
     this.painel.escreveFamilia(f, EXEMPLOS[f.id]);
+    this.painel.marcaFamilia(f.id);
     this.painel.escreveModo(this.modo, f.id);
   }
 
@@ -310,6 +310,7 @@ export class Controlador {
   }
 
   private mudouTamanho(): void {
+    if (!this.ativo) return; // escondida, a aba mede de novo quando volta
     const m1 = this.principal.tela.mede(), m2 = this.espectro.tela.mede();
     if (!m1 && !m2) return;
     const p = this.pontosPorPeriodo();
@@ -335,11 +336,11 @@ export class Controlador {
 
   /* ---------- desenho ---------- */
   private escreveN(): void {
-    if (this.exemplo) this.painel.escreveN(this.N, this.expansao.erro[this.N], this.exemplo.nome, this.familia.id);
+    if (this.exemplo) this.painel.escreveN(this.N, this.expansao.erro[this.N], this.exemplo, this.familia.id);
   }
 
   private pede(): void {
-    if (!this.pedido) this.pedido = requestAnimationFrame(this.quadro);
+    if (this.ativo && !this.pedido) this.pedido = requestAnimationFrame(this.quadro);
   }
 
   private redesenhaJa(): void {
@@ -354,12 +355,13 @@ export class Controlador {
       periodos: this.periodos, periodosAntes: this.trocaPer ? { periodos: this.trocaPer.deP, p: this.trocaPer.p } : null,
       xlo: this.xlo, xhi: this.xhi, nu: this.nu, alfaErro: this.alfaErro, modo: this.modo,
       tresD: { p: this.p3, azimute: this.az, elevacao: this.el, congela: this.arrastando },
+      destaque: this.destaque,
     };
   }
 
   /** Desenha os dois gráficos; devolve true se o principal ainda precisa de quadros (o 3D se enquadrando). */
   private desenha(): boolean {
-    if (!this.exemplo) return false;
+    if (!this.ativo || !this.exemplo) return false;
     const c = this.cena();
     const mais = this.principal.desenha(c, this.cores, this.refaz);
     this.espectro.desenha(c, this.cores, this.refaz);
@@ -424,6 +426,9 @@ export class Controlador {
       this.alfaErro = aproxima(this.alfaErro, alvoErro, dt, reduz ? 0 : 0.1, 0.01);
       this.refaz = this.sujo = vivo = true; // a faixa vertical muda, e os números do eixo com ela
     }
+    // o destaque do painel das fórmulas aparece e some aos poucos
+    const d = persegueDestaque(this.destaque, this.destaqueAlvo, dt, reduz ? 0 : 0.08);
+    if (d.qual !== this.destaque.qual || d.p !== this.destaque.p) { this.destaque = d; this.sujo = vivo = true; }
     if (this.sujo && this.desenha()) vivo = true;
     if (vivo) this.pede();
   };
