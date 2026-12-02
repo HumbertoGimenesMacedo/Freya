@@ -1,7 +1,7 @@
 // Leituras, controles e notas da página: família, exemplos, N, norma do erro, modos do espectro e fórmulas.
 import { NMAX, type Familia, type IdFamilia } from "../modelo/expansao";
 import type { ModoEspectro, Vista } from "./cena";
-import { decimal, emLinha, junta, numeroTex, rotulo, texNum } from "./tex";
+import { cientificoTex, cientificoTexto, emLinha, junta, rotulo, texNum } from "./tex";
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
@@ -60,14 +60,14 @@ export class Painel {
   escreveExemplo(id: string, maiorDiferenca: number): void {
     marca(this.exemplos, "ex", id);
     for (const el of document.querySelectorAll<HTMLElement>(".troca > [data-ex]")) el.classList.toggle("ativo", el.dataset.ex === id);
-    this.elDif.innerHTML = emLinha(numeroTex(maiorDiferenca), 15.5);
+    this.elDif.innerHTML = emLinha(cientificoTex(maiorDiferenca), 15.5);
   }
 
   /** Mostra N, a norma do erro na família e a posição do controle. */
   escreveN(N: number, erro: number, nomeExemplo: string, familia: IdFamilia): void {
     this.elN.innerHTML = emLinha(junta([rotulo("preN"), texNum(String(N))]), 23);
-    this.elErro.innerHTML = emLinha(junta([rotulo("preErro:" + familia), numeroTex(erro)]), 17);
-    this.elErro.setAttribute("aria-label", `Norma do erro com N = ${N}: ${decimal(erro, 4)}`);
+    this.elErro.innerHTML = emLinha(junta([rotulo("preErro:" + familia), cientificoTex(erro)]), 17);
+    this.elErro.setAttribute("aria-label", `Norma do erro com N = ${N}: ${cientificoTexto(erro)}`);
     this.faixaN.value = String(N);
     this.faixaN.style.setProperty("--f", String(N / NMAX));
     this.faixaN.setAttribute("aria-valuetext", `N = ${N}`);

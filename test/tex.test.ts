@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import R from "virtual:freya-tex";
-import { decimal, formataNumero, junta, numeroTex, rotulo, semZerosFinais, texNum } from "../src/visao/tex";
+import { cientifico, cientificoTex, cientificoTexto, decimal, defineSeparador, junta, rotulo, semZerosFinais, texNum } from "../src/visao/tex";
 
 describe("glifos do LaTeX", () => {
   it("têm as larguras do TeX: algarismo 0,5 em, vírgula 0,278 em, menos 0,778 em", () => {
@@ -34,13 +34,27 @@ describe("escrita dos números", () => {
     expect(semZerosFinais("−2,5")).toBe("−2,5");
   });
 
-  it("dá quatro algarismos significativos e passa à potência de 10 abaixo de 0,001", () => {
-    expect(formataNumero(0.562712)).toEqual({ m: "0,5627", e: null });
-    expect(formataNumero(0.00693912)).toEqual({ m: "0,006939", e: null });
-    expect(formataNumero(12.3456)).toEqual({ m: "12,35", e: null });
-    expect(formataNumero(1.9349e-15)).toEqual({ m: "1,93", e: -15 });
-    expect(formataNumero(9.999e-5)).toEqual({ m: "1,00", e: -4 });
-    expect(formataNumero(0)).toEqual({ m: "0", e: null });
-    expect(numeroTex(1.93e-15).w).toBe(texNum("1,93").w + rotulo("vezes:-15").w);
+  it("escreve em notação científica, com quatro algarismos significativos", () => {
+    expect(cientifico(0.562712)).toEqual({ m: "5,627", e: -1 });
+    expect(cientifico(0.00693912)).toEqual({ m: "6,939", e: -3 });
+    expect(cientifico(12.3456)).toEqual({ m: "1,235", e: 1 });
+    expect(cientifico(1.9349e-15)).toEqual({ m: "1,935", e: -15 });
+    expect(cientifico(9.9999e-5)).toEqual({ m: "1,000", e: -4 });
+    expect(cientifico(3.2)).toEqual({ m: "3,200", e: 0 });
+    expect(cientifico(0)).toEqual({ m: "0", e: null });
+    expect(cientificoTex(1.93e-15).w).toBe(texNum("1,930").w + rotulo("vezes:-15").w);
+    expect(cientificoTexto(0.5038)).toBe("5,038 × 10^-1");
+  });
+
+  it("usa o ponto decimal em inglês", () => {
+    defineSeparador(".");
+    try {
+      expect(decimal(-0.5, 1)).toBe("−0.5");
+      expect(semZerosFinais("0.50")).toBe("0.5");
+      expect(cientifico(0.5038)).toEqual({ m: "5.038", e: -1 });
+      expect(texNum("0.5").w).toBe(500 + R.g["."].w + 500);
+    } finally {
+      defineSeparador(",");
+    }
   });
 });

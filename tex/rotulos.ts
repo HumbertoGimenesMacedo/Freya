@@ -16,8 +16,8 @@ export const ROTULOS: Record<string, string> = {
   "preErro:bessel": String.raw`\lVert f-S_N\rVert_{L^2_x(0,1)} ={}`,
 };
 for (let k = -16; k <= 2; k++) ROTULOS["dec:" + k] = `10^{${k}}`;
-for (let k = -16; k <= -1; k++) ROTULOS["vezes:" + k] = String.raw`{}\times 10^{${k}}`;
+for (let k = -20; k <= 3; k++) ROTULOS["vezes:" + k] = String.raw`{}\times 10^{${k}}`;
 
-/** Glifos avulsos, para o navegador compor números quaisquer: algarismos, vírgula decimal e sinal de menos. */
-export const GLIFOS: Record<string, string> = { ",": "{,}", "−": "{-}" };
+/** Glifos avulsos, para o navegador compor números quaisquer: algarismos, vírgula ou ponto decimal e sinal de menos. */
+export const GLIFOS: Record<string, string> = { ",": "{,}", ".": ".", "−": "{-}" };
 for (let d = 0; d <= 9; d++) GLIFOS[String(d)] = String(d);
